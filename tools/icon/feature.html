@@ -1,0 +1,108 @@
+<!doctype html>
+<!-- Play Store feature graphic, 1024×500. Render: node feature.js -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:Barlow;src:url(../../assets/fonts/BarlowCondensed-Bold.ttf)}
+@font-face{font-family:Plex;src:url(../../assets/fonts/IBMPlexMono-Bold.ttf)}
+@font-face{font-family:PlexM;src:url(../../assets/fonts/IBMPlexMono-Medium.ttf)}
+html,body{margin:0;width:1024px;height:500px;overflow:hidden}
+body{position:relative;background:#E6DECA;font-family:Plex}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#d8cfb6 1px,transparent 1px),linear-gradient(90deg,#d8cfb6 1px,transparent 1px);background-size:24px 24px;opacity:.55}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 55%,rgba(255,250,235,.55),rgba(0,0,0,0) 55%),linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 60%,rgba(120,100,60,.08))}
+
+/* title block */
+.title{position:absolute;left:64px;top:110px;width:430px}
+.kicker{font:700 13px Plex;letter-spacing:3px;color:#6B6250}
+.cp{font:700 92px/0.9 Barlow;color:#24211B;letter-spacing:1px;margin-top:12px}
+.row{display:flex;align-items:center;gap:16px;margin-top:10px}
+.rush{background:#2C5F7C;color:#fff;font:700 50px/1 Barlow;letter-spacing:12px;padding:6px 10px 6px 22px;border-radius:5px;box-shadow:0 3px 0 #1d4257}
+.tag{font:700 17px/1.35 PlexM;color:#4B4537;letter-spacing:.5px}
+.stripes{margin-top:28px;width:330px}
+.stripes div{height:9px;margin:5px 0;transform:skewX(-30deg)}
+
+/* papers */
+.paper{position:absolute;width:262px;background:#FFFDF7;border-radius:4px;box-shadow:0 2px 0 #cfc5aa,0 14px 28px rgba(60,45,20,.28);overflow:hidden}
+.head{height:62px;display:flex;align-items:center;gap:12px;padding:0 16px;color:#F4E6B8}
+.flag{width:44px;height:28px;border:1px solid rgba(255,255,255,.5);flex:none}
+.hs{font:600 10px Caladea,serif;letter-spacing:1.4px;white-space:nowrap;opacity:.9}
+.hp{font:700 22px Caladea,serif;letter-spacing:3px}
+.body{padding:14px 16px 16px;font-family:Caladea,serif}
+.top{display:flex;gap:12px;align-items:flex-end;padding-bottom:10px;border-bottom:1px solid #e0d6bd}
+.photo{width:74px;height:84px;border:1px solid #b8ad90;background:#cdbf9f;flex:none;overflow:hidden}
+.who{font-size:13px;color:#2a261f;letter-spacing:1px}
+.who small{display:block;font-size:9px;color:#8C8370;letter-spacing:1.5px;margin-top:2px}
+.f{display:flex;font-size:14px;color:#1C1A17;padding:6px 0;border-bottom:1px solid #eee5cf}
+.f b{width:96px;font:600 9px Caladea,serif;color:#8C8370;letter-spacing:1.6px;padding-top:3px}
+.f.bad span{color:#B33A2E}
+
+/* stamps */
+.stamp{position:absolute;font:700 46px/1 Barlow;letter-spacing:6px;padding:8px 18px 6px;border:6px solid;border-radius:10px;
+  -webkit-mask-image:radial-gradient(circle at 30% 40%,#000 55%,rgba(0,0,0,.75) 70%,#000 85%);mix-blend-mode:multiply}
+
+/* HUD chip */
+.hud{position:absolute;right:44px;top:28px;background:#1E2422;border:3px solid #0F1312;border-radius:8px;padding:8px 16px;display:flex;gap:18px;align-items:center;box-shadow:0 8px 18px rgba(40,30,10,.25)}
+.clock{font:700 30px/1 Plex;color:#F2B23A;text-shadow:0 0 10px rgba(242,178,58,.6)}
+.combo{font:700 14px/1.2 Plex;color:#F1E7C8;letter-spacing:1.5px}
+.combo em{font-style:normal;color:#7FD98A;display:block}
+</style></head><body>
+<div class="grid"></div><div class="vig"></div>
+
+<div class="title">
+  <div class="kicker">MINISTRY OF ADMISSION · KESTRIAN BORDER</div>
+  <div class="cp">CHECKPOINT</div>
+  <div class="row"><div class="rush">RUSH</div><div class="tag">STAMP FAST.<br>CATCH THE FAKES.</div></div>
+  <div class="stripes">
+    <div style="background:#FF3B2F;width:100%"></div><div style="background:#FF7A00;width:94%"></div>
+    <div style="background:#E8B400;width:88%"></div><div style="background:#22B045;width:82%"></div>
+    <div style="background:#2196E0;width:76%"></div>
+  </div>
+</div>
+
+<!-- back passport: cleared -->
+<div class="paper" style="left:520px;top:118px;transform:rotate(-8deg)">
+  <div class="head" style="background:#6b5a1a">
+    <svg class="flag" viewBox="0 0 44 28"><rect width="44" height="28" fill="#D4A72C"/><rect y="11" width="44" height="6" fill="#8E2A2A"/><rect x="14" width="6" height="28" fill="#8E2A2A"/></svg>
+    <div><div class="hs">GRELNIK COMMONWEALTH</div><div class="hp">PASSPORT</div></div>
+  </div>
+  <div class="body">
+    <div class="top"><div class="photo" id="p1"></div><div class="who">BALAZS, IVANA<small>CERTIFICATE OF IDENTITY</small></div></div>
+    <div class="f"><b>NATION</b><span>GRELNIK</span></div>
+    <div class="f"><b>EXPIRES</b><span>15.06.1992</span></div>
+    <div class="f"><b>PASSPORT NO.</b><span>HE5068554</span></div>
+  </div>
+</div>
+
+
+<div class="stamp" style="left:528px;top:318px;color:#2E7D4A;border-color:#2E7D4A;transform:rotate(-14deg);font-size:36px;border-width:5px">CLEARED</div>
+<!-- front passport: a forgery, detained -->
+<div class="paper" style="left:718px;top:112px;transform:rotate(5deg)">
+  <div class="head" style="background:#1F4D33">
+    <svg class="flag" viewBox="0 0 44 28"><rect width="44" height="28" fill="#fff"/><rect width="15" height="28" fill="#2E7D4A"/><rect x="29" width="15" height="28" fill="#2E7D4A"/><circle cx="22" cy="14" r="5" fill="#D4A72C"/></svg>
+    <div><div class="hs">KINGDOM OF KORVENIA</div><div class="hp">PASSPORT</div></div>
+  </div>
+  <div class="body">
+    <div class="top"><div class="photo" id="p2"></div><div class="who">KOWALSKI, DARIA<small>CERTIFICATE OF IDENTITY</small></div></div>
+    <div class="f"><b>NATION</b><span>KORVENIA</span></div>
+    <div class="f bad"><b>EXPIRES</b><span>21.08.1986</span></div>
+    <div class="f"><b>PASSPORT NO.</b><span>JY1135801</span></div>
+    <div class="f"><b>PRINT CLASS</b><span>WHORL-9</span></div>
+  </div>
+</div>
+<div class="stamp" style="left:730px;top:322px;color:#B33A2E;border-color:#B33A2E;transform:rotate(-10deg);font-size:44px">DETAINED</div>
+
+<div class="hud"><div class="clock">0:42</div><div class="combo">RUSH HOUR<em>×2 · 14 IN A ROW</em></div></div>
+
+<script>
+// Portraits in the game's flat style
+function face(skin,hair,coat,glasses,bg){return `<svg viewBox="0 0 74 84" width="74" height="84"><rect width="74" height="84" fill="${bg}"/>
+<path d="M6 84 Q8 62 37 60 Q66 62 68 84Z" fill="${coat}"/><path d="M30 60 L37 70 L44 60Z" fill="#efe6d0"/>
+<rect x="31" y="50" width="12" height="12" fill="${skin}"/>
+<ellipse cx="37" cy="36" rx="19" ry="22" fill="${skin}"/><ellipse cx="18" cy="38" rx="3" ry="5" fill="${skin}"/><ellipse cx="56" cy="38" rx="3" ry="5" fill="${skin}"/>
+<path d="M17 32 Q16 12 37 12 Q58 12 57 32 Q50 22 37 22 Q24 22 17 32Z" fill="${hair}"/>
+<rect x="26" y="31" width="7" height="2.5" fill="#2a2018"/><rect x="41" y="31" width="7" height="2.5" fill="#2a2018"/>
+<circle cx="30" cy="38" r="2.2" fill="#1d1712"/><circle cx="44" cy="38" r="2.2" fill="#1d1712"/>
+${glasses?'<circle cx="30" cy="38" r="5.5" fill="none" stroke="#1d1712" stroke-width="1.6"/><circle cx="44" cy="38" r="5.5" fill="none" stroke="#1d1712" stroke-width="1.6"/><path d="M35.5 38h3" stroke="#1d1712" stroke-width="1.6"/>':''}
+<path d="M35 42 L37 46 L39 42" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.4"/><rect x="31" y="50" width="12" height="2.6" rx="1" fill="#3a2a22"/></svg>`}
+document.getElementById('p1').innerHTML=face('#E2B48F','#5a3b2c','#7a2f3a',false,'#cdbf9f');
+document.getElementById('p2').innerHTML=face('#8d5b3e','#4a5a3a','#3b4a3c',true,'#cdbf9f');
+</script>
+</body></html>

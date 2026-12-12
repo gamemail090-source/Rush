@@ -1,0 +1,36 @@
+// Local Expo module: Google Play Billing (the Supporter purchase) and
+// AdMob ads with Google's consent form (UMP). Autolinked from ./modules by Expo.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.checkpoint.rush.monetize'
+version = '0.1.0'
+
+android {
+  namespace "app.checkpoint.rush.monetize"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+dependencies {
+  implementation "com.android.billingclient:billing:9.1.0"
+  implementation "com.google.android.gms:play-services-ads:25.5.0"
+  implementation "com.google.android.ump:user-messaging-platform:4.0.0"
+}
+
+// play-services-ads 25.x is compiled with Kotlin 2.3, while Expo 57 builds with
+// Kotlin 2.1, which refuses to read the newer metadata. This module only calls
+// the SDK's plain Java-style API, so skipping the version check is safe here.
+// Remove once the project's Kotlin is 2.2 or newer.
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+  compilerOptions {
+    freeCompilerArgs.add("-Xskip-metadata-version-check")
+  }
+}

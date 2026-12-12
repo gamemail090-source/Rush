@@ -1,0 +1,47 @@
+// Google Play Games IDs, created in Play Console
+// (Grow users → Play Games Services → Setup and management).
+// Paste each ID here once it exists. Until then everything stays on-device.
+//
+// Leaderboards: Score format Numeric, 0 decimals, ordering Larger is better.
+//   Score limits (block obvious fakes): RUSH 300, DAILY 300, RANKED 400.
+//   (Rush hour counts crossers double, so a great Rush can pass 100.)
+import { Mode } from "../game/types";
+
+export const LEADERBOARD_IDS: Partial<Record<Mode, string>> = {
+  rush: "CgkIldKykJ4JEAIQAQ", // "Rush"
+  daily: "CgkIldKykJ4JEAIQAg", // "Daily Rush"
+  ranked: "CgkIldKykJ4JEAIQAw", // "Ranked"
+};
+
+// Achievements. The table in docs/play-games-setup.md lists name, description,
+// type and points for each one, ready to type into Play Console.
+export type AchievementKey =
+  | "on_duty"
+  | "rush_25"
+  | "rush_40"
+  | "rush_60"
+  | "by_the_book"
+  | "rush_hour"
+  | "paper_pusher"
+  | "iron_gate_veteran"
+  | "watchlist"
+  | "ranked_silver"
+  | "ranked_gold"
+  | "ranked_obsidian"
+  | "regular";
+
+export const ACHIEVEMENT_IDS: Record<AchievementKey, string> = {
+  on_duty: "CgkIldKykJ4JEAIQDQ",
+  rush_25: "CgkIldKykJ4JEAIQDA",
+  rush_40: "CgkIldKykJ4JEAIQDw",
+  rush_60: "CgkIldKykJ4JEAIQCQ",
+  by_the_book: "CgkIldKykJ4JEAIQBw",
+  rush_hour: "CgkIldKykJ4JEAIQDg",
+  paper_pusher: "CgkIldKykJ4JEAIQEQ",
+  iron_gate_veteran: "CgkIldKykJ4JEAIQBg",
+  watchlist: "CgkIldKykJ4JEAIQCg",
+  ranked_silver: "CgkIldKykJ4JEAIQBQ",
+  ranked_gold: "CgkIldKykJ4JEAIQCw",
+  ranked_obsidian: "CgkIldKykJ4JEAIQEA",
+  regular: "CgkIldKykJ4JEAIQCA",
+};

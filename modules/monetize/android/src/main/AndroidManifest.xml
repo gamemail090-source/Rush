@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- AdMob app ID for Checkpoint: Rush (real ID, set by build 2026-11-21).
+         Ad units in src/monetize/ids.ts; debug builds still use test units.
+         The app crashes at launch if this entry is missing. -->
+    <meta-data
+      android:name="com.google.android.gms.ads.APPLICATION_ID"
+      android:value="ca-app-pub-7478101739297329~6347414243" />
+  </application>
+</manifest>

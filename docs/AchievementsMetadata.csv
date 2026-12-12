@@ -1,0 +1,13 @@
+On Duty,Finish your first Rush.,False,,Revealed,10,1
+Steady Hand,Process 25 crossers in one Rush.,False,,Revealed,25,2
+Rush Hour Hero,Process 40 crossers in one Rush.,False,,Revealed,50,3
+Ministry Legend,Process 60 crossers in one Rush.,False,,Revealed,100,4
+By the Book,Process 20+ crossers in a Rush without a single mistake.,False,,Revealed,50,5
+Rush Hour,Trigger rush hour with a 10-crosser streak.,False,,Revealed,15,6
+Paper Pusher,Process 250 crossers.,True,250,Revealed,25,7
+Greygate Veteran,Process 2500 crossers.,True,2500,Revealed,75,8
+Watchlist,Correctly detain 50 criminals.,True,50,Revealed,25,9
+Silver Tier,Reach Silver in Ranked.,False,,Revealed,25,10
+Gold Tier,Reach Gold in Ranked.,False,,Revealed,50,11
+Obsidian Tier,Reach Obsidian in Ranked.,False,,Revealed,100,12
+Regular Shift,Finish a Daily Rush on 7 different days.,True,7,Revealed,30,13
