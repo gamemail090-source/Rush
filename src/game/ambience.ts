@@ -3,6 +3,7 @@
 // Festival Weekend. Cosmetic only.
 import { seedFromDate } from "./rng";
 import type { WeekendEventId } from "./types";
+import { isHoliday } from "./holiday";
 
 export type Sky = "dawn" | "day" | "dusk" | "night";
 export type Weather = "clear" | "rain" | "snow" | "fog";
@@ -31,6 +32,8 @@ export function weatherFor(dayKey: string): Weather {
 }
 
 export function ambience(now: Date, dayKey: string, event?: WeekendEventId | null): Ambience {
+  // Holiday Rush: snow and string lights every day.
+  if (isHoliday(dayKey)) return { sky: skyAt(now.getHours()), weather: "snow", lanterns: true };
   return { sky: skyAt(now.getHours()), weather: weatherFor(dayKey), lanterns: event === "festival" };
 }
 

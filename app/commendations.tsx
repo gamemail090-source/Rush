@@ -8,6 +8,8 @@ import { Icon, MdiName } from "@/src/components/Icon";
 import { ScreenHeader } from "@/src/components/ScreenHeader";
 import { usePlayer } from "@/src/state/player";
 import { COMMENDATIONS, GROUP_ORDER } from "@/src/game/commendations";
+import { isHoliday } from "@/src/game/holiday";
+import { todayKey } from "@/src/game/rng";
 import { lockerItem } from "@/src/game/locker";
 
 export default function Commendations() {
@@ -20,12 +22,14 @@ export default function Commendations() {
     return { c, have, need, done: have >= need };
   });
   const done = rows.filter((r) => r.done).length;
+  // During Holiday Rush its group comes first.
+  const order = isHoliday(todayKey()) ? ["HOLIDAY" as const, ...GROUP_ORDER.filter((g) => g !== "HOLIDAY")] : GROUP_ORDER;
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <ScreenHeader title="COMMENDATIONS" subtitle={`${done} / ${COMMENDATIONS.length} EARNED`} />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
-        {GROUP_ORDER.map((g) => (
+        {order.map((g) => (
           <View key={g} style={{ gap: spacing.xs }}>
             <Txt variant="mono" weight={700} size={11} color={colors.onSurfaceTertiary} letterSpacing={2}>
               {g}

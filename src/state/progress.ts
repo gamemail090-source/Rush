@@ -5,6 +5,8 @@ import { nextStreak } from "../game/daily";
 import { CAREER_LENGTH } from "../game/career";
 import { applyContracts, ContractState } from "../game/contracts";
 
+import { holidayKey, isHoliday } from "../game/holiday";
+
 export interface Progress {
   xp: number;
   totalCases: number;
@@ -37,6 +39,8 @@ export interface Progress {
   career: number[];
   // Ranked seasons: best Ranked run in each calendar month ("YYYY-MM", Pacific).
   seasons: Record<string, number>;
+  // 0.6: crossers processed during each Holiday Rush ("2026" = Dec 2026 to Jan 2027).
+  holiday?: Record<string, number>;
 }
 
 export const DEFAULT_PROGRESS: Progress = {
@@ -76,6 +80,7 @@ export function withDefaults(p: Partial<Progress> | undefined): Progress {
     best: { ...DEFAULT_PROGRESS.best, ...(src.best ?? {}) },
     nations: { ...(src.nations ?? {}) },
     seasons: { ...(src.seasons ?? {}) },
+    holiday: { ...(src.holiday ?? {}) },
     career,
   };
 }
@@ -113,6 +118,11 @@ export function applyRun(p0: Progress, summary: RunSummary, xpGain: number, toda
     const k = seasonKey(today);
     seasons[k] = Math.max(seasons[k] ?? 0, summary.score);
   }
+  const holiday = { ...(p.holiday ?? {}) };
+  if (isHoliday(today) && summary.processed > 0) {
+    const hk = holidayKey(today);
+    holiday[hk] = (holiday[hk] ?? 0) + summary.processed;
+  }
   const caught = summary.caught ?? { wanted: 0, bribes: 0, forger: 0 };
   const finale = p.forgerFinale || (summary.mode === "showdown" && summary.finale === true);
   // 0.5: today's contracts (their XP is added on top of the run's).
@@ -147,5 +157,6 @@ export function applyRun(p0: Progress, summary: RunSummary, xpGain: number, toda
     nations,
     career,
     seasons,
+    holiday,
   };
 }

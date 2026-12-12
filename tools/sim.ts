@@ -15,7 +15,8 @@ import { DEFAULT_PROGRESS } from "../src/state/progress";
 import { betterThanPercent, liveStreak, medalFor, nextMedal, nextStreak, prevDayKey } from "../src/game/daily";
 import { FORGER_SEED, lookKey, visibleDiff } from "../src/game/faces";
 import { cardsFound, FORGER_CARDS, lastJobOpen, newCards } from "../src/game/forger";
-import { skyAt, weatherFor } from "../src/game/ambience";
+import { ambience as ambienceFor, skyAt, weatherFor } from "../src/game/ambience";
+import { holidayCrossers, holidayDaysLeft, holidayKey, isHoliday } from "../src/game/holiday";
 import { BANNERS, decodeTag, DEFAULT_CARD, effectiveCard, effectiveStamp, EMBLEMS, encodeTag, FRAMES, ICONS, PAINTS, paintedBanner, STAMPS, TITLES, unlockedSet, unlockLabel } from "../src/game/locker";
 import { boothDate, CITIES as PLACES } from "../src/game/data";
 import { levelInfo } from "../src/game/scoring";
@@ -524,6 +525,7 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
     forgersCaught: 80, impostorsCaught: 160, microCaught: 30, printsCaught: 30, forgerFinale: true, snaps: 2500, runs: 600, perfectRuns: 120, rushHours: 250,
     best: { ...DEFAULT_PROGRESS.best, rush: 70, daily: 40, ranked: 500 }, career: Array(30).fill(3),
     seasons: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`2026-${String(i + 1).padStart(2, "0")}`, 10])),
+    holiday: { "2026": 600 },
     nations: Object.fromEntries(BANNERS.filter((b) => b.unlock.kind === "nation").map((b) => [(b.unlock as any).nation, 200])),
   } as any);
   check(earnedIds(maxed).size === COMMENDATIONS.length, `a maxed player earns ${earnedIds(maxed).size}/${COMMENDATIONS.length}`);
@@ -805,6 +807,29 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   // The bulletin says a banned nation is a HOLD.
   const rb = generateRun("rush", day, { salt: 7 }).bulletin;
   check(rb.passport.some((l) => /DENIED ENTRY TODAY .*HOLD/.test(l)) || !!rb.quick.onlyAllow, "bulletin: denied nations are a HOLD");
+}
+
+// 0.6 Holiday Rush: dates, season keys, progress, merge, ambience.
+{
+  check(isHoliday("2026-12-18") && isHoliday("2026-12-25") && isHoliday("2027-01-02"), "holiday: Dec 18 to Jan 2 are on");
+  check(!isHoliday("2026-12-17") && !isHoliday("2027-01-03") && !isHoliday("2026-07-04"), "holiday: other days are off");
+  check(holidayKey("2026-12-24") === "2026" && holidayKey("2027-01-01") === "2026", "holiday: Jan days belong to the December season");
+  check(holidayDaysLeft("2026-12-18") === 16 && holidayDaysLeft("2027-01-02") === 1 && holidayDaysLeft("2026-12-12") === 0, `holiday days left ${holidayDaysLeft("2026-12-18")}`);
+  const hb = { mode: "rush", processed: 30, rushHours: 0, totalCases: 30, correctCases: 30, results: [], dayKey: null, accuracy: 1, maxStreak: 30, perfectShift: false, xpEarned: 0, score: 30, points: 0, prevBest: 0, perfectBonus: 0, detains: 0 } as unknown as RunSummary;
+  const h1 = applyRun(withDefaults(DEFAULT_PROGRESS), hb, 0, "2026-12-24");
+  const h2 = applyRun(h1, hb, 0, "2027-01-01");
+  const h3 = applyRun(h2, hb, 0, "2027-01-05");
+  check(h3.holiday?.["2026"] === 60 && holidayCrossers(h3.holiday) === 60, `holiday progress ${JSON.stringify(h3.holiday)}`);
+  check(earnedIds(h3).has("holiday_25") && !earnedIds(h3).has("holiday_100"), "holiday: 60 crossers earn Holiday Shift only");
+  const hm = mergeSaves(normalizeSave({ progress: { holiday: { "2026": 40 } } })!, normalizeSave({ progress: { holiday: { "2026": 70, "2025": 5 } } })!);
+  check(hm.progress.holiday?.["2026"] === 70 && hm.progress.holiday?.["2025"] === 5, "holiday: cloud merge keeps the highest");
+  const amb = ambienceFor(new Date(2026, 11, 24, 21), "2026-12-24", null);
+  check(amb.weather === "snow" && amb.lanterns, "holiday: snow and lights at the booth");
+  const plain = ambienceFor(new Date(2026, 6, 4, 12), "2026-07-04", null);
+  check(!plain.lanterns && plain.weather !== "snow", "holiday: none in July");
+  // Holiday runs stay identical: rules and crossers don't depend on the event.
+  const a1 = generateRun("daily", "2026-12-24", {}), a2 = generateRun("daily", "2026-12-24", {});
+  check(JSON.stringify(a1.cases.map((c) => c.id)) === JSON.stringify(a2.cases.map((c) => c.id)), "holiday: the Daily is still the same for everyone");
 }
 
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.

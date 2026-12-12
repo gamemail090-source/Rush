@@ -7,8 +7,9 @@ import { levelInfo, tierIndex } from "./scoring";
 import { BOOK_STAMPS } from "./book";
 import { NATIONS } from "./data";
 import { CAREER_LENGTH } from "./career";
+import { holidayCrossers } from "./holiday";
 
-export type CommendationGroup = "SERVICE" | "SKILL" | "CRIME" | "DAILY" | "RANKED" | "CAREER" | "WORLD";
+export type CommendationGroup = "SERVICE" | "SKILL" | "CRIME" | "DAILY" | "RANKED" | "CAREER" | "WORLD" | "HOLIDAY";
 
 export interface Commendation {
   id: string;
@@ -124,6 +125,11 @@ export const COMMENDATIONS: Commendation[] = [
   { id: "nation_3v", name: "Three Borders", desc: "VISITOR stamps for three nations.", group: "WORLD", icon: "map-marker-multiple-outline", progress: (p) => at(nationsAt(p, 0), 3), reward: "i_compass_rose" },
   { id: "nation_10r", name: "Resident Everywhere", desc: "RESIDENT stamps for all ten nations.", group: "WORLD", icon: "home-group", progress: (p) => at(nationsAt(p, 1), 10), reward: "b_atlas" },
   { id: "nation_5c", name: "Friend of Kestria", desc: "CITIZEN stamps for five nations.", group: "WORLD", icon: "handshake-outline", progress: (p) => at(nationsAt(p, 2), 5), reward: "t_friend_kestria" },
+  // HOLIDAY (0.6): crossers processed during Holiday Rush, Dec 18 to Jan 2, any year
+  { id: "holiday_25", name: "Holiday Shift", desc: "Process 25 crossers during Holiday Rush.", group: "HOLIDAY", icon: "pine-tree", progress: (p) => at(holidayCrossers(p.holiday), 25), reward: "b_winter_lights" },
+  { id: "holiday_100", name: "Snowed In", desc: "Process 100 crossers during Holiday Rush.", group: "HOLIDAY", icon: "snowflake", progress: (p) => at(holidayCrossers(p.holiday), 100), reward: "i_gift" },
+  { id: "holiday_250", name: "Deck the Booth", desc: "Process 250 crossers during Holiday Rush.", group: "HOLIDAY", icon: "string-lights", progress: (p) => at(holidayCrossers(p.holiday), 250), reward: "f_garland" },
+  { id: "holiday_500", name: "Night Before the Rush", desc: "Process 500 crossers during Holiday Rush.", group: "HOLIDAY", icon: "gift-outline", progress: (p) => at(holidayCrossers(p.holiday), 500), reward: "t_holiday" },
 ];
 
 export function isEarned(c: Commendation, p: Progress): boolean {
@@ -141,4 +147,4 @@ export function newlyEarned(before: Progress, after: Progress): Commendation[] {
   return COMMENDATIONS.filter((c) => !had.has(c.id) && isEarned(c, after));
 }
 
-export const GROUP_ORDER: CommendationGroup[] = ["SERVICE", "SKILL", "CRIME", "DAILY", "RANKED", "CAREER", "WORLD"];
+export const GROUP_ORDER: CommendationGroup[] = ["SERVICE", "SKILL", "CRIME", "DAILY", "RANKED", "CAREER", "WORLD", "HOLIDAY"];

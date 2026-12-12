@@ -78,6 +78,7 @@ export function normalizeSave(raw: unknown): CloudSave | null {
       nations: numMap(p.nations),
       career: Array.from({ length: CAREER_LENGTH }, (_, i) => Math.min(3, num(Array.isArray(p.career) ? p.career[i] : 0))),
       seasons: numMap(p.seasons),
+      holiday: numMap(p.holiday),
     },
     trainingDone: !!r.trainingDone,
     cosmetics: { ...DEFAULT_COSMETICS, ...(r.cosmetics ?? {}) },
@@ -146,6 +147,7 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     nations: maxMap(a.nations ?? {}, b.nations ?? {}),
     career: Array.from({ length: CAREER_LENGTH }, (_, i) => Math.max(a.career?.[i] ?? 0, b.career?.[i] ?? 0)),
     seasons: maxMap(a.seasons ?? {}, b.seasons ?? {}),
+    holiday: maxMap(a.holiday ?? {}, b.holiday ?? {}),
   };
 }
 

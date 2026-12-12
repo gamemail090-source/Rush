@@ -16,6 +16,7 @@ import { DailyBonuses } from "@/src/components/DailyBonuses";
 import { DailyContracts } from "@/src/components/Contracts";
 import { liveStreak, medalFor } from "@/src/game/daily";
 import { WEEKEND_EVENTS, weekendEvent } from "@/src/game/generator";
+import { holidayCrossers, holidayDaysLeft, holidayKey, isHoliday } from "@/src/game/holiday";
 import { careerNext, CAREER_LENGTH } from "@/src/game/career";
 import { seasonKey } from "@/src/state/progress";
 import { seasonDaysLeft, seasonShort } from "@/src/game/season";
@@ -48,6 +49,10 @@ export default function Home() {
   const lvl = levelInfo(progress.xp);
   const today = todayKey();
   const event = weekendEvent(today);
+  const holiday = isHoliday(today);
+  const holidayNow = holiday ? progress.holiday?.[holidayKey(today)] ?? 0 : 0;
+  const holidayAll = holidayCrossers(progress.holiday);
+  const holidayNext = [25, 100, 250, 500].find((n) => holidayAll < n);
   const season = seasonKey(today);
   const seasonBest = progress.seasons[season] ?? 0;
   const careerStarsTotal = progress.career.reduce((t, x) => t + (x || 0), 0);
@@ -82,6 +87,23 @@ export default function Home() {
             MINISTRY OF ADMISSION · KESTRIAN BORDER
           </Txt>
         </View>
+
+        {/* Holiday Rush (Dec 18 to Jan 2) */}
+        {holiday && (
+          <Pressable testID="holiday-card" onPress={() => router.push("/commendations")}>
+            <Panel title="HOLIDAY RUSH" icon="pine-tree" tone="amber">
+              <Txt variant="display" weight={700} size={15} color={colors.onSurface}>
+                Snow at Greygate. Lights on the booth.
+              </Txt>
+              <Txt variant="mono" weight={400} size={11} color={colors.onSurfaceSecondary} style={{ marginTop: 4 }}>
+                Every crosser you process until Jan 2 counts toward four holiday rewards for your card.
+              </Txt>
+              <Txt variant="mono" weight={700} size={11} color={colors.brand} style={{ marginTop: 6 }}>
+                {holidayNow} PROCESSED THIS SEASON{holidayNext ? ` · NEXT REWARD AT ${holidayNext}` : " · ALL REWARDS EARNED"} · {holidayDaysLeft(today)} DAYS LEFT
+              </Txt>
+            </Panel>
+          </Pressable>
+        )}
 
         {/* Inspector badge */}
         <Panel title="INSPECTOR FILE" icon="card-account-details-outline" tone="amber" testID="inspector-panel">

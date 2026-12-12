@@ -120,6 +120,8 @@ export const ICONS: IconItem[] = [
   { id: "i_briefcase", code: 53, name: "BRIEFCASE", mdi: "briefcase", color: "#6B4A2E", unlock: by("i_briefcase") },
   { id: "i_compass_rose", code: 54, name: "SHIP'S WHEEL", mdi: "ship-wheel", color: "#2C4A63", unlock: by("i_compass_rose") },
   { id: "i_mustache", code: 55, name: "MOUSTACHE", mdi: "mustache", color: "#3B2F28", unlock: SUP },
+  // 0.6 Holiday Rush
+  { id: "i_gift", code: 56, name: "GIFT", mdi: "gift", color: "#B3241B", unlock: by("i_gift") },
 ];
 
 const NATION_BANNERS: BannerItem[] = NATIONS.map((n, i) => {
@@ -181,6 +183,7 @@ export const BANNERS: BannerItem[] = [
   { id: "b_crimson", code: 41, name: "CRIMSON SEAL", pattern: "seal", colors: ["#5E1515", "#E0B04A"], ink: "#F2E6C8", unlock: SUP },
   { id: "b_royal_mail", code: 42, name: "ROYAL MAIL", pattern: "corner", colors: ["#7A1E14", "#E8C04A"], ink: "#F2E6C8", unlock: SUP },
   ...NATION_BANNERS,
+  { id: "b_winter_lights", code: 43, name: "WINTER LIGHTS", pattern: "dots", colors: ["#1E3A2F", "#F2C46A"], ink: "#FFFFFF", unlock: by("b_winter_lights") },
 ];
 
 export const TITLES: TitleItem[] = [
@@ -237,6 +240,7 @@ export const TITLES: TitleItem[] = [
   // 0.4 Tools of the Trade
   { id: "t_microscope", code: 51, text: "UNDER THE MICROSCOPE", unlock: by("t_microscope") },
   { id: "t_ridge_reader", code: 52, text: "RIDGE READER", unlock: by("t_ridge_reader") },
+  { id: "t_holiday", code: 53, text: "HOLIDAY INSPECTOR", unlock: by("t_holiday") },
 ];
 
 // ---- detail options (added 2026-11-11) -------------------------------------
@@ -335,6 +339,7 @@ export const FRAMES: FrameItem[] = [
   { id: "f_rivets", code: 12, name: "RIVETED", style: "rivets", color: "#B9C1C8", unlock: by("f_rivets") },
   { id: "f_laurel", code: 13, name: "CEREMONIAL", style: "ceremonial", color: "#E8C04A", unlock: by("f_laurel") },
   { id: "f_wax", code: 14, name: "WAX RED", style: "wax", color: "#B3241B", unlock: SUP },
+  { id: "f_garland", code: 15, name: "GARLAND", style: "double", color: "#3E9A5A", unlock: by("f_garland") },
 ];
 
 /** Stamp: the handle of the rubber stamp you swing in runs (only you see it). */
@@ -362,6 +367,7 @@ export const STAMPS: StampItem[] = [
   { id: "s_ministry", code: 8, name: "MINISTRY BLUE", knob: "#2E5AAC", knobEdge: "#1A3A7A", neck: "#24488A", block: "#1A2233", finish: "gloss", unlock: by("s_ministry") },
   { id: "s_obsidian", code: 9, name: "OBSIDIAN", knob: "#2A2236", knobEdge: "#8F78D0", neck: "#1E1828", block: "#120E18", finish: "stone", unlock: TIER(4) },
   { id: "s_gold", code: 10, name: "GOLD", knob: "#E8C04A", knobEdge: "#9A7A1E", neck: "#C9A23A", block: "#2B2416", finish: "metal", unlock: SUP },
+  { id: "s_candy", code: 11, name: "CANDY CANE", knob: "#D6332A", knobEdge: "#8E1E1E", neck: "#F4EFE3", block: "#2E5A3A", finish: "gloss", unlock: SUP },
 ];
 
 export interface Card {
