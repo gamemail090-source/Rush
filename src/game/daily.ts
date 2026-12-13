@@ -1,6 +1,6 @@
 // Daily Rush goals: personal medals for today's shared run, and a streak of
-// days in a row with a finished Daily Rush. No sharing: the only comparison
-// with other players is the "better than X% today" line from Play Games.
+// days in a row with a finished Daily Rush. The comparison with other players
+// is the "better than X% today" line from Play Games (and, from 0.7, the share card).
 
 export type MedalId = "bronze" | "silver" | "gold";
 

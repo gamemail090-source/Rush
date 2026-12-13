@@ -19,6 +19,8 @@ import { hasMusic, MUSIC_CREDITS } from "@/src/musicTracks";
 import { privacyOptionsRequired, showPrivacyOptions } from "@/src/monetize/ads";
 import { cloudAvailable } from "@/src/cloud";
 import { openStorePage, shareApp } from "@/src/review";
+import { applyReminder, REMINDER_LABEL, ReminderTime, remindersAvailable } from "@/src/reminders";
+import { todayKey } from "@/src/game/rng";
 
 export default function SettingsScreen() {
   const styles = useStyles();
@@ -46,6 +48,21 @@ export default function SettingsScreen() {
           : cloud.status === "failed"
             ? "Couldn't reach the cloud save. It will retry next time you play."
             : "Your progress follows your Google Play account to new devices.";
+
+  const [reminderNote, setReminderNote] = React.useState<string | null>(null);
+  const chooseReminder = async (t: ReminderTime) => {
+    haptic("select", settings.haptics);
+    const got = await applyReminder(t, progress.lastDailyDay === todayKey(), true);
+    setSetting("reminder", got);
+    setSetting("reminderOffered", true);
+    setReminderNote(
+      t !== "off" && got === "off"
+        ? "Notifications are off for Rush. Turn them on in your phone's settings, then pick a time again."
+        : got === "off"
+          ? null
+          : `We'll remind you at ${REMINDER_LABEL[got]} on days you haven't played the Daily Rush yet.`,
+    );
+  };
 
   const toggle = (key: keyof Settings) => {
     const nv = !settings[key];
@@ -174,6 +191,27 @@ export default function SettingsScreen() {
           <ToggleRow icon="vibrate" label="HAPTICS" desc="Vibration on stamp & flag" value={settings.haptics} onToggle={() => toggle("haptics")} testID="toggle-haptics" />
         </Panel>
 
+        {remindersAvailable() && (
+          <Panel title="DAILY REMINDER" icon="bell-outline">
+            <Txt variant="mono" weight={400} size={11} color={colors.onSurfaceSecondary}>
+              A nudge when the Daily Rush is open. Skipped on days you've already played, and it stops after a week away.
+            </Txt>
+            <View style={styles.chipRow}>
+              {(["off", "morning", "evening"] as ReminderTime[]).map((t) => {
+                const on = settings.reminder === t;
+                return (
+                  <Pressable key={t} testID={`reminder-${t}`} onPress={() => chooseReminder(t)} style={[styles.chip, on && styles.chipOn]}>
+                    <Txt variant="mono" weight={700} size={12} color={on ? colors.onBrand : colors.onSurface}>{REMINDER_LABEL[t]}</Txt>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {reminderNote && (
+              <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary}>{reminderNote}</Txt>
+            )}
+          </Panel>
+        )}
+
         <Panel title="ACCESSIBILITY" icon="eye-outline">
           <ToggleRow icon="palette-outline" label="COLORBLIND-SAFE" desc="Add labels to flags & markers" value={settings.colorblind} onToggle={() => toggle("colorblind")} testID="toggle-colorblind" />
           <Divider />
@@ -295,6 +333,9 @@ const useStyles = makeStyles((colors) => ({
     marginTop: spacing.sm,
   },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm },
+  chipRow: { flexDirection: "row", gap: spacing.sm, paddingVertical: spacing.sm },
+  chip: { flex: 1, alignItems: "center", paddingVertical: spacing.sm, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.borderStrong },
+  chipOn: { backgroundColor: colors.brand, borderColor: colors.brand },
   switch: {
     width: 48,
     height: 28,

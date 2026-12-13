@@ -1044,6 +1044,23 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   check(merged.obsidianKept === true, "a cloud merge keeps a kept Obsidian");
 }
 
+// 0.7: Daily Rush reminders (a week ahead, skipping today once played or past) and the share text.
+{
+  const { reminderTimes } = require("../src/game/reminderSchedule");
+  const { shareText } = require("../src/game/shareText");
+  const morning = new Date(2027, 2, 10, 8, 0);
+  const night = new Date(2027, 2, 10, 20, 0);
+  const a: Date[] = reminderTimes("evening", morning, false);
+  const b: Date[] = reminderTimes("evening", morning, true);
+  const c: Date[] = reminderTimes("morning", night, false);
+  check(a.length === 7 && a[0].getDate() === 10 && a[0].getHours() === 18, "reminder: today's evening reminder is set when today isn't played");
+  check(b.length === 6 && b[0].getDate() === 11, "reminder: skipped today once today's Daily Rush is done");
+  check(c.length === 6 && c[0].getDate() === 11 && c[0].getHours() === 9, "reminder: a time already past today starts tomorrow");
+  check(reminderTimes("off", morning, false).length === 0, "reminder: off schedules nothing");
+  const t = shareText({ mode: "daily", score: 27, processed: 27, accuracy: 0.9, dayKey: "2027-03-10", results: [] } as unknown as RunSummary);
+  check(/27 crossers processed/.test(t) && /2027-03-10/.test(t) && /app\.checkpoint\.rush/.test(t) && !/megacity/i.test(t), `share text reads right (${t})`);
+}
+
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.
 const perfect = Math.floor(90 / 2.5);
 console.log(`Modes: ${MODE_ORDER.join(", ")} · daily key ${day} · perfect-play Rush estimate ${perfect}`);

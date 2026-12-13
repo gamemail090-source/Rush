@@ -35,4 +35,4 @@ Result: every simulated best is under the 300 Play Games limit; Obsidian is abou
 - A cap on total bonus time per run (Daily, 100 days): cap 60 s → new players unchanged (18), good 57 (94 max), strong 116 (154 max), expert 187 (219 max): everyone under 300. Cap 45 s → strong 102, expert 164.
 - Ranked: the strong player's best runs (p50 51, p75 62, p90 69); Obsidian at 70 instead of 48 would make it about 1 run in 10 for a strong player and keep it for experts.
 
-**Waiting for Ivor:** both change scores or ranks, so neither ships without his OK. *(superseded by the entry below: Ivor said yes on 2026-12-12)*
+**Waiting for Ivor:** both change scores or ranks, so neither ships without his OK. *(superseded by the entry above: Ivor said yes on 2026-12-12)*

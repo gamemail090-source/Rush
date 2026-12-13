@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Modal, Pressable, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
@@ -34,6 +34,9 @@ import { queryClient } from "@/src/query-client";
 import { haptic } from "@/src/haptics";
 import { shouldShowInterstitial } from "@/src/monetize/schedule";
 import { showInterstitial } from "@/src/monetize/ads";
+import { ShareCard } from "@/src/components/ShareCard";
+import { shareRun } from "@/src/shareRun";
+import { applyReminder, REMINDER_LABEL, ReminderTime, remindersAvailable } from "@/src/reminders";
 
 type PostState = "idle" | "posting" | "posted" | "signedout" | "failed" | "offline";
 
@@ -51,13 +54,30 @@ export default function Results() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { settings, progress, ads, supporter, noteAdShown, syncNow, cosmetics, setCosmetics, review, noteReview } = usePlayer();
+  const { settings, setSetting, progress, ads, supporter, noteAdShown, syncNow, cosmetics, setCosmetics, review, noteReview } = usePlayer();
 
   const summary = useMemo(() => getLastRun(), []);
   // 0.7 mistake replay: the papers behind each missed call.
   const replayCases = useMemo(() => getLastCases(), []);
   const [replay, setReplay] = useState<number | null>(null);
   const [earnedOpen, setEarnedOpen] = useState(false);
+  // 0.7: share card, and the one-time offer of a daily reminder after a Daily Rush.
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareRef = useRef<View>(null);
+  const [offerReminder] = useState(
+    () => !!summary && summary.mode === "daily" && remindersAvailable() && settings.reminder === "off" && !settings.reminderOffered,
+  );
+  const [reminderAnswer, setReminderAnswer] = useState<string | null>(null);
+  const answerReminder = async (t: ReminderTime) => {
+    setSetting("reminderOffered", true);
+    if (t === "off") {
+      setReminderAnswer("No reminders. You can turn them on any time in Settings.");
+      return;
+    }
+    const got = await applyReminder(t, true, true);
+    setSetting("reminder", got);
+    setReminderAnswer(got === "off" ? "Notifications are off for Rush. You can allow them in your phone's settings." : `Done: a reminder at ${REMINDER_LABEL[got]} when a new Daily Rush opens.`);
+  };
   const competitive = !!summary && COMPETITIVE.includes(summary.mode);
   const [post, setPost] = useState<PostState>("idle");
   const [place, setPlace] = useState<{ rank: number; total: number } | null>(null);
@@ -653,6 +673,26 @@ export default function Results() {
           </View>
         )}
 
+        {offerReminder && (
+          <View style={styles.reminderCard} testID="reminder-offer">
+            <Txt variant="display" weight={700} size={13} uppercase color={colors.onSurface} letterSpacing={1}>
+              {reminderAnswer ? "DAILY REMINDER" : "REMIND YOU TOMORROW?"}
+            </Txt>
+            <Txt variant="mono" weight={400} size={11} color={colors.onSurfaceSecondary}>
+              {reminderAnswer ?? "A nudge when the next Daily Rush opens, only on days you haven't played. It stops after a week away."}
+            </Txt>
+            {!reminderAnswer && (
+              <View style={styles.actions}>
+                <PrimaryButton testID="reminder-offer-morning" label="9 AM" variant="ghost" onPress={() => answerReminder("morning")} style={{ flex: 1 }} />
+                <PrimaryButton testID="reminder-offer-evening" label="6 PM" variant="ghost" onPress={() => answerReminder("evening")} style={{ flex: 1 }} />
+                <PrimaryButton testID="reminder-offer-no" label="NOT NOW" variant="ghost" onPress={() => answerReminder("off")} style={{ flex: 1 }} />
+              </View>
+            )}
+          </View>
+        )}
+
+        <PrimaryButton testID="share-run" label="SHARE YOUR RUN" icon="share-variant-outline" variant="ghost" onPress={() => setShareOpen(true)} />
+
         <View style={styles.actions}>
           <PrimaryButton
             testID="play-again"
@@ -666,6 +706,24 @@ export default function Results() {
         </View>
       </ScrollView>
 
+      <Modal visible={shareOpen} transparent animationType="fade" onRequestClose={() => setShareOpen(false)}>
+        <View style={styles.shareBackdrop}>
+          <ShareCard ref={shareRef} summary={summary} />
+          <View style={[styles.actions, { width: 320 }]}>
+            <PrimaryButton testID="share-close" label="CLOSE" variant="ghost" onPress={() => setShareOpen(false)} style={{ flex: 1 }} />
+            <PrimaryButton
+              testID="share-send"
+              label="SHARE"
+              icon="share-variant-outline"
+              onPress={async () => {
+                haptic("select", settings.haptics);
+                await shareRun(shareRef.current, summary);
+              }}
+              style={{ flex: 1 }}
+            />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -830,6 +888,8 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: radius.md,
   },
   actions: { flexDirection: "row", gap: spacing.md },
+  reminderCard: { gap: spacing.sm, padding: spacing.md, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.md },
+  shareBackdrop: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.lg, padding: spacing.lg, backgroundColor: "rgba(10,10,12,0.9)" },
   overlay: {
     ...({ position: "absolute" } as const),
     top: 0,

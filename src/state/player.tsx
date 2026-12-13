@@ -24,6 +24,7 @@ import { ownsSupporter } from "@/src/monetize/billing";
 import { CloudSave, mergeSaves, sameSave, SAVE_VERSION } from "@/src/cloud/merge";
 import { contractsOn } from "@/src/game/contracts";
 import { cloudAvailable, readCloud, writeCloud } from "@/src/cloud";
+import { applyReminder, ReminderTime } from "@/src/reminders";
 
 export type { Progress } from "@/src/state/progress";
 
@@ -35,6 +36,8 @@ export interface Settings {
   bigPapers: boolean; // 0.4: bigger writing on the papers themselves
   music: boolean;
   musicVolume: number; // 0..1
+  reminder: ReminderTime; // 0.7: daily reminder (device only)
+  reminderOffered: boolean; // 0.7: the one-time offer after a Daily Rush was shown
 }
 
 interface PlayerState {
@@ -58,7 +61,7 @@ const DEFAULT_STATE: PlayerState = {
   shiftRules: DEFAULT_SHIFT_RULES,
   cosmetics: DEFAULT_COSMETICS,
   prefsAt: 0,
-  settings: { sound: true, haptics: true, colorblind: false, largeText: false, bigPapers: false, music: true, musicVolume: 0.6 },
+  settings: { sound: true, haptics: true, colorblind: false, largeText: false, bigPapers: false, music: true, musicVolume: 0.6, reminder: "off", reminderOffered: false },
   progress: DEFAULT_PROGRESS,
   trainingDone: false,
   supporter: false,
@@ -209,6 +212,13 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
   }, [ready, state.progress, state.cosmetics, state.shiftRules, state.trainingDone, syncNow]);
+
+  // 0.7: keep the next week of Daily Rush reminders scheduled (skipping today
+  // once today's Daily is done). Never asks for permission from here.
+  useEffect(() => {
+    if (!ready || state.settings.reminder === "off") return;
+    applyReminder(state.settings.reminder, state.progress.lastDailyDay === todayKey(), false);
+  }, [ready, state.settings.reminder, state.progress.lastDailyDay]);
 
   // Restore the Supporter pack (Google decides) and sync on launch and whenever
   // the app comes back to the foreground.
