@@ -17,7 +17,7 @@ import { DailyContracts } from "@/src/components/Contracts";
 import { liveStreak, medalFor } from "@/src/game/daily";
 import { WEEKEND_EVENTS, weekendEvent } from "@/src/game/generator";
 import { holidayCrossers, holidayDaysLeft, holidayKey, isHoliday } from "@/src/game/holiday";
-import { careerNext, CAREER_LENGTH } from "@/src/game/career";
+import { careerMonth, careerNext, CAREER_LENGTH } from "@/src/game/career";
 import { seasonKey } from "@/src/state/progress";
 import { seasonDaysLeft, seasonShort } from "@/src/game/season";
 import { pagesAt } from "@/src/game/book";
@@ -244,10 +244,10 @@ export default function Home() {
           <Pressable testID="nav-career" onPress={() => router.push("/career")} style={styles.extraCard}>
             <Icon name="calendar-month-outline" size={22} color={colors.brand} />
             <Txt variant="display" weight={700} size={15} uppercase color={colors.onSurface} letterSpacing={1}>
-              THE FIRST MONTH
+              {careerMonth(careerNext(progress.career)).index === 0 ? "THE FIRST MONTH" : "THE SECOND MONTH"}
             </Txt>
             <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary}>
-              {careerDone ? `COMPLETE · ${careerStarsTotal}/${CAREER_LENGTH * 3} ★` : `DAY ${careerNext(progress.career)} OF ${CAREER_LENGTH} · ${careerStarsTotal} ★`}
+              {careerDone ? `COMPLETE · ${careerStarsTotal}/${CAREER_LENGTH * 3} ★` : `DAY ${careerMonth(careerNext(progress.career)).day} OF 30 · ${careerStarsTotal} ★`}
             </Txt>
           </Pressable>
           <Pressable testID="nav-book" onPress={() => router.push("/book")} style={styles.extraCard}>

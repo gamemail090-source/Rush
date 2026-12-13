@@ -8,6 +8,7 @@ import { Icon } from "@/src/components/Icon";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { getLastCases, getLastRun } from "@/src/game/runStore";
 import { MistakeReplay } from "@/src/components/MistakeReplay";
+import { FERRYMAN_CAUGHT_LINE, LEDGER_PAGES, newLedgerPages } from "@/src/game/ferryman";
 import { rankedTier, tierIndex } from "@/src/game/scoring";
 import { nearMiss } from "@/src/game/nearMiss";
 import { ContractsCompleted } from "@/src/components/Contracts";
@@ -18,7 +19,7 @@ import { boardsConfigured, isSignedIn, reportAchievements, signIn, standing, sub
 import { betterThanPercent, liveStreak, medalFor, nextMedal } from "@/src/game/daily";
 import { todayKey } from "@/src/game/rng";
 import { achievementsFor } from "@/src/leaderboard/achievements";
-import { CAREER_DAYS, CAREER_LENGTH } from "@/src/game/career";
+import { CAREER_DAYS, CAREER_LENGTH, careerMonth, MONTH_LENGTH } from "@/src/game/career";
 import { seasonKey } from "@/src/state/progress";
 import { seasonName } from "@/src/game/season";
 import { WEEKEND_EVENTS } from "@/src/game/generator";
@@ -233,7 +234,7 @@ export default function Results() {
             return (
               <View style={styles.careerCard} testID="career-result">
                 <Txt variant="mono" weight={700} size={10} color={colors.onSurfaceTertiary} letterSpacing={1.5}>
-                  THE FIRST MONTH · DAY {d.day} · {d.title}
+                  THE {careerMonth(d.day).name} · DAY {careerMonth(d.day).day} · {d.title}
                 </Txt>
                 <View style={styles.starsBig}>
                   {[0, 1, 2].map((k) => (
@@ -241,12 +242,12 @@ export default function Results() {
                   ))}
                 </View>
                 <Txt variant="display" weight={700} size={16} uppercase color={st > 0 ? colors.onSurface : colors.error} letterSpacing={1.5}>
-                  {st === 3 ? "NOT A SINGLE MISTAKE" : st > 0 ? (nextDay ? `DAY ${nextDay} IS OPEN` : "FIRST MONTH COMPLETE") : "THE MINISTRY WANTS A RE-RUN · 70% FOR A STAR"}
+                  {st === 3 ? "NOT A SINGLE MISTAKE" : st > 0 ? (summary.careerDay === MONTH_LENGTH ? "FIRST MONTH COMPLETE · THE SECOND MONTH IS OPEN" : nextDay ? `DAY ${careerMonth(nextDay).day} IS OPEN` : "SECOND MONTH COMPLETE") : "THE MINISTRY WANTS A RE-RUN · 70% FOR A STAR"}
                 </Txt>
                 {st > 0 && nextDay && (
                   <PrimaryButton
                     testID="career-next"
-                    label={`DAY ${nextDay} · ${CAREER_DAYS[nextDay - 1].title}`}
+                    label={`${nextDay === MONTH_LENGTH + 1 ? "SECOND MONTH · " : ""}DAY ${careerMonth(nextDay).day} · ${CAREER_DAYS[nextDay - 1].title}`}
                     icon="arrow-right-bold"
                     onPress={() => leave(`/game?mode=career&day=${nextDay}`)}
                   />
@@ -326,6 +327,33 @@ export default function Results() {
             <PrimaryButton testID="open-locker" label="OPEN LOCKER" icon="wardrobe-outline" variant="ghost" onPress={() => leave("/locker")} />
           </View>
         )}
+
+        {/* 0.7: a page of the Ferryman's ledger for each RIVER MARK manifest stopped */}
+        {(() => {
+          const got = summary.caught?.ring ?? 0;
+          const caughtHim = (summary.caught?.ferryman ?? 0) > 0;
+          if (!got && !caughtHim) return null;
+          const total = progress.ringCaught ?? 0;
+          const pages = newLedgerPages(total - got, total);
+          return (
+            <View style={styles.callingCard} testID="ledger-page">
+              <Txt variant="mono" weight={700} size={10} color="#7A1E14" letterSpacing={1.5}>
+                {caughtHim ? "THE FERRYMAN · CASE CLOSED" : `THE FERRYMAN'S LEDGER · PAGE ${Math.min(total, LEDGER_PAGES.length)} OF ${LEDGER_PAGES.length}`}
+              </Txt>
+              {caughtHim ? (
+                <Txt variant="mono" weight={400} size={12} color="#2B211C" style={{ lineHeight: 18, fontStyle: "italic" }}>
+                  {FERRYMAN_CAUGHT_LINE}
+                </Txt>
+              ) : (
+                pages.map((t, i) => (
+                  <Txt key={i} variant="mono" weight={400} size={12} color="#2B211C" style={{ lineHeight: 18, fontStyle: "italic" }}>
+                    {t}
+                  </Txt>
+                ))
+              )}
+            </View>
+          );
+        })()}
 
         {/* 0.7: the regulars you met this run, and this week's line of their story */}
         {(() => {
@@ -488,6 +516,8 @@ export default function Results() {
           {(summary.caught?.bribes ?? 0) > 0 && <ReceiptLine label="BRIBES REFUSED" value={`${summary.caught!.bribes}`} />}
           {(summary.caught?.forger ?? 0) > 0 && <ReceiptLine label="THE FORGER CAUGHT" value={`${summary.caught!.forger}`} />}
           {(summary.caught?.impostors ?? 0) > 0 && <ReceiptLine label="IMPOSTORS CAUGHT" value={`${summary.caught!.impostors}`} />}
+          {(summary.caught?.ring ?? 0) > 0 && <ReceiptLine label="RIVER MARK MANIFESTS" value={`${summary.caught!.ring}`} />}
+          {(summary.caught?.ferryman ?? 0) > 0 && <ReceiptLine label="THE FERRYMAN" value="CAUGHT" />}
           {(summary.caught?.micro ?? 0) > 0 && <ReceiptLine label="MICROPRINT FORGERIES" value={`${summary.caught!.micro}`} />}
           {(summary.caught?.prints ?? 0) > 0 && <ReceiptLine label="PRINT MISMATCHES" value={`${summary.caught!.prints}`} />}
           {(summary.snaps ?? 0) > 0 && <ReceiptLine label="SNAP CALLS" value={`${summary.snaps}`} />}

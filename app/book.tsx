@@ -19,6 +19,8 @@ import { NATION_STYLES } from "@/src/game/nations";
 import { BOOK_STAMPS, nextStamp, pagesAt, stampFor } from "@/src/game/book";
 import { FORGER_SEED, FORGER_UNMASKED_SEED } from "@/src/game/faces";
 import { REGULARS, regularName, seenBeats } from "@/src/game/regulars";
+import { FERRYMAN_CAUGHT_LINE, LEDGER_PAGES, ledgerPagesFound } from "@/src/game/ferryman";
+import { FERRYMAN_SEED } from "@/src/game/generator";
 
 export default function Book() {
   const styles = useStyles();
@@ -74,6 +76,34 @@ export default function Book() {
             )}
           </View>
         </View>
+
+        {/* 0.7: the Ferryman's file (the Second Month) */}
+        {((progress.ringCaught ?? 0) > 0 || progress.ferrymanCaught) && (
+          <View style={styles.wantedPage} testID="book-ferryman">
+            <View style={styles.wantedHead}>
+              <Txt variant="display" weight={700} size={16} uppercase color="#7A1E14" letterSpacing={2}>
+                THE FERRYMAN
+              </Txt>
+              <Face seed={FERRYMAN_SEED} size={34} />
+            </View>
+            <Txt variant="display" weight={700} size={12} uppercase color="#7A1E14" letterSpacing={1.5}>
+              {progress.ferrymanCaught ? "CASE CLOSED" : `LEDGER PAGES ${ledgerPagesFound(progress.ringCaught ?? 0)}/${LEDGER_PAGES.length}`}
+            </Txt>
+            {LEDGER_PAGES.map((t, i) => {
+              const found = i < ledgerPagesFound(progress.ringCaught ?? 0);
+              return (
+                <Txt key={i} variant="mono" weight={400} size={10} color={found ? "#2B211C" : "#9C8C6E"} style={{ lineHeight: 15, fontStyle: found ? "italic" : "normal" }}>
+                  {found ? t : `Page ${i + 1}: stop a RIVER MARK manifest to find it.`}
+                </Txt>
+              );
+            })}
+            {progress.ferrymanCaught && (
+              <Txt variant="mono" weight={700} size={10} color="#2B211C" style={{ lineHeight: 15 }}>
+                {FERRYMAN_CAUGHT_LINE}
+              </Txt>
+            )}
+          </View>
+        )}
 
         {/* 0.7: the regulars at the window, and the lines of their stories you've seen */}
         <View style={styles.regularsPage} testID="book-regulars">

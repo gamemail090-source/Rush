@@ -15,7 +15,7 @@ import { Stamp } from "@/src/components/Stamp";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { usePlayer } from "@/src/state/player";
 import { generateRun, WEEKEND_EVENTS } from "@/src/game/generator";
-import { CAREER_LENGTH, careerNewTool, careerStars, careerTools } from "@/src/game/career";
+import { CAREER_LENGTH, careerMonth, careerNewTool, careerStars, careerTools } from "@/src/game/career";
 import { ambience as ambienceFor } from "@/src/game/ambience";
 import { Coach, COACH_STEPS } from "@/src/components/Coach";
 import { judge, isCorrect, isSnap, scoreCase, PERFECT_SHIFT_BONUS, TOOL_BONUS, timeForCase, COMBO_EVERY, COMBO_BONUS_SECONDS, RUSH_HOUR_EVERY, RUSH_HOUR_SECONDS, SNAP_CLOCK_BONUS, SNAP_POINTS, SPECIAL_BONUS } from "@/src/game/scoring";
@@ -110,7 +110,7 @@ export default function Game() {
   // Rules: Ranked/Daily shared by everyone today, Rush this device's own for today,
   // Shift the player's chosen rules. Generated once per run.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const careerDayParam = Math.max(1, Math.min(30, Number(params.day) || 1));
+  const careerDayParam = Math.max(1, Math.min(CAREER_LENGTH, Number(params.day) || 1));
   // 0.4: Rush, Shift and Practice hand out tools by service level; shared runs
   // (Daily, Ranked, the First Month, the Forger's Last Job) issue the full kit.
   const run = useMemo(
@@ -162,7 +162,7 @@ export default function Game() {
   // Snap Call: when the current papers landed on the desk.
   const caseStartRef = useRef(0);
   const snapsRef = useRef(0);
-  const caughtRef = useRef({ wanted: 0, bribes: 0, forger: 0, impostors: 0, micro: 0, prints: 0 });
+  const caughtRef = useRef({ wanted: 0, bribes: 0, forger: 0, impostors: 0, micro: 0, prints: 0, ring: 0, ferryman: 0 });
   // The stamp: where the papers were let go, the stamped papers leaving the desk, the out-tray.
   const fromXRef = useRef(0);
   const slamIdRef = useRef(0);
@@ -769,7 +769,7 @@ export default function Game() {
           {run.memo && (
             <View style={styles.memo} testID="career-memo">
               <Txt variant="mono" weight={700} size={10} color={colors.onSurfaceTertiary} letterSpacing={1.5}>
-                {run.careerDay ? `MINISTRY MEMO · DAY ${run.careerDay} OF ${CAREER_LENGTH}` : "A CALLING CARD, LEFT ON YOUR STAMP"}
+                {run.careerDay ? `MINISTRY MEMO · ${careerMonth(run.careerDay).name} · DAY ${careerMonth(run.careerDay).day}` : "A CALLING CARD, LEFT ON YOUR STAMP"}
               </Txt>
               <Txt variant="display" weight={700} size={17} uppercase color={colors.onSurfaceInverse} letterSpacing={1}>
                 {run.memo[0]}

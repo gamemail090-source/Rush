@@ -22,7 +22,7 @@ import {
 } from "./data";
 import { misspell, NATION_STYLES } from "./nations";
 import { FORGER_SEED, FORGER_UNMASKED_SEED, lookKey, visibleDiff } from "./faces";
-import { careerDate, careerDay, careerPolicy, careerTools } from "./career";
+import { careerDate, careerDay, careerMonth, careerPolicy, careerTools } from "./career";
 import { REGULARS, Regular, regularBeat, regularName } from "./regulars";
 import { forgedMicro, FULL_KIT, genuineMicro, Kit, MICRO_WORD, otherPrint, printFor, toolCounts } from "./tools";
 
@@ -634,6 +634,116 @@ function genPrisoner(rng: Rng, ctx: RuleContext, roll: Severity): Built {
   };
 }
 
+// ---- 0.7: the Second Month's papers (only the career draws these) ---------------
+const EMPLOYERS = ["KESTRIAN RAIL", "GREYGATE HAUL", "LANTERN QUAY MILLS", "SALT DOCKS CO-OP", "KESTGRAD GENERAL", "OLD MARKET BAKERS", "NORTH YARD STEEL", "CANAL 9 PRINTWORKS"];
+const TRADES = ["WELDER", "NURSE", "DOCKHAND", "BAKER", "TEACHER", "CLERK", "ENGINEER", "SEAMSTRESS"];
+const VACCINES = ["TYPHUS", "CHOLERA", "YELLOW FEVER"];
+const DOCTORS = ["DR. ANDRASI", "DR. WEISS", "DR. ORLOVA", "DR. BENEDEK", "DR. LAZAR", "DR. MOLNAR"];
+export const POUCH_LIMIT_KG = 30;
+
+function later(rng: Rng, cur: { d: number; m: number; y: number }) {
+  return { d: rng.int(1, 28), m: rng.int(1, 12), y: cur.y + rng.int(1, 3) };
+}
+function lapsed(rng: Rng, cur: { d: number; m: number; y: number }) {
+  return { d: rng.int(1, 28), m: rng.int(1, 12), y: cur.y - rng.int(1, 2) };
+}
+
+function genWorkPermit(rng: Rng, ctx: RuleContext, roll: Severity): Built {
+  const cur = ctx.currentDate;
+  let nationality = allowedNation(rng, ctx);
+  let holder = cleanName(rng, ctx);
+  let employer = rng.pick(EMPLOYERS);
+  let expiry = later(rng, cur);
+  let field: string | null = null;
+  let reason = "Work permit is valid and names an employer. Cleared.";
+  if (roll === "criminal" && !ctx.watchNames.length) roll = "paperwork";
+  if (roll === "paperwork") {
+    const kinds = ["employer", "expired"];
+    if (ctx.banned.length) kinds.push("banned");
+    const k = rng.pick(kinds);
+    if (k === "employer") { employer = "NONE"; field = "employer"; reason = "A work permit must name an EMPLOYER; this one says NONE."; }
+    else if (k === "expired") { expiry = lapsed(rng, cur); field = "expiry"; reason = `Work permit expired ${fmtDate(expiry)}.`; }
+    else { nationality = rng.pick(ctx.banned); field = "nationality"; reason = `${nationality} is denied today, permit or not.`; }
+  } else if (roll === "criminal") {
+    holder = `${rng.pick(ctx.watchNames)}, ${rng.pick(FIRST_NAMES)}`; field = "holder";
+    reason = `${holder.split(",")[0]} is on today's watch-list. Detain.`;
+  }
+  return {
+    type: "workpermit", title: "WORK PERMIT", subtitle: rng.pick(TRADES), hasPhoto: true,
+    fields: [
+      { key: "holder", label: "HOLDER", value: holder },
+      { key: "nationality", label: "NATION", value: nationality },
+      { key: "employer", label: "EMPLOYER", value: employer },
+      { key: "expiry", label: "VALID TO", value: fmtDate(expiry) },
+      { key: "permitNo", label: "PERMIT No.", value: makePassId(rng, ctx.idLen) },
+    ],
+    stamps: rng.sample(["LABOUR OFFICE", "APPROVED"], rng.int(1, 2)),
+    severity: roll, issueFieldKey: field, issueReason: reason,
+  };
+}
+
+function genMedical(rng: Rng, ctx: RuleContext, roll: Severity): Built {
+  const cur = ctx.currentDate;
+  const nationality = allowedNation(rng, ctx);
+  let status = "VALID";
+  let quarantine = "NO";
+  let expiry = later(rng, cur);
+  let watermark: string | undefined;
+  let field: string | null = null;
+  let reason = "Vaccinated, no quarantine, certificate in date. Cleared.";
+  if (roll === "paperwork") {
+    const k = rng.pick(["vax", "quarantine", "expired"]);
+    if (k === "vax") { status = rng.pick(["NONE", "PENDING"]); field = "status"; reason = `Vaccination ${status}. Hold until it's done.`; }
+    else if (k === "quarantine") { quarantine = "YES"; field = "quarantine"; reason = "The certificate says QUARANTINE: YES. Hold."; }
+    else { expiry = lapsed(rng, cur); field = "expiry"; reason = `Medical certificate expired ${fmtDate(expiry)}.`; }
+  } else if (roll === "criminal") {
+    watermark = rng.pick(["COPY", "SPECIMEN"]); field = null;
+    reason = `It's stamped "${watermark}": a forged certificate. Detain.`;
+  }
+  return {
+    type: "medical", title: "MEDICAL CERTIFICATE", subtitle: rng.pick(VACCINES), hasPhoto: true,
+    fields: [
+      { key: "holder", label: "HOLDER", value: cleanName(rng, ctx) },
+      { key: "nationality", label: "NATION", value: nationality },
+      { key: "status", label: "VACCINATION", value: status },
+      { key: "quarantine", label: "QUARANTINE", value: quarantine },
+      { key: "expiry", label: "VALID TO", value: fmtDate(expiry) },
+      { key: "doctor", label: "DOCTOR", value: rng.pick(DOCTORS) },
+    ],
+    stamps: rng.sample(["HEALTH SERVICE", "EXAMINED"], rng.int(1, 2)),
+    severity: roll, issueFieldKey: field, issueReason: reason, watermark,
+  };
+}
+
+function genPouch(rng: Rng, ctx: RuleContext, roll: Severity): Built {
+  const embassy = allowedNation(rng, ctx);
+  let courier = cleanName(rng, ctx);
+  let seal = "INTACT";
+  let weight = rng.int(3, POUCH_LIMIT_KG);
+  let field: string | null = null;
+  let reason = "A sealed pouch with its seal intact. Never opened. Cleared.";
+  if (roll === "criminal" && !ctx.watchNames.length) roll = "paperwork";
+  if (roll === "paperwork") {
+    if (rng.chance(0.5)) { seal = "BROKEN"; field = "seal"; reason = "The pouch's seal is BROKEN. Hold it for the embassy."; }
+    else { weight = POUCH_LIMIT_KG + rng.int(2, 25); field = "weight"; reason = `${weight} KG is over the ${POUCH_LIMIT_KG} KG pouch limit.`; }
+  } else if (roll === "criminal") {
+    courier = `${rng.pick(ctx.watchNames)}, ${rng.pick(FIRST_NAMES)}`; field = "courier";
+    reason = `The courier, ${courier.split(",")[0]}, is on today's watch-list. Detain.`;
+  }
+  return {
+    type: "pouch", title: "DIPLOMATIC POUCH", subtitle: `EMBASSY OF ${embassy}`, hasPhoto: false,
+    fields: [
+      { key: "courier", label: "COURIER", value: courier },
+      { key: "embassy", label: "EMBASSY", value: embassy },
+      { key: "seal", label: "SEAL", value: seal },
+      { key: "weight", label: "WEIGHT", value: `${weight} KG` },
+      { key: "contents", label: "CONTENTS", value: "DO NOT OPEN" },
+    ],
+    stamps: ["DIPLOMATIC BAG"],
+    severity: roll, issueFieldKey: field, issueReason: reason,
+  };
+}
+
 const BUILDERS: Record<DocType, (rng: Rng, ctx: RuleContext, roll: Severity) => Built> = {
   passport: genPassport,
   manifest: genManifest,
@@ -643,6 +753,9 @@ const BUILDERS: Record<DocType, (rng: Rng, ctx: RuleContext, roll: Severity) => 
   child: genChild,
   diplomat: genDiplomat,
   prisoner: genPrisoner,
+  workpermit: genWorkPermit,
+  medical: genMedical,
+  pouch: genPouch,
 };
 
 // Light rules lean on passports and cargo; full rules use the whole mix.
@@ -741,6 +854,34 @@ export interface SpecialPlan {
   bribesAt: number[];
   forgerAt: number[];
   impostorsAt: number[];
+}
+
+// ---- 0.7: the Ferryman's smuggling ring (the Second Month) -------------------------
+// Ring manifests look clean but carry the ring's RIVER MARK stamp: DETAIN. On
+// the last day of the Second Month the Ferryman crosses in person, and his
+// face is on the WANTED poster.
+export const FERRYMAN_SEED = 134;
+export const RIVER_MARK = "RIVER MARK";
+
+function makeRingManifest(rng: Rng, ctx: RuleContext, index: number): GameCase {
+  const b = genManifest(rng, ctx, "clean");
+  const c = toCase({ ...b, stamps: [...b.stamps, RIVER_MARK] }, rng.int(0, 9999), index);
+  c.severity = "criminal";
+  c.hasIssue = true;
+  c.bestDecision = "detain";
+  c.issueFieldKey = null;
+  c.issueReason = `Clean papers, but the ${RIVER_MARK} stamp: a manifest of the Ferryman's ring. Detain.`;
+  c.special = "ring";
+  c.nervous = true;
+  return c;
+}
+
+function makeFerryman(rng: Rng, ctx: RuleContext, index: number): { c: GameCase; wanted: Wanted } {
+  const b = genPassport(rng, ctx, "clean");
+  const alias = b.fields.find((f) => f.key === "name")?.value ?? "";
+  const c = specialCase(b, FERRYMAN_SEED, index, "ferryman", `The Ferryman himself, the face on the poster, travelling as ${alias}. Detain.`, "name");
+  c.nervous = true;
+  return { c, wanted: { seed: FERRYMAN_SEED, crime: "THE FERRYMAN", alias } };
 }
 
 // ---- 0.7: regulars at the window ----------------------------------------------
@@ -1144,7 +1285,7 @@ export function generateRun(mode: Mode, dayKey: string, opts: RunOptions = {}): 
   const event = mode === "daily" ? weekendEvent(dayKey) : null;
   let config: ModeConfig = base;
   if (mode === "shift" && sr) config = { ...base, cases: sr.cases, time: sr.timer, timed: sr.timer > 0, desc: `${sr.cases} CASES · YOUR RULES` };
-  if (cd) config = { ...base, cases: cd.cases, time: cd.timer, timed: cd.timer > 0, label: `DAY ${cd.day} · ${cd.title}`, desc: `FIRST MONTH · DAY ${cd.day}` };
+  if (cd) config = { ...base, cases: cd.cases, time: cd.timer, timed: cd.timer > 0, label: `DAY ${careerMonth(cd.day).day} · ${cd.title}`, desc: `${careerMonth(cd.day).name} · DAY ${careerMonth(cd.day).day}` };
   if (event === "festival") config = { ...config, clock: 100, desc: "FESTIVAL WEEKEND · 100 SECONDS" };
   const randomSeed = () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
   const showdown = mode === "showdown";
@@ -1292,6 +1433,24 @@ export function generateRun(mode: Mode, dayKey: string, opts: RunOptions = {}): 
   for (const i of microAt) place(i, makeMicroForgery(trng, ctxFor[i], i, avoid));
   for (const i of printsAt) place(i, makePrintMismatch(trng, ctxFor[i], i, avoid));
 
+  // 0.7: the Second Month's ring manifests and the Ferryman, from a fifth stream.
+  if (cd && (cd.ring > 0 || cd.ferryman)) {
+    const frng = makeRng((caseSeed ^ 0xfe229a) >>> 0);
+    for (const i of [...microAt, ...printsAt]) taken.add(i);
+    for (let k = 0; k < cd.ring; k++) {
+      const i = freeIndex(frng, 1, config.cases - 1, taken);
+      if (i !== null) place(i, makeRingManifest(frng, ctxFor[i], i));
+    }
+    if (cd.ferryman) {
+      const i = freeIndex(frng, Math.ceil(config.cases * 0.6), config.cases - 1, taken);
+      if (i !== null) {
+        const f = makeFerryman(frng, ctxFor[i], i);
+        place(i, f.c);
+        wanted = f.wanted;
+      }
+    }
+  }
+
   // 0.7: regulars at the window, from a fourth stream (everything above stays put).
   // Not in Ranked, the First Month or the Last Job; Shift only with specials on.
   const regularsOn = !cd && !showdown && !config.ranked && (mode !== "shift" || sr?.specials !== false) && passports;
@@ -1314,11 +1473,13 @@ export function generateRun(mode: Mode, dayKey: string, opts: RunOptions = {}): 
   }
 
   const extra: string[] = [];
-  if (wanted) extra.push("WANTED: DETAIN the face on the poster in your booth, whatever name the papers give.");
+  if (wanted && !cd?.ferryman) extra.push("WANTED: DETAIN the face on the poster in your booth, whatever name the papers give.");
   if (microAt.length) extra.push(`MICROPRINT: check it with the LENS. Genuine papers read "<STATE> · ${MICRO_WORD}". DETAIN a slip.`);
   if (printsAt.length) extra.push("PRINTS: use the INK PAD. If their print doesn't match the PRINT CLASS on the papers, DETAIN.");
   if (plan.impostorsAt.length) extra.push("IMPOSTORS: the photo must be the face at the window. DETAIN anyone on someone else's passport.");
   if (plan.forgerAt.length) extra.push("THE FORGER is at large: near-perfect papers, but one date is always impossible. DETAIN.");
+  if (cd && cd.ring > 0) extra.push(`THE RIVER MARK: any manifest stamped ${RIVER_MARK} belongs to the Ferryman's ring. DETAIN, however clean the papers.`);
+  if (cd?.ferryman) extra.push("THE FERRYMAN crosses today. His face is on the poster in your booth. DETAIN him, whatever his papers say.");
   if (event) extra.unshift(`WEEKEND EVENT · ${WEEKEND_EVENTS[event].name}: ${WEEKEND_EVENTS[event].blurb}`);
   // The First Month's standing rules cover only what it has taught so far.
   const standing = cd ? careerPolicy(cd.day) : null;

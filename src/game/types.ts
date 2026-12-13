@@ -3,7 +3,7 @@ export type Mode = "rush" | "daily" | "ranked" | "shift" | "practice" | "career"
 // How a mode is scored. "count" = correct inspections (crossers processed),
 // the competitive stat. "points" = the classic breakdown score.
 export type ScoreKind = "count" | "points";
-export type DocType = "passport" | "manifest" | "visa" | "missing" | "animal" | "child" | "diplomat" | "prisoner";
+export type DocType = "passport" | "manifest" | "visa" | "missing" | "animal" | "child" | "diplomat" | "prisoner" | "workpermit" | "medical" | "pouch";
 export type Decision = "clear" | "hold" | "detain";
 export type Severity = "clean" | "paperwork" | "criminal";
 export type Outcome = "correct" | "partial" | "mistake" | "wrongful";
@@ -57,7 +57,7 @@ export interface GameCase {
   printTaken?: string; // the print the pad takes, when it isn't the one their face implies
 }
 
-export type Special = "wanted" | "bribe" | "forger" | "impostor" | "micro" | "prints";
+export type Special = "wanted" | "bribe" | "forger" | "impostor" | "micro" | "prints" | "ring" | "ferryman";
 
 export interface Wanted {
   seed: number; // the face on the poster (photoSeed of the wanted crosser)
@@ -222,7 +222,7 @@ export interface RunSummary {
   dayKey: string | null;
   results: CaseResult[];
   snaps?: number; // Snap Calls this run
-  caught?: { wanted: number; bribes: number; forger: number; impostors?: number; micro?: number; prints?: number }; // specials stopped correctly
+  caught?: { wanted: number; bribes: number; forger: number; impostors?: number; micro?: number; prints?: number; ring?: number; ferryman?: number }; // specials stopped correctly
   finale?: boolean; // The Forger's Last Job: all three Forgers caught without striking out
   earned?: string[]; // commendations earned by this run
   contracts?: string[]; // 0.5: daily contracts this run completed

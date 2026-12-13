@@ -88,6 +88,8 @@ export function normalizeSave(raw: unknown): CloudSave | null {
       holiday: numMap(p.holiday),
       regulars: numMap(p.regulars),
       regularSeen: numMap(p.regularSeen),
+      ringCaught: num(p.ringCaught),
+      ferrymanCaught: p.ferrymanCaught === true,
     },
     trainingDone: !!r.trainingDone,
     cosmetics: { ...DEFAULT_COSMETICS, ...(r.cosmetics ?? {}) },
@@ -159,6 +161,8 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     holiday: maxMap(a.holiday ?? {}, b.holiday ?? {}),
     regulars: maxMap(a.regulars ?? {}, b.regulars ?? {}),
     regularSeen: orMap(a.regularSeen ?? {}, b.regularSeen ?? {}),
+    ringCaught: Math.max(a.ringCaught ?? 0, b.ringCaught ?? 0),
+    ferrymanCaught: !!(a.ferrymanCaught || b.ferrymanCaught),
   };
 }
 

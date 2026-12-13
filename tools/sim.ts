@@ -357,7 +357,7 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
     const dt = new Date(Date.UTC(y, m - 1, d));
     return dt.getUTCDate() === d && dt.getUTCMonth() === m - 1;
   };
-  const seen = { wanted: 0, bribe: 0, forger: 0, impostor: 0, micro: 0, prints: 0 };
+  const seen: Record<string, number> = { wanted: 0, bribe: 0, forger: 0, impostor: 0, micro: 0, prints: 0, ring: 0, ferryman: 0 };
   for (let n = 0; n < 40; n++) {
     for (const mode of ["rush", "daily", "ranked"] as const) {
       const dk = `2026-12-${String((n % 28) + 1).padStart(2, "0")}`;
@@ -612,7 +612,7 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
 
 // ---------- The First Month ----------
 {
-  check(CAREER_DAYS.length === CAREER_LENGTH && CAREER_DAYS.every((d, i) => d.day === i + 1 && d.memo.length >= 2), "30 career days, each with a memo");
+  check(CAREER_DAYS.length === CAREER_LENGTH && CAREER_LENGTH === 60 && CAREER_DAYS.every((d, i) => d.day === i + 1 && d.memo.length >= 2), "60 career days (two months), each with a memo");
   for (const d of CAREER_DAYS) {
     const run = generateRun("career", "2026-11-05", { careerDay: d.day });
     const again = generateRun("career", "2027-03-01", { careerDay: d.day });
@@ -625,7 +625,7 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
     if (!d.idFormat) check(run.cases.every((c) => !/characters|format/.test(c.issueReason)), `career day ${d.day}: number format before day 13`);
     check(run.cases.filter((c) => c.special === "forger").length === d.forgers, `career day ${d.day}: Forger count`);
     check(run.cases.filter((c) => c.special === "bribe").length === d.bribes, `career day ${d.day}: bribe count`);
-    check(!!run.wanted === d.wanted, `career day ${d.day}: WANTED poster`);
+    check(!!run.wanted === (d.wanted || d.ferryman), `career day ${d.day}: WANTED poster`);
     check(run.cases.filter((c) => c.special === "impostor").length === d.impostors && (d.day < 12) === (d.impostors === 0), `career day ${d.day}: impostors`);
     check(run.bulletins.length === (d.change ? 2 : 1), `career day ${d.day}: rule changes`);
     check(!!run.ctx.twists === d.twists, `career day ${d.day}: curveballs`);
@@ -658,7 +658,7 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   const car = applyRun(p2, { ...base, mode: "career", careerDay: 3, stars: 2, results: [] }, 0, "2026-12-01");
   const car2 = applyRun(car, { ...base, mode: "career", careerDay: 3, stars: 1, results: [] }, 0, "2026-12-01");
   check(car.career[2] === 2 && car2.career[2] === 2, "career keeps the best stars");
-  check(withDefaults({ xp: 5 } as any).career.length === 30 && withDefaults(undefined).nations !== undefined, "old saves get the new fields");
+  check(withDefaults({ xp: 5 } as any).career.length === CAREER_LENGTH && withDefaults(undefined).nations !== undefined, "old saves get the new fields");
   check(seasonKey("2026-11-05") === "2026-11" && seasonDaysLeft("2026-11-05") === 26 && seasonDaysLeft("2028-02-29") === 1, "season dates");
   check(seasonName("2026-11") === "NOVEMBER 2026", "season name");
   const ps = pastSeasons({ "2026-09": 10, "2026-11": 30, "2026-10": 22, "2026-12": 5 }, "2026-12");
@@ -673,7 +673,7 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   check(m.progress.seasons["2026-11"] === 30 && m.progress.seasons["2026-10"] === 40, "merge: seasons take the highest per month");
   check(m.progress.career[0] === 3 && m.progress.career[4] === 2 && m.progress.career[5] === 1 && m.progress.forgersCaught === 2, "merge: career stars per day");
   const junk = normalizeSave({ progress: { nations: { X: "a", Y: -3, Z: 4 }, career: [9, "x"], seasons: null } })!;
-  check(junk.progress.nations.Z === 4 && junk.progress.nations.X === undefined && junk.progress.career[0] === 3 && junk.progress.career[1] === 0 && junk.progress.career.length === 30, "merge: bad new fields are cleaned");
+  check(junk.progress.nations.Z === 4 && junk.progress.nations.X === undefined && junk.progress.career[0] === 3 && junk.progress.career[1] === 0 && junk.progress.career.length === CAREER_LENGTH, "merge: bad new fields are cleaned");
 }
 
 // ---------- 0.5: contracts, near-miss, cloud race ----------
@@ -916,6 +916,47 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   check(pr.regulars?.adamova === 1 && pr.regularSeen?.adamova === 4, `regulars: progress ${JSON.stringify(pr.regulars)} ${JSON.stringify(pr.regularSeen)}`);
   const rm = mergeSaves(normalizeSave({ progress: { regularSeen: { adamova: 5 }, regulars: { adamova: 2 } } })!, normalizeSave({ progress: { regularSeen: { adamova: 2 }, regulars: { adamova: 7 } } })!);
   check(rm.progress.regularSeen?.adamova === 7 && rm.progress.regulars?.adamova === 7, "regulars: cloud merge keeps every beat seen and the highest count");
+}
+
+// 0.7: the Second Month (days 31-60): new papers and the Ferryman's ring.
+{
+  const { careerDate, careerMonth, MONTH_LENGTH } = require("../src/game/career");
+  check(MONTH_LENGTH === 30 && careerMonth(31).name === "SECOND MONTH" && careerMonth(31).day === 1 && careerMonth(30).name === "FIRST MONTH", "career: two months of 30 days");
+  const fmt = (x: { d: number; m: number; y: number }) => `${x.d}.${x.m}.${x.y}`;
+  check(fmt(careerDate(31)) === "1.4.1984" && fmt(careerDate(60)) === "30.4.1984", "career: the Second Month is April 1984");
+  let ring = 0, ferry = 0, types = new Set<string>(), bad = 0;
+  for (const d of CAREER_DAYS.slice(30)) {
+    const run = generateRun("career", "2026-12-12", { careerDay: d.day });
+    const rc = run.cases.filter((c) => c.special === "ring");
+    ring += rc.length;
+    if (rc.length !== d.ring) check(false, `career day ${d.day}: ${rc.length} ring manifests, expected ${d.ring}`);
+    if (rc.some((c) => c.type !== "manifest" || !c.stamps.includes("RIVER MARK") || c.bestDecision !== "detain")) bad++;
+    if (run.cases.some((c) => c.special !== "ring" && c.stamps.includes("RIVER MARK"))) bad++;
+    const fm = run.cases.filter((c) => c.special === "ferryman");
+    ferry += fm.length;
+    if (d.ferryman && (fm.length !== 1 || run.wanted?.seed !== fm[0].photoSeed)) bad++;
+    for (const c of run.cases) {
+      types.add(c.type);
+      if (["workpermit", "medical", "pouch"].includes(c.type)) {
+        const okSev = c.severity === "clean" ? c.bestDecision === "clear" : c.severity === "paperwork" ? c.bestDecision === "hold" : c.bestDecision === "detain";
+        if (!okSev || (c.severity !== "clean" && !c.issueReason)) bad++;
+      }
+    }
+    if (d.ring > 0) check(run.bulletin.policy.some((l) => l.startsWith("THE RIVER MARK")), `career day ${d.day}: the bulletin explains the RIVER MARK`);
+  }
+  check(ring >= 10 && ferry === 1 && bad === 0, `Second Month: ${ring} ring manifests, ${ferry} Ferryman, ${bad} wrong`);
+  check(types.has("workpermit") && types.has("medical") && types.has("pouch"), "Second Month: all three new papers appear");
+  for (const m of ["rush", "daily", "ranked", "practice"] as const) {
+    const r = generateRun(m, "2026-12-12", {});
+    check(!r.cases.some((c) => ["workpermit", "medical", "pouch"].includes(c.type) || c.special === "ring" || c.special === "ferryman"), `${m}: no Second Month papers`);
+  }
+  // Every Second Month paper is judged right by the generic checks, in many runs.
+  let n = 0;
+  for (let k = 0; k < 300; k++) {
+    const run = generateRun("career", "2026-12-12", { careerDay: 31 + (k % 30), seed: 1000 + k });
+    for (const c of run.cases) if (["workpermit", "medical", "pouch"].includes(c.type)) { n++; if (c.severity !== "clean" && !c.hasIssue) bad++; }
+  }
+  check(n > 200 && bad === 0, `Second Month papers in 300 runs: ${n}, ${bad} wrong`);
 }
 
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.

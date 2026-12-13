@@ -159,4 +159,7 @@ export const SPECIAL_BONUS: Record<Special, { seconds: number; points: number; l
   // 0.4
   micro: { seconds: 3, points: 150, label: "MICROPRINT FORGERY" },
   prints: { seconds: 3, points: 150, label: "PRINTS DON'T MATCH" },
+  // 0.7: the Second Month's smuggling ring
+  ring: { seconds: 3, points: 200, label: "RIVER MARK STOPPED" },
+  ferryman: { seconds: 5, points: 400, label: "THE FERRYMAN CAUGHT" },
 };

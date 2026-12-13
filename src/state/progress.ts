@@ -44,6 +44,9 @@ export interface Progress {
   // 0.7: regulars at the window: correct calls on each, and which story beats you've seen (bitmask).
   regulars?: Record<string, number>;
   regularSeen?: Record<string, number>;
+  // 0.7: the Second Month's smuggling ring: RIVER MARK manifests stopped, and the Ferryman caught.
+  ringCaught?: number;
+  ferrymanCaught?: boolean;
 }
 
 export const DEFAULT_PROGRESS: Progress = {
@@ -173,5 +176,7 @@ export function applyRun(p0: Progress, summary: RunSummary, xpGain: number, toda
     holiday,
     regulars,
     regularSeen,
+    ringCaught: (p.ringCaught ?? 0) + (summary.caught?.ring ?? 0),
+    ferrymanCaught: !!p.ferrymanCaught || (summary.caught?.ferryman ?? 0) > 0,
   };
 }

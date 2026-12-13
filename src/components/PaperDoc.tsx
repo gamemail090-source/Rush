@@ -15,11 +15,13 @@ const PAPER_TEXTURE = require("../../assets/images/paper-texture.jpg");
 const DOC_ICON: Record<string, string> = {
   passport: "passport", manifest: "package-variant-closed", visa: "card-account-details-outline",
   missing: "passport-biometric", animal: "paw", child: "human-child", diplomat: "account-tie", prisoner: "handcuffs",
+  workpermit: "briefcase-outline", medical: "medical-bag", pouch: "bag-personal-outline",
 };
 const DOC_DEPT: Record<string, string> = {
   passport: "MINISTRY OF ADMISSION", manifest: "PORT AUTHORITY · BONDED", visa: "CONSULAR SERVICE",
   missing: "BORDER CHECKPOINT", animal: "LIVESTOCK & QUARANTINE BOARD", child: "FAMILY WELFARE OFFICE",
   diplomat: "MINISTRY OF FOREIGN AFFAIRS", prisoner: "STATE CORRECTIONS BUREAU",
+  workpermit: "MINISTRY OF LABOUR", medical: "BORDER HEALTH SERVICE", pouch: "DIPLOMATIC COURIER SERVICE",
 };
 
 interface Props {

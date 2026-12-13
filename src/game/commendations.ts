@@ -6,7 +6,7 @@ import type { Progress } from "../state/progress";
 import { levelInfo, tierIndex } from "./scoring";
 import { BOOK_STAMPS } from "./book";
 import { NATIONS } from "./data";
-import { CAREER_LENGTH } from "./career";
+import { MONTH_LENGTH } from "./career";
 import { holidayCrossers } from "./holiday";
 
 export type CommendationGroup = "SERVICE" | "SKILL" | "CRIME" | "DAILY" | "RANKED" | "CAREER" | "WORLD" | "HOLIDAY";
@@ -24,8 +24,9 @@ export interface Commendation {
 
 const at = (have: number, need: number): [number, number] => [Math.max(0, Math.min(have, need)), need];
 const nationsAt = (p: Progress, stamp: number) => NATIONS.filter((n) => (p.nations?.[n] ?? 0) >= BOOK_STAMPS[stamp].at).length;
-const careerStars = (p: Progress) => (p.career ?? []).reduce((t, s) => t + (s || 0), 0);
-const careerDays = (p: Progress) => (p.career ?? []).filter((s) => s > 0).length;
+// The First Month only (days 1-30); the Second Month has its own goals.
+const careerStars = (p: Progress) => (p.career ?? []).slice(0, MONTH_LENGTH).reduce((t, s) => t + (s || 0), 0);
+const careerDays = (p: Progress) => (p.career ?? []).slice(0, MONTH_LENGTH).filter((s) => s > 0).length;
 const seasonsPlayed = (p: Progress) => Object.values(p.seasons ?? {}).filter((v) => v > 0).length;
 const rankedTier = (p: Progress) => tierIndex(p.best?.ranked ?? 0);
 
@@ -85,8 +86,8 @@ export const COMMENDATIONS: Commendation[] = [
 
   // CAREER
   { id: "career_10", name: "Probation Over", desc: "Pass 10 days of The First Month.", group: "CAREER", icon: "school-outline", progress: (p) => at(careerDays(p), 10), reward: "i_pencil" },
-  { id: "career_30", name: "Full Inspector", desc: "Pass all 30 days of The First Month.", group: "CAREER", icon: "certificate-outline", progress: (p) => at(careerDays(p), CAREER_LENGTH), reward: "t_full_inspector" },
-  { id: "career_90", name: "Perfect Month", desc: "Three stars on all 30 days.", group: "CAREER", icon: "star-circle-outline", progress: (p) => at(careerStars(p), CAREER_LENGTH * 3), reward: "b_gold_leaf" },
+  { id: "career_30", name: "Full Inspector", desc: "Pass all 30 days of The First Month.", group: "CAREER", icon: "certificate-outline", progress: (p) => at(careerDays(p), MONTH_LENGTH), reward: "t_full_inspector" },
+  { id: "career_90", name: "Perfect Month", desc: "Three stars on all 30 days.", group: "CAREER", icon: "star-circle-outline", progress: (p) => at(careerStars(p), MONTH_LENGTH * 3), reward: "b_gold_leaf" },
 
   // WORLD: the nation book
   { id: "nation_1", name: "Visitor", desc: "Earn a VISITOR stamp for any nation.", group: "WORLD", icon: "passport", progress: (p) => at(nationsAt(p, 0), 1), reward: "i_compass" },
