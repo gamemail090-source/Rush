@@ -55,7 +55,7 @@ async function cancelAll(N: NotificationsModule): Promise<void> {
  * permission prompt (only when the player just turned reminders on). Resolves
  * to the time actually set: "off" if permission was refused or the build can't.
  */
-export async function applyReminder(time: ReminderTime, playedToday: boolean, ask: boolean): Promise<ReminderTime> {
+export async function applyReminder(time: ReminderTime, lastDailyDay: string | null, ask: boolean): Promise<ReminderTime> {
   const N = notifications();
   if (!N) return "off";
   try {
@@ -67,7 +67,7 @@ export async function applyReminder(time: ReminderTime, playedToday: boolean, as
     if (Platform.OS === "android") {
       await N.setNotificationChannelAsync(CHANNEL, { name: "Daily Rush reminder", importance: N.AndroidImportance.DEFAULT });
     }
-    const times = reminderTimes(time, new Date(), playedToday);
+    const times = reminderTimes(time, new Date(), lastDailyDay);
     for (let i = 0; i < times.length; i++) {
       const at = times[i];
       await N.scheduleNotificationAsync({

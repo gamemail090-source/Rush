@@ -51,7 +51,7 @@ function ThemedStack({ loaded }: { loaded: boolean }) {
   const loaner = boosts.loanerUntil > Date.now();
   const shown = React.useMemo(
     () => effectiveCosmetics(cosmetics, { tier: playerTier(progress), supporter, loaner }),
-    [cosmetics, progress.best.ranked, supporter, loaner],
+    [cosmetics, progress.best.ranked, progress.obsidianKept, supporter, loaner],
   );
   const colors = React.useMemo(() => buildColors(shown), [shown]);
 

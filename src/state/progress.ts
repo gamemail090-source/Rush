@@ -6,7 +6,7 @@ import { CAREER_LENGTH } from "../game/career";
 import { applyContracts, ContractState } from "../game/contracts";
 
 import { holidayKey, isHoliday } from "../game/holiday";
-import { OLD_OBSIDIAN_AT } from "../game/scoring";
+import { OBSIDIAN_MOVED_SEASON, OLD_OBSIDIAN_AT } from "../game/scoring";
 
 export interface Progress {
   xp: number;
@@ -97,10 +97,15 @@ export function withDefaults(p: Partial<Progress> | undefined): Progress {
   };
 }
 
-/** Saves from before 0.7 have no obsidianKept: anyone already at the old Obsidian line keeps it. */
-export function keptObsidian(src: { obsidianKept?: unknown; best?: { ranked?: unknown } }): boolean {
-  if (typeof src.obsidianKept === "boolean") return src.obsidianKept;
-  return (Number(src.best?.ranked) || 0) >= OLD_OBSIDIAN_AT;
+/**
+ * Who keeps Obsidian after it moved to 70: anyone with a Ranked run of 48+ in a
+ * season before the move. Worked out from `seasons` (which every app version,
+ * 0.6 included, keeps through cloud saves), so an older device rewriting the
+ * cloud save can't hand Obsidian to a player who only reached 48 later.
+ */
+export function keptObsidian(src: { obsidianKept?: unknown; seasons?: Record<string, unknown> }): boolean {
+  if (src.obsidianKept === true) return true;
+  return Object.entries(src.seasons ?? {}).some(([k, v]) => k < OBSIDIAN_MOVED_SEASON && (Number(v) || 0) >= OLD_OBSIDIAN_AT);
 }
 
 export function seasonKey(dayKey: string): string {

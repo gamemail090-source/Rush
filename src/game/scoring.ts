@@ -130,6 +130,8 @@ export interface Tier {
 // before keep it (Progress.obsidianKept, see playerTier).
 export const OBSIDIAN_AT = 70;
 export const OLD_OBSIDIAN_AT = 48;
+// Ranked seasons (Pacific months) before this one count for keeping Obsidian. Set to the month 0.7 goes live.
+export const OBSIDIAN_MOVED_SEASON = "2027-01";
 const TIERS: { max: number; tier: Tier }[] = [
   { max: 10, tier: { name: "BRONZE", color: "#A0522D", icon: "medal-outline" } },
   { max: 20, tier: { name: "IRON", color: "#5F6B73", icon: "shield-outline" } },

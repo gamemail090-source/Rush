@@ -1030,8 +1030,8 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   for (let i = 0; i < 200; i++) used += grantBonusTime(used, i % 3 === 0 ? 2 : i % 3 === 1 ? 0.5 : 5);
   check(used === BONUS_TIME_CAP && grantBonusTime(used, 3) === 0 && grantBonusTime(59, 2) === 1, `bonus time stops at the ${BONUS_TIME_CAP} s cap (granted ${used})`);
   check(OBSIDIAN_AT === 70 && tierIndex(69) === 3 && tierIndex(70) === 4 && tierIndex(48) === 3, "Obsidian starts at 70; 48-69 is Gold");
-  const old55 = withDefaults({ best: { ranked: 55 } });
-  const old30 = withDefaults({ best: { ranked: 30 } });
+  const old55 = withDefaults({ best: { ranked: 55 }, seasons: { "2026-11": 55 } });
+  const old30 = withDefaults({ best: { ranked: 30 }, seasons: { "2026-11": 30 } });
   check(old55.obsidianKept === true && playerTier(old55) === 4, "a pre-0.7 save at 55 keeps Obsidian");
   check(old30.obsidianKept === false && playerTier(old30) === 2, "a pre-0.7 save at 30 is not given Obsidian");
   // A 0.7 player who later scores 55 is Gold, and stays Gold after a reload and a cloud round trip.
@@ -1042,6 +1042,12 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   check(after.obsidianKept === false && playerTier(after) === 3 && cloud.obsidianKept === false && playerTier(cloud) === 3, `a new player at 55 is Gold, also after reload and cloud (${after.obsidianKept}/${cloud.obsidianKept})`);
   const merged = mergeSaves(normalizeSave({ v: 1, progress: after } as unknown as CloudSave)!, normalizeSave({ v: 1, progress: old55 } as unknown as CloudSave)!).progress;
   check(merged.obsidianKept === true, "a cloud merge keeps a kept Obsidian");
+  // A 0.6 device rewrites the cloud save without obsidianKept (it builds saves field by field):
+  // a player who reached 55 after the move must still be Gold.
+  const late = withDefaults(JSON.parse(JSON.stringify(applyRun(fresh, run, 0, "2027-02-05"))));
+  const viaOld = JSON.parse(JSON.stringify(late)); delete viaOld.obsidianKept;
+  const remerged = mergeSaves(normalizeSave({ v: 1, progress: late } as unknown as CloudSave)!, normalizeSave({ v: 1, progress: viaOld } as unknown as CloudSave)!).progress;
+  check(remerged.obsidianKept === false && playerTier(remerged) === 3, "a 55 after the move stays Gold even when an older app version rewrites the cloud save");
 }
 
 // 0.7: Daily Rush reminders (a week ahead, skipping today once played or past) and the share text.
@@ -1050,13 +1056,24 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   const { shareText } = require("../src/game/shareText");
   const morning = new Date(2027, 2, 10, 8, 0);
   const night = new Date(2027, 2, 10, 20, 0);
-  const a: Date[] = reminderTimes("evening", morning, false);
-  const b: Date[] = reminderTimes("evening", morning, true);
-  const c: Date[] = reminderTimes("morning", night, false);
+  const { todayKey: pk } = require("../src/game/rng");
+  const a: Date[] = reminderTimes("evening", morning, null);
+  const b: Date[] = reminderTimes("evening", morning, pk(new Date(2027, 2, 10, 18, 0)));
+  const c: Date[] = reminderTimes("morning", night, null);
   check(a.length === 7 && a[0].getDate() === 10 && a[0].getHours() === 18, "reminder: today's evening reminder is set when today isn't played");
   check(b.length === 6 && b[0].getDate() === 11, "reminder: skipped today once today's Daily Rush is done");
   check(c.length === 6 && c[0].getDate() === 11 && c[0].getHours() === 9, "reminder: a time already past today starts tomorrow");
-  check(reminderTimes("off", morning, false).length === 0, "reminder: off schedules nothing");
+  check(reminderTimes("off", morning, null).length === 0, "reminder: off schedules nothing");
+  // Whatever the phone's time zone, no reminder fires during a Daily Rush day (Pacific) already played,
+  // and every other day's reminder stays (checked in a child process for Tokyo and London).
+  const { execFileSync } = require("child_process");
+  const rs = (require as unknown as { resolve: (m: string) => string }).resolve;
+  const probe = `const {reminderTimes}=require(${JSON.stringify(rs("../src/game/reminderSchedule"))});const {todayKey}=require(${JSON.stringify(rs("../src/game/rng"))});const now=new Date(2027,2,10,20,0);const played=todayKey(now);const t=reminderTimes("morning",now,played).concat(reminderTimes("evening",now,played));console.log(t.every(d=>todayKey(d)!==played)&&t.length>=11?"ok":"bad "+t.map(d=>todayKey(d)).join(","))`;
+  for (const tz of ["Asia/Tokyo", "Europe/London", "America/Los_Angeles"]) {
+    let out = "";
+    try { out = execFileSync(process.execPath, [...process.execArgv, "-e", probe], { env: { ...process.env, TZ: tz } }).toString().trim(); } catch (e) { out = String(e); }
+    check(out === "ok", `reminder: no reminder on an already-played Daily day in ${tz} (${out})`);
+  }
   const t = shareText({ mode: "daily", score: 27, processed: 27, accuracy: 0.9, dayKey: "2027-03-10", results: [] } as unknown as RunSummary);
   check(/27 crossers processed/.test(t) && /2027-03-10/.test(t) && /app\.checkpoint\.rush/.test(t) && !/megacity/i.test(t), `share text reads right (${t})`);
 }

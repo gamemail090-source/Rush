@@ -74,7 +74,7 @@ export default function Results() {
       setReminderAnswer("No reminders. You can turn them on any time in Settings.");
       return;
     }
-    const got = await applyReminder(t, true, true);
+    const got = await applyReminder(t, summary?.dayKey ?? progress.lastDailyDay, true);
     setSetting("reminder", got);
     setReminderAnswer(got === "off" ? "Notifications are off for Rush. You can allow them in your phone's settings." : `Done: a reminder at ${REMINDER_LABEL[got]} when a new Daily Rush opens.`);
   };
@@ -135,7 +135,10 @@ export default function Results() {
   // the report (every 2-5 runs from the 8th; never for Supporters, after a
   // promotion, or after the First Month's first week of shifts).
   const [leaving, setLeaving] = useState(false);
-  const promoted = !!summary && summary.mode === "ranked" && tierIndex(summary.score) > tierIndex(summary.prevBest);
+  // A promotion is a higher tier than the player had before (players who kept Obsidian can't be promoted to it again).
+  const keptTier = progress.obsidianKept ? 4 : -1;
+  const promoted =
+    !!summary && summary.mode === "ranked" && Math.max(tierIndex(summary.score), keptTier) > Math.max(tierIndex(summary.prevBest), keptTier);
   const leave = async (to: string) => {
     if (leaving) return;
     setLeaving(true);
@@ -227,8 +230,7 @@ export default function Results() {
             );
           })()}
 
-        {summary.mode === "ranked" &&
-          tierIndex(summary.score) > tierIndex(summary.prevBest) &&
+        {promoted &&
           (() => {
             const tier = rankedTier(summary.score);
             return (

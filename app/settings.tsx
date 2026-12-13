@@ -20,7 +20,6 @@ import { privacyOptionsRequired, showPrivacyOptions } from "@/src/monetize/ads";
 import { cloudAvailable } from "@/src/cloud";
 import { openStorePage, shareApp } from "@/src/review";
 import { applyReminder, REMINDER_LABEL, ReminderTime, remindersAvailable } from "@/src/reminders";
-import { todayKey } from "@/src/game/rng";
 
 export default function SettingsScreen() {
   const styles = useStyles();
@@ -52,7 +51,7 @@ export default function SettingsScreen() {
   const [reminderNote, setReminderNote] = React.useState<string | null>(null);
   const chooseReminder = async (t: ReminderTime) => {
     haptic("select", settings.haptics);
-    const got = await applyReminder(t, progress.lastDailyDay === todayKey(), true);
+    const got = await applyReminder(t, progress.lastDailyDay, true);
     setSetting("reminder", got);
     setSetting("reminderOffered", true);
     setReminderNote(

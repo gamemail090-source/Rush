@@ -217,7 +217,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   // once today's Daily is done). Never asks for permission from here.
   useEffect(() => {
     if (!ready || state.settings.reminder === "off") return;
-    applyReminder(state.settings.reminder, state.progress.lastDailyDay === todayKey(), false);
+    applyReminder(state.settings.reminder, state.progress.lastDailyDay, false);
   }, [ready, state.settings.reminder, state.progress.lastDailyDay]);
 
   // Restore the Supporter pack (Google decides) and sync on launch and whenever
