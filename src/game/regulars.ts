@@ -59,7 +59,7 @@ export const REGULARS: Regular[] = [
     ],
   },
   {
-    id: "sokol", first: "MILA", last: "SOKOL", nation: "VOLSKA", dob: { d: 22, m: 9, y: 1964 }, face: 4362, role: "Student, crosses for lectures",
+    id: "sokol", first: "MILA", last: "SOKOL", nation: "VOLSKA", dob: { d: 22, m: 9, y: 1962 }, face: 4362, role: "Student, crosses for lectures",
     beats: [
       { note: "Textbooks under her arm, all of them overdue." },
       { note: "Exam week. She's mouthing dates under her breath." },

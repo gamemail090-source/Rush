@@ -720,7 +720,7 @@ function genPouch(rng: Rng, ctx: RuleContext, roll: Severity): Built {
   const embassy = allowedNation(rng, ctx);
   let courier = cleanName(rng, ctx);
   let seal = "INTACT";
-  let weight = rng.int(3, POUCH_LIMIT_KG);
+  let weight = rng.int(3, POUCH_LIMIT_KG - 1); // under the limit, as the memo says
   let field: string | null = null;
   let reason = "A sealed pouch with its seal intact. Never opened. Cleared.";
   if (roll === "criminal" && !ctx.watchNames.length) roll = "paperwork";
@@ -894,6 +894,12 @@ function regularCanCross(r: Regular, ctx: RuleContext): boolean {
   const tw = ctx.twists;
   if (tw?.watchFirst === r.first) return false;
   if (tw?.onlyAllow && !tw.onlyAllow.includes(r.nation)) return false;
+  // Never send a regular to the window under the day's minimum age.
+  if (ctx.checks.age) {
+    const cur = ctx.currentDate;
+    const age = cur.y - r.dob.y - (r.dob.m > cur.m || (r.dob.m === cur.m && r.dob.d > cur.d) ? 1 : 0);
+    if (age < ctx.minAge) return false;
+  }
   return true;
 }
 
@@ -905,9 +911,12 @@ function makeRegular(rng: Rng, ctx: RuleContext, index: number, r: Regular, dayK
   let expiry = { d: issue.d, m: issue.m, y: issue.y + 10 };
   const passNo = makePassId(rng, ctx.idLen);
   const stamps = rng.sample(["ENTRY · GREYGATE", "TRANSIT OK", "VISA 7", "PORT SEAL"], rng.int(1, 3));
-  // A lapsed passport is still fine on a grace day for their nation.
-  const expired = beat.fault === "expired" && ctx.twists?.graceNation !== r.nation;
-  if (expired) {
+  // A lapsed passport is still fine on a grace day for their nation: the papers stay lapsed
+  // (so the note still matches), but the right call is CLEAR.
+  const lapsed = beat.fault === "expired";
+  const graced = lapsed && ctx.twists?.graceNation === r.nation;
+  const expired = lapsed && !graced;
+  if (lapsed) {
     expiry = { d: rng.int(1, 28), m: rng.int(1, 12), y: cur.y - 1 };
     issue = { d: expiry.d, m: expiry.m, y: expiry.y - 10 };
   }
@@ -924,7 +933,9 @@ function makeRegular(rng: Rng, ctx: RuleContext, index: number, r: Regular, dayK
     stamps,
     severity: expired ? "paperwork" : "clean",
     issueFieldKey: expired ? "expiry" : null,
-    issueReason: expired ? `Passport expired ${fmtDate(expiry)}; today is ${fmtDate(cur)}.` : "All credentials valid. Cleared for entry.",
+    issueReason: expired ? `Passport expired ${fmtDate(expiry)}; today is ${fmtDate(cur)}.`
+      : graced ? `Expired, but ${r.nation} has a grace day today. Clear.`
+      : "All credentials valid. Cleared for entry.",
     ...cover(r.nation),
   };
   const c = toCase(b, r.face, index);

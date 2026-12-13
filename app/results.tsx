@@ -335,6 +335,7 @@ export default function Results() {
           if (!got && !caughtHim) return null;
           const total = progress.ringCaught ?? 0;
           const pages = newLedgerPages(total - got, total);
+          if (!caughtHim && !pages.length) return null; // a replay, or every page already found
           return (
             <View style={styles.callingCard} testID="ledger-page">
               <Txt variant="mono" weight={700} size={10} color="#7A1E14" letterSpacing={1.5}>

@@ -1,5 +1,33 @@
 # Playtest log
 
+## 2026-12-12 (later) · branch rush-0.7 · the improvements from the morning's session · commits fdc5420 78a8814 0846687 2f514b9 a796076 99349c8 b9c78f1
+**Tests:** `npm test` (tools/sim.ts): 0 problems, with new checks for every feature below; type-check clean (only the stale `.expo/types` route errors). New `tools/balance.ts` (results in `docs/balance-log.md`). Reviewed by fix-reviewer before pushing.
+**Played (web build, 360×640):** First Month day 1 and day 12; the run report's mistake replay (WANTED, clean, microprint); a Practice run with a regular; Second Month days 31, 38 and 60 (the Ferryman); the home Rush card with the weekly directive.
+
+| # | Kind | What the player saw | Status |
+|---|---|---|---|
+| 7 | rough | Day 1 memo header and swipe hint wrapped at 360 px | fixed (shorter memo header "MINISTRY MEMO · MONTH · DAY n" and swipe hint) |
+| 8 | rough | Rush report didn't say Rush Hour counts double | fixed ("RUSH HOUR BONUS (×2)" receipt line) |
+| 9 | idea → built | Day 1 showed all five tools and every rule | built: tools appear on the day they're taught with a NEW tag; rules cover only what's taught |
+| 10 | idea → built | HUD "MODE ∞" | built: HUD says CLOCK / OFF |
+| 12 | built | Mistake replay: tap a missed call on the report to see the papers, the faulty field, the right call | built |
+| 13 | built | Commendations list collapses after three; EQUIP a new reward from the report | built |
+| 14 | built | Eight regulars at the window with a weekly story beat (not in Ranked, First Month or the Last Job) | built |
+| 15 | built | The Second Month: days 31–60, permits, medical certificates, pouches, the Ferryman's ring | built |
+| 16 | built | Weekly Ministry directive on Rush (same for everyone in a week; Daily and Ranked unchanged) | built |
+| 17 | balance | Expert Rush/Daily scores reach ~630, over Play's 300 limit; Obsidian reached in 60% of strong players' Ranked runs | **for Ivor**: 60 s bonus-time cap, Obsidian 48 → 70 (see balance-log) |
+| 18 | wrong | (found by the review) Mila Sokol was 16–17 in some Practice/Shift runs with the age rule, but her papers were judged CLEAR | fixed (born 1962; a regular never comes to the window under the day's minimum age), check in sim.ts |
+| 19 | wrong | (review) On a grace day a regular's note said her passport ran out, but her passport was valid | fixed (passport stays lapsed, right call CLEAR with a grace reason), check in sim.ts |
+| 20 | wrong | (review) A pouch of exactly 30 KG was CLEAR; the memo says "under 30 KG" | fixed (clean pouches weigh 3–29 KG), check in sim.ts |
+| 21 | rough | (review) Day 55 said "THE LAST LEDGER PAGE" but gave page 7; page 8 came on day 57 | fixed (memos for days 55 and 57 swapped round), check in sim.ts |
+| 22 | rough | (review) Day 34 "More permits", day 39 four denied nations as news; an empty ledger card on replays | fixed (wording; card hidden when no new page) |
+| 23 | rough | (review) Replaying a ring day counts its manifests again, so replays can unlock the whole ledger | open (needs a save change; small) |
+| 11 | idea | Snow during March First Month shifts | for Ivor |
+
+**Not testable on web:** ads, purchases, Play Games screens, haptics, the back button.
+**Still open:** 11, 17, 23.
+**Next session:** First Month days 7–10 on the branch, a full Second Month week, a Daily reload (same papers), a Rush run in each directive week.
+
 ## 2026-12-12 · playstyles: new player, sloppy player, ranked climber (plus a look at the collector screens) · commits 087f4a7 969b09d 7fe2cc4
 **Tests:** `npm test` (tools/sim.ts): 0 problems, with 5 new checks; type-check clean (only the stale `.expo/types` route errors). Reviewed by fix-reviewer: Daily and showdown runs byte-identical before and after; Ranked/Rush bulletins identical.
 **Played (web build, 360×640):** guided first shift and First Month days 1–3; a Rush run with a HOLD on a WANTED crosser; a Ranked run from Unranked to Obsidian with one wrong call and three strikes; the locker, nation book, career calendar, Ranks and Settings screens.

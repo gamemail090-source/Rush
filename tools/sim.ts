@@ -932,6 +932,33 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   check(pr.regulars?.adamova === 1 && pr.regularSeen?.adamova === 4, `regulars: progress ${JSON.stringify(pr.regulars)} ${JSON.stringify(pr.regularSeen)}`);
   const rm = mergeSaves(normalizeSave({ progress: { regularSeen: { adamova: 5 }, regulars: { adamova: 2 } } })!, normalizeSave({ progress: { regularSeen: { adamova: 2 }, regulars: { adamova: 7 } } })!);
   check(rm.progress.regularSeen?.adamova === 7 && rm.progress.regulars?.adamova === 7, "regulars: cloud merge keeps every beat seen and the highest count");
+  // Review fix: no regular judged CLEAR while under the day's minimum age (Practice/Shift have the age rule).
+  const parseD = (s: string) => { const [d, mo, y] = s.split(".").map(Number); return { d, m: mo, y }; };
+  let aged = 0, under = 0, graced = 0, gracedBad = 0;
+  for (let k = 0; k < 1500; k++) {
+    const key = `20${26 + (k % 3)}-${String((k % 12) + 1).padStart(2, "0")}-${String((k % 28) + 1).padStart(2, "0")}`;
+    for (const m of ["practice", "shift", "daily"] as const) {
+      const run = generateRun(m, key, { seed: 7000 + k });
+      const ctx = run.ctx;
+      for (const c of run.cases.filter((x) => x.regular)) {
+        if (ctx.checks.age) {
+          aged++;
+          const dob = parseD(c.fields.find((f) => f.key === "dob")!.value);
+          const cur = ctx.currentDate;
+          const age = cur.y - dob.y - (dob.m > cur.m || (dob.m === cur.m && dob.d > cur.d) ? 1 : 0);
+          if (age < ctx.minAge) under++;
+        }
+        if (c.severity === "clean" && /grace day/.test(c.issueReason ?? "")) {
+          graced++;
+          const ex = parseD(c.fields.find((f) => f.key === "expiry")!.value);
+          const cur = ctx.currentDate;
+          if (!(ex.y < cur.y || (ex.y === cur.y && (ex.m < cur.m || (ex.m === cur.m && ex.d < cur.d))))) gracedBad++;
+        }
+      }
+    }
+  }
+  check(aged > 100 && under === 0, `regulars: ${aged} met under an age rule, ${under} under age`);
+  check(gracedBad === 0, `regulars: on a grace day a lapsed regular keeps the lapsed passport their note mentions (${graced} seen, ${gracedBad} wrong)`);
 }
 
 // 0.7: the Second Month (days 31-60): new papers and the Ferryman's ring.
@@ -973,6 +1000,26 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
     for (const c of run.cases) if (["workpermit", "medical", "pouch"].includes(c.type)) { n++; if (c.severity !== "clean" && !c.hasIssue) bad++; }
   }
   check(n > 200 && bad === 0, `Second Month papers in 300 runs: ${n}, ${bad} wrong`);
+  // Review fix: a clean pouch is under 30 KG, as the memo says.
+  let pouches = 0, heavyClean = 0;
+  for (let k = 0; k < 300; k++) {
+    const run = generateRun("career", "2026-12-12", { careerDay: 38 + (k % 23), seed: 5000 + k });
+    for (const c of run.cases) if (c.type === "pouch") {
+      pouches++;
+      const w = parseInt(c.fields.find((f) => f.key === "weight")?.value ?? "0", 10);
+      if (c.severity === "clean" && w >= 30) heavyClean++;
+    }
+  }
+  check(pouches > 50 && heavyClean === 0, `pouches: ${pouches}, ${heavyClean} clean at 30 KG or more`);
+  // Review fix: the ledger memos match the pages a perfect player finds.
+  {
+    const { ledgerPagesFound, LEDGER_PAGES } = require("../src/game/ferryman");
+    let tot = 0; const pageOn: Record<number, number> = {};
+    for (const d of CAREER_DAYS.slice(30)) { tot += d.ring; pageOn[d.day] = Math.min(tot, LEDGER_PAGES.length); }
+    const memo = (day: number) => CAREER_DAYS[day - 1].memo.join(" ");
+    check(/LAST LEDGER PAGE/.test(memo(57)) && pageOn[57] === 8 && pageOn[56] === 7 && !/LAST LEDGER PAGE/.test(memo(55)), `ledger: the last page arrives on the day the memo says (${JSON.stringify(pageOn)})`);
+    void ledgerPagesFound;
+  }
 }
 
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.
