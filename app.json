@@ -2,7 +2,7 @@
   "expo": {
     "name": "Checkpoint: Rush",
     "slug": "checkpoint-rush",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "checkpointrush",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "app.checkpoint.rush",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#E6DECA"
