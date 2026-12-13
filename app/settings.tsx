@@ -61,7 +61,7 @@ export default function SettingsScreen() {
         <Panel title="GOOGLE PLAY GAMES" icon="google-play">
           <Txt variant="mono" weight={400} size={11} color={colors.onSurfaceSecondary} style={{ lineHeight: 17 }}>
             {!online
-              ? "Online rankings switch on once the game is live on Google Play."
+              ? "Online rankings work in the Google Play version of the game."
               : auth.data
                 ? "Signed in. Rush, Daily Rush and Ranked runs post to the global boards automatically."
                 : "Sign in to post your runs to the global boards. Your Play Games name is shown to other players."}

@@ -204,12 +204,14 @@ function RankCard({ best, onCustomize }: { best: number; onCustomize: () => void
       <View style={styles.ladder}>
         {TIER_LIST.map((t, i) => (
           <View key={t.name} style={[styles.rung, { backgroundColor: t.color, opacity: i <= idx ? 1 : 0.28 }]}>
-            <Txt variant="mono" weight={700} size={9} color="#FFFFFF">{TIER_MIN[i]}+</Txt>
+            <Txt variant="mono" weight={700} size={9} color="#FFFFFF">{Math.max(1, TIER_MIN[i])}+</Txt>
           </View>
         ))}
       </View>
       <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary}>
-        {next !== null
+        {next === 0
+          ? `NO RANKED SCORE YET · PLAY A RANKED RUN TO EARN ${TIER_LIST[0].name}`
+          : next !== null
           ? `BEST ${best} · ${TIER_LIST[next].name} AT ${TIER_MIN[next]} PROCESSED IN ONE RANKED RUN`
           : `BEST ${best} · TOP TIER REACHED`}
       </Txt>
