@@ -15,7 +15,7 @@
 | 14 | built | Eight regulars at the window with a weekly story beat (not in Ranked, First Month or the Last Job) | built |
 | 15 | built | The Second Month: days 31–60, permits, medical certificates, pouches, the Ferryman's ring | built |
 | 16 | built | Weekly Ministry directive on Rush (same for everyone in a week; Daily and Ranked unchanged) | built |
-| 17 | balance | Expert Rush/Daily scores reach ~630, over Play's 300 limit; Obsidian reached in 60% of strong players' Ranked runs | **for Ivor**: 60 s bonus-time cap, Obsidian 48 → 70 (see balance-log) |
+| 17 | balance | Expert Rush/Daily scores reach ~630, over Play's 300 limit; Obsidian reached in 60% of strong players' Ranked runs | fixed 04d39b2 + 43af9c7 (Ivor's OK): 60 s bonus-time cap, Obsidian 48 → 70, players with a 48+ Ranked season before 2027-01 keep it (see balance-log) |
 | 18 | wrong | (found by the review) Mila Sokol was 16–17 in some Practice/Shift runs with the age rule, but her papers were judged CLEAR | fixed (born 1962; a regular never comes to the window under the day's minimum age), check in sim.ts |
 | 19 | wrong | (review) On a grace day a regular's note said her passport ran out, but her passport was valid | fixed (passport stays lapsed, right call CLEAR with a grace reason), check in sim.ts |
 | 20 | wrong | (review) A pouch of exactly 30 KG was CLEAR; the memo says "under 30 KG" | fixed (clean pouches weigh 3–29 KG), check in sim.ts |
@@ -25,7 +25,9 @@
 | 11 | idea | Snow during March First Month shifts | for Ivor |
 
 **Not testable on web:** ads, purchases, Play Games screens, haptics, the back button.
-**Still open:** 11, 17, 23.
+**Still open:** 11, 23.
+
+**Added later the same day (Ivor's OK):** daily Daily Rush reminders (Settings, or a one-time offer after a Daily Rush) and a SHARE YOUR RUN card on the report (11eee5e, 43af9c7). New packages expo-notifications, expo-sharing, react-native-view-shot: needs a native rebuild. Review found 7 issues, all fixed: an older app version rewriting the cloud save could grant Obsidian (now worked out from Ranked seasons), reminders used the phone's day instead of the Pacific Daily day, a repeat promotion banner, a theme refresh, help text, a duplicate expo-constants. Still to check on a real phone: the Android 13+ notification permission prompt and the shared picture.
 **Next session:** First Month days 7–10 on the branch, a full Second Month week, a Daily reload (same papers), a Rush run in each directive week.
 
 ## 2026-12-12 · playstyles: new player, sloppy player, ranked climber (plus a look at the collector screens) · commits 087f4a7 969b09d 7fe2cc4
