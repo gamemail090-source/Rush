@@ -58,6 +58,15 @@ export default function Leaderboard() {
   const data: BoardEntry[] = board.data ?? [];
   const myBest = progress.best[tab as Mode] ?? 0;
 
+  // Set when Google's full board or achievements screen couldn't be opened.
+  const [openError, setOpenError] = useState(false);
+  const openPlay = async (open: () => Promise<boolean>) => {
+    setOpenError(false);
+    const ok = await open();
+    if (!ok) setOpenError(true);
+    auth.refetch();
+  };
+
   const onSignIn = async () => {
     await signIn();
     auth.refetch();
@@ -161,11 +170,16 @@ export default function Leaderboard() {
       {online && auth.data === true && (
         <View style={{ paddingHorizontal: spacing.lg, paddingBottom: insets.bottom + spacing.md }}>
           <View style={{ flexDirection: "row", gap: spacing.sm }}>
-            <PrimaryButton testID="board-open" label="FULL BOARD" icon="open-in-new" variant="ghost" onPress={() => showBoard(tab)} style={{ flex: 1 }} />
+            <PrimaryButton testID="board-open" label="FULL BOARD" icon="open-in-new" variant="ghost" onPress={() => openPlay(() => showBoard(tab))} style={{ flex: 1 }} />
             {achievementsConfigured() && (
-              <PrimaryButton testID="achievements-open" label="ACHIEVEMENTS" icon="trophy-award" variant="ghost" onPress={() => showAchievements()} style={{ flex: 1 }} />
+              <PrimaryButton testID="achievements-open" label="ACHIEVEMENTS" icon="trophy-award" variant="ghost" onPress={() => openPlay(() => showAchievements())} style={{ flex: 1 }} />
             )}
           </View>
+          {openError && (
+            <Txt testID="play-open-error" variant="mono" weight={400} size={11} color={colors.onSurfaceSecondary} style={{ textAlign: "center", marginTop: spacing.sm }}>
+              Google Play Games couldn&apos;t open that screen. Check the Play Games sign-in on this phone, then try again.
+            </Txt>
+          )}
         </View>
       )}
     </View>

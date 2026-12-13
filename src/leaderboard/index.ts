@@ -79,8 +79,20 @@ export async function loadTop(mode: Mode, span: Span, max = 25): Promise<BoardEn
 export async function showBoard(mode: Mode): Promise<boolean> {
   const id = idFor(mode);
   if (!native || !id) return false;
+  return openWithRetry(() => native.showLeaderboard(id));
+}
+
+/**
+ * Opens one of Google's Play Games screens. If the first try fails (most
+ * often a sign-in that has gone stale since the screen loaded), signs in
+ * again and tries once more. Resolves false if Play still can't open it.
+ */
+async function openWithRetry(open: () => Promise<boolean>): Promise<boolean> {
+  if (!native) return false;
   try {
-    return await native.showLeaderboard(id);
+    if (await open()) return true;
+    if (!(await native.signIn())) return false;
+    return !!(await open());
   } catch {
     return false;
   }
@@ -110,11 +122,7 @@ export function achievementsConfigured(): boolean {
 
 export async function showAchievements(): Promise<boolean> {
   if (!native) return false;
-  try {
-    return await native.showAchievements();
-  } catch {
-    return false;
-  }
+  return openWithRetry(() => native.showAchievements());
 }
 
 /** Where the player stands on a board, e.g. for "better than 73% today". Null if unknown. */

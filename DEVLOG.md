@@ -16,6 +16,10 @@ Coordination with the other chats lives in the project's `claude/team-log.md`; t
 
 ---
 
+## 2026-12-12: Ranks screen: FULL BOARD and ACHIEVEMENTS buttons
+- Owner: both buttons did nothing. Both open Google's own Play Games screens; when Play couldn't give the screen, the game failed silently.
+- Now: if the first try fails, the game signs in to Play Games again and retries once; if it still fails, a line under the buttons says so. Native side (`PlayGamesModule.kt`): a failure is logged under the `RushPlayGames` tag (`adb logcat -s RushPlayGames`) and can never crash the app. **Native rebuild needed.**
+
 ## 2026-12-03: 0.5.1: playtest fixes (fit, partial calls, clearer booth, ad timing)
 - Owner (11:57): "there are some videos of playtesting, please watch them and look for bugs and improvements"; then (12:03) "please fix all of the above". Reviewed `rush1.webm` (a Rush run) and `rush2.webm` (First Month days 1-3) from `C:\dev\assets\Incoming`.
 - **Papers didn't fit in timed runs.** The clock, rule strip and booth took ~40% of the screen, so a visa's EXPIRES sat below the fold and players scrolled (5-13 s per crosser, 14 processed). Timed runs (Rush, Daily, Ranked, timed Shift) now use a tighter desk: a one-row HUD, the TODAY date beside the booth window instead of above it, and compact papers (`PaperDoc compact`). A passport now shows down to the passport number on a 360x740 phone, and whole on taller ones. First Month and Practice keep the full-size desk.

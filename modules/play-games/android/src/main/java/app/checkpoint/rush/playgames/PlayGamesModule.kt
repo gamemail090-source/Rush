@@ -1,5 +1,7 @@
 package app.checkpoint.rush.playgames
 
+import android.content.Intent
+import android.util.Log
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.gms.games.LeaderboardsClient
 import com.google.android.gms.games.PlayGames
@@ -11,11 +13,30 @@ import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
+private const val TAG = "RushPlayGames"
+
 // Bridge to Google Play Games Services v2. Every call resolves (never rejects)
 // with a plain value, so the JS side can fall back to on-device bests when
 // Play Games is missing, signed out or not configured yet.
 class PlayGamesModule : Module() {
   private val activity get() = appContext.currentActivity
+
+  // Opens one of Google's Play Games screens. Never throws: a missing handler
+  // (ActivityNotFoundException) or any other failure is logged under the
+  // "RushPlayGames" tag (adb logcat -s RushPlayGames) and reported as false.
+  private fun launch(act: android.app.Activity, intent: Intent?, requestCode: Int, what: String): Boolean {
+    if (intent == null) {
+      Log.w(TAG, "$what: Play Games returned no screen to open")
+      return false
+    }
+    return try {
+      act.startActivityForResult(intent, requestCode)
+      true
+    } catch (e: Exception) {
+      Log.w(TAG, "$what: could not open the Play Games screen", e)
+      false
+    }
+  }
 
   private fun spanOf(span: String): Int = when (span) {
     "daily" -> LeaderboardVariant.TIME_SPAN_DAILY
@@ -86,9 +107,9 @@ class PlayGamesModule : Module() {
       PlayGames.getLeaderboardsClient(act).getLeaderboardIntent(leaderboardId)
         .addOnCompleteListener { t ->
           if (t.isSuccessful) {
-            act.startActivityForResult(t.result, 9004)
-            promise.resolve(true)
+            promise.resolve(launch(act, t.result, 9004, "leaderboard"))
           } else {
+            Log.w(TAG, "getLeaderboardIntent($leaderboardId) failed", t.exception)
             promise.resolve(false)
           }
         }
@@ -110,9 +131,9 @@ class PlayGamesModule : Module() {
       val act = activity ?: return@AsyncFunction promise.resolve(false)
       PlayGames.getAchievementsClient(act).achievementsIntent.addOnCompleteListener { t ->
         if (t.isSuccessful) {
-          act.startActivityForResult(t.result, 9003)
-          promise.resolve(true)
+          promise.resolve(launch(act, t.result, 9003, "achievements"))
         } else {
+          Log.w(TAG, "getAchievementsIntent failed", t.exception)
           promise.resolve(false)
         }
       }
