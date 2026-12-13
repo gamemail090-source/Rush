@@ -348,6 +348,7 @@ export default function Game() {
         nation: currentCase.nation,
         special: currentCase.special,
         snap,
+        regular: currentCase.regular ? { id: currentCase.regular.id, beat: currentCase.regular.beat } : undefined,
       });
 
       setScore(scoreRef.current);
@@ -856,6 +857,7 @@ export default function Game() {
             queue={runClock > 0 || config.timed ? queue : null}
             supervisor={supervisor}
             wanted={run.wanted ?? null}
+            regular={!heldFace && gc.regular ? { name: gc.regular.name, note: gc.regular.note } : null}
             ambience={amb}
             date={(() => {
               // The active rule set's date (Ranked's rule changes bring a new one).

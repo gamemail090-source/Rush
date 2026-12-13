@@ -18,6 +18,7 @@ import { NATIONS } from "@/src/game/data";
 import { NATION_STYLES } from "@/src/game/nations";
 import { BOOK_STAMPS, nextStamp, pagesAt, stampFor } from "@/src/game/book";
 import { FORGER_SEED, FORGER_UNMASKED_SEED } from "@/src/game/faces";
+import { REGULARS, regularName, seenBeats } from "@/src/game/regulars";
 
 export default function Book() {
   const styles = useStyles();
@@ -72,6 +73,43 @@ export default function Book() {
               />
             )}
           </View>
+        </View>
+
+        {/* 0.7: the regulars at the window, and the lines of their stories you've seen */}
+        <View style={styles.regularsPage} testID="book-regulars">
+          <Txt variant="display" weight={700} size={16} uppercase color={colors.brand} letterSpacing={2}>
+            REGULARS AT THE WINDOW
+          </Txt>
+          <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary} style={{ lineHeight: 15 }}>
+            Eight people cross at Greygate week after week. Each week brings a new line of their story. Find them in Rush, Daily Rush, Shift and Practice.
+          </Txt>
+          {REGULARS.map((r) => {
+            const met = progress.regulars?.[r.id] ?? 0;
+            const seen = seenBeats(progress.regularSeen?.[r.id] ?? 0);
+            return (
+              <View key={r.id} style={styles.regularRow} testID={`regular-${r.id}`}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+                  {seen.length ? <Face seed={r.face} size={34} /> : <Icon name="account-question-outline" size={30} color={colors.muted} />}
+                  <View style={{ flex: 1 }}>
+                    <Txt variant="display" weight={700} size={13} uppercase color={seen.length ? colors.onSurface : colors.muted} letterSpacing={1}>
+                      {seen.length ? regularName(r) : "NOT YET MET"}
+                    </Txt>
+                    <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary}>
+                      {seen.length ? `${r.role} · ${r.nation} · MET ${met}×` : `A regular from ${r.nation}`}
+                    </Txt>
+                  </View>
+                  <Txt variant="mono" weight={700} size={10} color={colors.onSurfaceTertiary}>
+                    {seen.length}/{r.beats.length}
+                  </Txt>
+                </View>
+                {seen.map((i) => (
+                  <Txt key={i} variant="mono" weight={400} size={10} color={colors.onSurfaceSecondary} style={{ lineHeight: 15, fontStyle: "italic" }}>
+                    · {r.beats[i].note}
+                  </Txt>
+                ))}
+              </View>
+            );
+          })}
         </View>
 
         {NATIONS.map((n) => {
@@ -141,6 +179,8 @@ function Tally({ icon, label, value }: { icon: MdiName; label: string; value: nu
 }
 
 const useStyles = makeStyles((colors) => ({
+  regularsPage: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceSecondary },
+  regularRow: { gap: 4, paddingVertical: spacing.xs, borderTopWidth: 1, borderTopColor: colors.divider },
   root: { flex: 1, backgroundColor: colors.surface },
   wantedPage: {
     gap: spacing.sm,

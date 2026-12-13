@@ -327,6 +327,35 @@ export default function Results() {
           </View>
         )}
 
+        {/* 0.7: the regulars you met this run, and this week's line of their story */}
+        {(() => {
+          const met = summary.results.filter((r) => r.regular && r.decision !== "timeout").map((r) => replayCases[r.index]).filter((c) => c?.regular);
+          if (!met.length) return null;
+          return (
+            <View style={styles.earnedCard} testID="regulars-met">
+              <Txt variant="mono" weight={700} size={10} color={colors.onSurfaceTertiary} letterSpacing={1.5}>
+                FAMILIAR FACES AT THE WINDOW
+              </Txt>
+              {met.map((c) => (
+                <View key={c!.id} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+                  <Face seed={c!.photoSeed} size={34} />
+                  <View style={{ flex: 1 }}>
+                    <Txt variant="display" weight={700} size={13} uppercase color={colors.onSurface} letterSpacing={1}>
+                      {c!.regular!.name}
+                    </Txt>
+                    <Txt variant="mono" weight={400} size={11} color={colors.onSurfaceSecondary} style={{ lineHeight: 16 }}>
+                      {c!.regular!.note}
+                    </Txt>
+                  </View>
+                </View>
+              ))}
+              <Txt variant="mono" weight={500} size={9} color={colors.onSurfaceTertiary}>
+                THEIR STORIES ARE IN THE NATION BOOK · A NEW LINE EACH WEEK
+              </Txt>
+            </View>
+          );
+        })()}
+
         {(() => {
           const got = summary.caught?.forger ?? 0;
           if (!got || summary.mode === "showdown") return null;

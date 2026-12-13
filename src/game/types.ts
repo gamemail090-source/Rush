@@ -48,6 +48,7 @@ export interface GameCase {
   bribe?: string; // what's tucked in the papers, e.g. "200 KR"
   // The face at the booth window when it isn't the face on the papers (impostors).
   faceSeed?: number;
+  regular?: { id: string; beat: number; name: string; note: string }; // 0.7: a regular at the window
   // 0.4 tools. Passport-type documents carry a microprint line (read with the
   // LENS) and the holder's print class (checked with the INK PAD).
   micro?: string; // the microprint as printed on this document
@@ -198,6 +199,7 @@ export interface CaseResult {
   nation?: string; // passport-type documents: the real nation (for the nation book)
   special?: Special;
   snap?: boolean; // a correct call within the Snap Call window
+  regular?: { id: string; beat: number }; // 0.7: this crosser was a regular
 }
 
 export interface RunSummary {

@@ -37,6 +37,13 @@ function maxMap(a: Record<string, number>, b: Record<string, number>): Record<st
   return out;
 }
 
+// Bitmasks (story beats seen): keep every bit either device has.
+function orMap(a: Record<string, number>, b: Record<string, number>): Record<string, number> {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b)) out[k] = ((out[k] ?? 0) | v) >>> 0;
+  return out;
+}
+
 /** Fills gaps in a save read from the cloud (older versions, partial data). Null if unusable. */
 export function normalizeSave(raw: unknown): CloudSave | null {
   if (!raw || typeof raw !== "object") return null;
@@ -79,6 +86,8 @@ export function normalizeSave(raw: unknown): CloudSave | null {
       career: Array.from({ length: CAREER_LENGTH }, (_, i) => Math.min(3, num(Array.isArray(p.career) ? p.career[i] : 0))),
       seasons: numMap(p.seasons),
       holiday: numMap(p.holiday),
+      regulars: numMap(p.regulars),
+      regularSeen: numMap(p.regularSeen),
     },
     trainingDone: !!r.trainingDone,
     cosmetics: { ...DEFAULT_COSMETICS, ...(r.cosmetics ?? {}) },
@@ -148,6 +157,8 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     career: Array.from({ length: CAREER_LENGTH }, (_, i) => Math.max(a.career?.[i] ?? 0, b.career?.[i] ?? 0)),
     seasons: maxMap(a.seasons ?? {}, b.seasons ?? {}),
     holiday: maxMap(a.holiday ?? {}, b.holiday ?? {}),
+    regulars: maxMap(a.regulars ?? {}, b.regulars ?? {}),
+    regularSeen: orMap(a.regularSeen ?? {}, b.regularSeen ?? {}),
   };
 }
 

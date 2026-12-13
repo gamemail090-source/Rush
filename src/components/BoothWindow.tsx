@@ -182,6 +182,7 @@ interface Props {
   wanted?: { seed: number; crime: string } | null; // today's WANTED poster
   ambience?: Ambience | null; // the view behind the crosser
   date?: { d: number; m: number; y: number } | null; // today in the game: what every expiry is checked against
+  regular?: { name: string; note: string } | null; // 0.7: a familiar face at the window
 }
 
 /** The date plate over the booth: the date to check every expiry against. */
@@ -204,7 +205,7 @@ function DatePlate({ date }: { date: { d: number; m: number; y: number } }) {
   );
 }
 
-export function BoothWindow({ caseId, seed, nervous, departing, queue, supervisor, wanted, ambience, date }: Props) {
+export function BoothWindow({ caseId, seed, nervous, departing, queue, supervisor, wanted, ambience, date, regular }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const busy = queue !== null && queue >= QUEUE_BUSY;
@@ -238,6 +239,13 @@ export function BoothWindow({ caseId, seed, nervous, departing, queue, superviso
 
       <View style={styles.side}>
       {date && <DatePlate date={date} />}
+      {regular && (
+        <Animated.View key={regular.name} entering={FadeIn.duration(300)} style={styles.regular} testID="booth-regular">
+          <Txt variant="display" weight={700} size={9} color={colors.amber} letterSpacing={1} numberOfLines={1}>
+            A REGULAR · {regular.name.toUpperCase()}
+          </Txt>
+        </Animated.View>
+      )}
       {queue !== null ? (
         <View style={styles.queue} testID="queue">
           <View style={styles.queueHead}>
@@ -269,7 +277,7 @@ export function BoothWindow({ caseId, seed, nervous, departing, queue, superviso
       ) : (
         <View style={styles.queue}>
           <Txt variant="mono" weight={500} size={10} color={colors.screenDim}>
-            {nervous ? "THE CROSSER SHIFTS ON THEIR FEET" : "THE CROSSER WAITS"}
+            {regular ? regular.note.toUpperCase() : nervous ? "THE CROSSER SHIFTS ON THEIR FEET" : "THE CROSSER WAITS"}
           </Txt>
         </View>
       )}
@@ -294,6 +302,7 @@ const useStyles = makeStyles((colors) => ({
     gap: spacing.sm,
   },
   side: { flex: 1, gap: 5, justifyContent: "center" },
+  regular: { alignSelf: "flex-start" },
   plate: {
     flexDirection: "row",
     alignItems: "center",

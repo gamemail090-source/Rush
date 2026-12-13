@@ -23,6 +23,7 @@ import {
 import { misspell, NATION_STYLES } from "./nations";
 import { FORGER_SEED, FORGER_UNMASKED_SEED, lookKey, visibleDiff } from "./faces";
 import { careerDate, careerDay, careerPolicy, careerTools } from "./career";
+import { REGULARS, Regular, regularBeat, regularName } from "./regulars";
 import { forgedMicro, FULL_KIT, genuineMicro, Kit, MICRO_WORD, otherPrint, printFor, toolCounts } from "./tools";
 
 const PER_CRATE_MAX = 200;
@@ -742,6 +743,53 @@ export interface SpecialPlan {
   impostorsAt: number[];
 }
 
+// ---- 0.7: regulars at the window ----------------------------------------------
+// Can this regular cross today under these rules? (Denied nation, watch-list,
+// a first-name watch or an only-these-nations day keep them at home.)
+function regularCanCross(r: Regular, ctx: RuleContext): boolean {
+  if (ctx.banned.includes(r.nation)) return false;
+  if (ctx.watchNames.includes(r.last)) return false;
+  const tw = ctx.twists;
+  if (tw?.watchFirst === r.first) return false;
+  if (tw?.onlyAllow && !tw.onlyAllow.includes(r.nation)) return false;
+  return true;
+}
+
+function makeRegular(rng: Rng, ctx: RuleContext, index: number, r: Regular, dayKey: string): GameCase {
+  const cur = ctx.currentDate;
+  const { index: beatIndex, beat } = regularBeat(r, dayKey);
+  const minIssueY = Math.max(ctx.oldestIssueYear ?? 0, cur.y - 6);
+  let issue = { d: rng.int(1, 28), m: rng.int(1, 12), y: rng.int(minIssueY, cur.y - 1) };
+  let expiry = { d: issue.d, m: issue.m, y: issue.y + 10 };
+  const passNo = makePassId(rng, ctx.idLen);
+  const stamps = rng.sample(["ENTRY · GREYGATE", "TRANSIT OK", "VISA 7", "PORT SEAL"], rng.int(1, 3));
+  // A lapsed passport is still fine on a grace day for their nation.
+  const expired = beat.fault === "expired" && ctx.twists?.graceNation !== r.nation;
+  if (expired) {
+    expiry = { d: rng.int(1, 28), m: rng.int(1, 12), y: cur.y - 1 };
+    issue = { d: expiry.d, m: expiry.m, y: expiry.y - 10 };
+  }
+  const b: Built = {
+    type: "passport", title: "PASSPORT", subtitle: r.nation, hasPhoto: true,
+    fields: [
+      { key: "name", label: "NAME", value: `${r.last}, ${r.first}` },
+      { key: "nationality", label: "NATION", value: r.nation },
+      { key: "dob", label: "DATE OF BIRTH", value: fmtDate(r.dob) },
+      { key: "issue", label: "ISSUED", value: fmtDate(issue) },
+      { key: "expiry", label: "EXPIRES", value: fmtDate(expiry) },
+      { key: "id", label: "PASSPORT No.", value: passNo },
+    ],
+    stamps,
+    severity: expired ? "paperwork" : "clean",
+    issueFieldKey: expired ? "expiry" : null,
+    issueReason: expired ? `Passport expired ${fmtDate(expiry)}; today is ${fmtDate(cur)}.` : "All credentials valid. Cleared for entry.",
+    ...cover(r.nation),
+  };
+  const c = toCase(b, r.face, index);
+  c.regular = { id: r.id, beat: beatIndex, name: regularName(r), note: beat.note };
+  return c;
+}
+
 function freeIndex(rng: Rng, lo: number, hi: number, used: Set<number>): number | null {
   if (hi < lo) return null;
   for (let tries = 0; tries < 30; tries++) {
@@ -1243,6 +1291,27 @@ export function generateRun(mode: Mode, dayKey: string, opts: RunOptions = {}): 
   }
   for (const i of microAt) place(i, makeMicroForgery(trng, ctxFor[i], i, avoid));
   for (const i of printsAt) place(i, makePrintMismatch(trng, ctxFor[i], i, avoid));
+
+  // 0.7: regulars at the window, from a fourth stream (everything above stays put).
+  // Not in Ranked, the First Month or the Last Job; Shift only with specials on.
+  const regularsOn = !cd && !showdown && !config.ranked && (mode !== "shift" || sr?.specials !== false) && passports;
+  if (regularsOn) {
+    const rrng = makeRng((caseSeed ^ 0x5e6a1a) >>> 0);
+    const want = mode === "rush" || mode === "daily" ? 2 : 1;
+    for (const i of [...microAt, ...printsAt]) taken.add(i);
+    const pool = rrng.sample(REGULARS, REGULARS.length);
+    let placed = 0;
+    for (const r of pool) {
+      if (placed >= want) break;
+      if (lookKey(r.face) === (wanted ? lookKey(wanted.seed) : "")) continue;
+      // Early in the run, where every player reaches.
+      const i = freeIndex(rrng, 2, Math.min(config.cases - 1, 24), taken);
+      if (i === null) break;
+      if (!regularCanCross(r, ctxFor[i])) { taken.delete(i); continue; }
+      place(i, makeRegular(rrng, ctxFor[i], i, r, dayKey));
+      placed++;
+    }
+  }
 
   const extra: string[] = [];
   if (wanted) extra.push("WANTED: DETAIN the face on the poster in your booth, whatever name the papers give.");

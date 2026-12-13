@@ -41,6 +41,9 @@ export interface Progress {
   seasons: Record<string, number>;
   // 0.6: crossers processed during each Holiday Rush ("2026" = Dec 2026 to Jan 2027).
   holiday?: Record<string, number>;
+  // 0.7: regulars at the window: correct calls on each, and which story beats you've seen (bitmask).
+  regulars?: Record<string, number>;
+  regularSeen?: Record<string, number>;
 }
 
 export const DEFAULT_PROGRESS: Progress = {
@@ -81,6 +84,8 @@ export function withDefaults(p: Partial<Progress> | undefined): Progress {
     nations: { ...(src.nations ?? {}) },
     seasons: { ...(src.seasons ?? {}) },
     holiday: { ...(src.holiday ?? {}) },
+    regulars: { ...(src.regulars ?? {}) },
+    regularSeen: { ...(src.regularSeen ?? {}) },
     career,
   };
 }
@@ -123,6 +128,14 @@ export function applyRun(p0: Progress, summary: RunSummary, xpGain: number, toda
     const hk = holidayKey(today);
     holiday[hk] = (holiday[hk] ?? 0) + summary.processed;
   }
+  const regulars = { ...(p.regulars ?? {}) };
+  const regularSeen = { ...(p.regularSeen ?? {}) };
+  for (const r of summary.results) {
+    if (!r.regular || r.decision === "timeout") continue;
+    // Seen once you've looked at their papers; counted when you made the right call.
+    regularSeen[r.regular.id] = ((regularSeen[r.regular.id] ?? 0) | (1 << r.regular.beat)) >>> 0;
+    if (r.outcome === "correct" || r.outcome === "partial") regulars[r.regular.id] = (regulars[r.regular.id] ?? 0) + 1;
+  }
   const caught = summary.caught ?? { wanted: 0, bribes: 0, forger: 0 };
   const finale = p.forgerFinale || (summary.mode === "showdown" && summary.finale === true);
   // 0.5: today's contracts (their XP is added on top of the run's).
@@ -158,5 +171,7 @@ export function applyRun(p0: Progress, summary: RunSummary, xpGain: number, toda
     career,
     seasons,
     holiday,
+    regulars,
+    regularSeen,
   };
 }

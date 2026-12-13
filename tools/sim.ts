@@ -884,6 +884,40 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   }
 }
 
+// 0.7: regulars at the window.
+{
+  let seen = 0, bad = 0, faults = 0;
+  for (let k = 0; k < 40; k++) {
+    const key = `2027-02-${String((k % 28) + 1).padStart(2, "0")}`;
+    for (const m of ["rush", "daily", "practice"] as const) {
+      const run = generateRun(m, key, {});
+      for (const c of run.cases.filter((x) => x.regular)) {
+        seen++;
+        const ctxBanned = run.bulletins[c.ruleVersion ?? 0]?.quick.banned ?? [];
+        if (c.severity === "criminal" || ctxBanned.includes(c.nation ?? "")) bad++;
+        if (c.severity === "paperwork") { faults++; if (c.bestDecision !== "hold" || c.issueFieldKey !== "expiry") bad++; }
+        if (Number(c.id.slice(1)) > 24) bad++;
+      }
+    }
+  }
+  check(seen > 150 && bad === 0, `regulars: ${seen} placed, ${bad} wrong`);
+  check(faults > 0, "regulars: some weeks their passport has lapsed (HOLD)");
+  const d1 = generateRun("daily", "2027-02-03", {}), d2 = generateRun("daily", "2027-02-03", {});
+  check(JSON.stringify(d1.cases.map((c) => c.regular?.id ?? "")) === JSON.stringify(d2.cases.map((c) => c.regular?.id ?? "")), "regulars: the Daily's regulars are the same for everyone");
+  for (const m of ["ranked", "career", "showdown"] as const) {
+    const r = generateRun(m, "2027-02-03", { careerDay: 20 });
+    check(!r.cases.some((c) => c.regular), `regulars: none in ${m}`);
+  }
+  const { REGULARS, regularBeat } = require("../src/game/regulars");
+  check(regularBeat(REGULARS[0], "2027-02-03").index !== regularBeat(REGULARS[0], "2027-02-10").index, "regulars: a new beat each week");
+  const rs = { mode: "rush", processed: 2, rushHours: 0, totalCases: 2, correctCases: 2, accuracy: 1, maxStreak: 2, perfectShift: false, xpEarned: 0, score: 2, points: 0, prevBest: 0, perfectBonus: 0, detains: 0, dayKey: null,
+    results: [{ index: 3, type: "passport", severity: "clean", decision: "clear", bestDecision: "clear", outcome: "correct", flaggedCorrect: false, points: 0, hadIssue: false, reason: "", regular: { id: "adamova", beat: 2 } }] } as unknown as RunSummary;
+  const pr = applyRun(withDefaults(DEFAULT_PROGRESS), rs, 0, "2027-02-03");
+  check(pr.regulars?.adamova === 1 && pr.regularSeen?.adamova === 4, `regulars: progress ${JSON.stringify(pr.regulars)} ${JSON.stringify(pr.regularSeen)}`);
+  const rm = mergeSaves(normalizeSave({ progress: { regularSeen: { adamova: 5 }, regulars: { adamova: 2 } } })!, normalizeSave({ progress: { regularSeen: { adamova: 2 }, regulars: { adamova: 7 } } })!);
+  check(rm.progress.regularSeen?.adamova === 7 && rm.progress.regulars?.adamova === 7, "regulars: cloud merge keeps every beat seen and the highest count");
+}
+
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.
 const perfect = Math.floor(90 / 2.5);
 console.log(`Modes: ${MODE_ORDER.join(", ")} · daily key ${day} · perfect-play Rush estimate ${perfect}`);
