@@ -12,7 +12,7 @@ import { queryClient } from "@/src/query-client";
 import { PlayerProvider, usePlayer } from "@/src/state/player";
 import { buildColors, themes, ThemeProvider } from "@/src/theme";
 import { effectiveCosmetics } from "@/src/cosmetics";
-import { tierIndex } from "@/src/game/scoring";
+import { playerTier } from "@/src/game/scoring";
 import { startAds } from "@/src/monetize/ads";
 import { MusicDirector } from "@/src/components/MusicDirector";
 
@@ -50,7 +50,7 @@ function ThemedStack({ loaded }: { loaded: boolean }) {
   const { ready, cosmetics, progress, supporter, boosts } = usePlayer();
   const loaner = boosts.loanerUntil > Date.now();
   const shown = React.useMemo(
-    () => effectiveCosmetics(cosmetics, { tier: tierIndex(progress.best.ranked ?? 0), supporter, loaner }),
+    () => effectiveCosmetics(cosmetics, { tier: playerTier(progress), supporter, loaner }),
     [cosmetics, progress.best.ranked, supporter, loaner],
   );
   const colors = React.useMemo(() => buildColors(shown), [shown]);

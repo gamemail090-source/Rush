@@ -8,7 +8,7 @@ import { Icon, MdiName } from "@/src/components/Icon";
 import { Panel } from "@/src/components/Panel";
 import { usePlayer } from "@/src/state/player";
 import { MODES, MODE_ORDER } from "@/src/game/modes";
-import { levelInfo, rankedTier, tierIndex } from "@/src/game/scoring";
+import { levelInfo, playerTier, rankedTier } from "@/src/game/scoring";
 import { TierBadge } from "@/src/components/TierBadge";
 import { todayKey } from "@/src/game/rng";
 import { haptic } from "@/src/haptics";
@@ -123,7 +123,7 @@ export default function Home() {
             <View style={styles.badgeMeta}>
               {/* Rank comes from Ranked only */}
               <View style={styles.badgeLine}>
-                <TierBadge index={tierIndex(progress.best.ranked ?? 0)} />
+                <TierBadge index={playerTier(progress)} />
                 {supporter && (
                   <View style={styles.supporterChip} testID="supporter-chip">
                     <Icon name="seal-variant" size={11} color={colors.onBrand} />

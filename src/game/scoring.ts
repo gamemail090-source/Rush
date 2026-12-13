@@ -15,6 +15,14 @@ export const COMBO_EVERY = 5;
 export const COMBO_BONUS_SECONDS = 2;
 export const RUSH_HOUR_EVERY = 10;
 export const RUSH_HOUR_SECONDS = 8;
+// 0.7: bonus time (combos, Snap Calls, specials) adds at most this many seconds
+// to one run, so a fast player's run still ends and scores stay on the board.
+export const BONUS_TIME_CAP = 60;
+
+/** Seconds of bonus actually granted, given how much this run has already had. */
+export function grantBonusTime(usedSoFar: number, wanted: number): number {
+  return Math.max(0, Math.min(wanted, BONUS_TIME_CAP - usedSoFar));
+}
 
 // Decide the outcome of a decision given the true severity of the case.
 export function judge(severity: Severity, decision: Decision | "timeout"): Outcome {
@@ -118,11 +126,15 @@ export interface Tier {
 }
 
 // Ranked tiers by crossers processed in one Ranked run.
+// 0.7: Obsidian moved from 48 to 70 so it stays rare. Players who reached it
+// before keep it (Progress.obsidianKept, see playerTier).
+export const OBSIDIAN_AT = 70;
+export const OLD_OBSIDIAN_AT = 48;
 const TIERS: { max: number; tier: Tier }[] = [
   { max: 10, tier: { name: "BRONZE", color: "#A0522D", icon: "medal-outline" } },
   { max: 20, tier: { name: "IRON", color: "#5F6B73", icon: "shield-outline" } },
   { max: 32, tier: { name: "SILVER", color: "#6E7C8A", icon: "shield-half-full" } },
-  { max: 48, tier: { name: "GOLD", color: "#B8860B", icon: "shield-star-outline" } },
+  { max: OBSIDIAN_AT, tier: { name: "GOLD", color: "#B8860B", icon: "shield-star-outline" } },
   { max: Infinity, tier: { name: "OBSIDIAN", color: "#5B3F8C", icon: "shield-crown-outline" } },
 ];
 
@@ -134,6 +146,12 @@ export const TIER_MIN = [0, ...TIERS.slice(0, -1).map((t) => t.max)]; // process
 export function tierIndex(score: number): number {
   if (score <= 0) return -1;
   return TIERS.findIndex((t) => score < t.max) === -1 ? TIERS.length - 1 : TIERS.findIndex((t) => score < t.max);
+}
+
+/** The player's own tier: their best Ranked run, or Obsidian if they earned it under the old line. */
+export function playerTier(p: { best?: { ranked?: number }; obsidianKept?: boolean }): number {
+  const t = tierIndex(p.best?.ranked ?? 0);
+  return p.obsidianKept ? Math.max(t, TIERS.length - 1) : t;
 }
 
 export function rankedTier(score: number): Tier {

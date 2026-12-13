@@ -4,7 +4,7 @@
 // Rush and Daily scores and medals, Ranked tiers and strike-outs, First Month
 // stars. Seeded, so the output is the same every time.
 import { generateRun } from "../src/game/generator";
-import { COMBO_BONUS_SECONDS, COMBO_EVERY, RUSH_HOUR_EVERY, RUSH_HOUR_SECONDS, SNAP_CLOCK_BONUS, SNAP_SECONDS, SPECIAL_BONUS, rankedTier, timeForCase } from "../src/game/scoring";
+import { COMBO_BONUS_SECONDS, COMBO_EVERY, RUSH_HOUR_EVERY, RUSH_HOUR_SECONDS, SNAP_CLOCK_BONUS, grantBonusTime, SNAP_SECONDS, SPECIAL_BONUS, rankedTier, timeForCase } from "../src/game/scoring";
 import { medalFor } from "../src/game/daily";
 import { CAREER_DAYS, careerStars } from "../src/game/career";
 import { makeRng } from "../src/game/rng";
@@ -24,7 +24,8 @@ function clockRun(mode: "rush" | "daily", key: string, sk: Skill, seed: number):
   const run = generateRun(mode, key, { salt: seed });
   const rng = makeRng(seed * 7919 + 13);
   let clock = run.config.clock ?? 90;
-  let processed = 0, streak = 0, rushUntil = Infinity;
+  let processed = 0, streak = 0, rushUntil = Infinity, used = 0;
+  const add = (w: number) => { const g = grantBonusTime(used, w); used += g; clock += g; };
   for (const c of run.cases) {
     const t = sk.secs * (0.6 + rng.next() * 0.8);
     clock -= t;
@@ -34,9 +35,9 @@ function clockRun(mode: "rush" | "daily", key: string, sk: Skill, seed: number):
     if (good) {
       streak++;
       processed += inRush ? 2 : 1;
-      if (streak % COMBO_EVERY === 0) clock += COMBO_BONUS_SECONDS;
-      if (t <= SNAP_SECONDS) clock += SNAP_CLOCK_BONUS;
-      if (c.special) clock += SPECIAL_BONUS[c.special].seconds;
+      if (streak % COMBO_EVERY === 0) add(COMBO_BONUS_SECONDS);
+      if (t <= SNAP_SECONDS) add(SNAP_CLOCK_BONUS);
+      if (c.special) add(SPECIAL_BONUS[c.special].seconds);
       if (streak % RUSH_HOUR_EVERY === 0 && !inRush) rushUntil = clock - RUSH_HOUR_SECONDS;
     } else {
       streak = 0;

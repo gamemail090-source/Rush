@@ -6,6 +6,7 @@ import { CAREER_LENGTH } from "../game/career";
 import { applyContracts, ContractState } from "../game/contracts";
 
 import { holidayKey, isHoliday } from "../game/holiday";
+import { OLD_OBSIDIAN_AT } from "../game/scoring";
 
 export interface Progress {
   xp: number;
@@ -47,6 +48,8 @@ export interface Progress {
   // 0.7: the Second Month's smuggling ring: RIVER MARK manifests stopped, and the Ferryman caught.
   ringCaught?: number;
   ferrymanCaught?: boolean;
+  // 0.7: Obsidian moved from 48 to 70; true if this player reached 48 before the move, so they keep it.
+  obsidianKept?: boolean;
 }
 
 export const DEFAULT_PROGRESS: Progress = {
@@ -90,7 +93,14 @@ export function withDefaults(p: Partial<Progress> | undefined): Progress {
     regulars: { ...(src.regulars ?? {}) },
     regularSeen: { ...(src.regularSeen ?? {}) },
     career,
+    obsidianKept: keptObsidian(src),
   };
+}
+
+/** Saves from before 0.7 have no obsidianKept: anyone already at the old Obsidian line keeps it. */
+export function keptObsidian(src: { obsidianKept?: unknown; best?: { ranked?: unknown } }): boolean {
+  if (typeof src.obsidianKept === "boolean") return src.obsidianKept;
+  return (Number(src.best?.ranked) || 0) >= OLD_OBSIDIAN_AT;
 }
 
 export function seasonKey(dayKey: string): string {
@@ -178,5 +188,6 @@ export function applyRun(p0: Progress, summary: RunSummary, xpGain: number, toda
     regularSeen,
     ringCaught: (p.ringCaught ?? 0) + (summary.caught?.ring ?? 0),
     ferrymanCaught: !!p.ferrymanCaught || (summary.caught?.ferryman ?? 0) > 0,
+    obsidianKept: !!p.obsidianKept,
   };
 }

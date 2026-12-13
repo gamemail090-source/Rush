@@ -3,7 +3,7 @@
 // through the cloud save automatically. Each awards something for the player's
 // card (shown on the leaderboards) or their stamp.
 import type { Progress } from "../state/progress";
-import { levelInfo, tierIndex } from "./scoring";
+import { levelInfo, playerTier } from "./scoring";
 import { BOOK_STAMPS } from "./book";
 import { NATIONS } from "./data";
 import { MONTH_LENGTH } from "./career";
@@ -28,7 +28,7 @@ const nationsAt = (p: Progress, stamp: number) => NATIONS.filter((n) => (p.natio
 const careerStars = (p: Progress) => (p.career ?? []).slice(0, MONTH_LENGTH).reduce((t, s) => t + (s || 0), 0);
 const careerDays = (p: Progress) => (p.career ?? []).slice(0, MONTH_LENGTH).filter((s) => s > 0).length;
 const seasonsPlayed = (p: Progress) => Object.values(p.seasons ?? {}).filter((v) => v > 0).length;
-const rankedTier = (p: Progress) => tierIndex(p.best?.ranked ?? 0);
+const rankedTier = (p: Progress) => playerTier(p);
 
 export const COMMENDATIONS: Commendation[] = [
   // SERVICE: time on the job

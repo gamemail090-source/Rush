@@ -222,8 +222,8 @@ check(timeForCase(MODES.rush, 5) === 0, "rush: no per-case timer");
 
 // Scoring sanity.
 check(scoreCase({ outcome: "wrongful", severity: "clean", decision: "detain", flaggedCorrect: false, timeLeft: 0, timeLimit: 10, streakAfter: 0 }).points < 0, "wrongful detain is a penalty");
-check(rankedTier(0).name === "BRONZE" && rankedTier(60).name === "OBSIDIAN", "ranked tiers");
-check(tierIndex(0) === -1 && tierIndex(9) === 0 && tierIndex(10) === 1 && tierIndex(48) === 4, "tier index (unranked at 0)");
+check(rankedTier(0).name === "BRONZE" && rankedTier(70).name === "OBSIDIAN", "ranked tiers");
+check(tierIndex(0) === -1 && tierIndex(9) === 0 && tierIndex(10) === 1 && tierIndex(70) === 4, "tier index (unranked at 0)");
 
 // Training data uses invented names only.
 const tr = JSON.stringify(trainingCases());
@@ -242,7 +242,7 @@ check(!up.unlock.includes("rush_60"), "rush_60 should not unlock at 42");
 check(up.steps.paper_pusher === 250 && up.steps.watchlist === 50 && up.steps.regular === 2, "achievement steps capped and passed through");
 const sloppy = achievementsFor({ ...base, correctCases: 38 }, { processed: 0, detains: 0, dailyDays: 0 });
 check(!sloppy.unlock.includes("by_the_book"), "by_the_book needs zero mistakes");
-const ranked = achievementsFor({ ...base, mode: "ranked", score: 50, processed: 50 }, { processed: 0, detains: 0, dailyDays: 0 });
+const ranked = achievementsFor({ ...base, mode: "ranked", score: 70, processed: 70 }, { processed: 0, detains: 0, dailyDays: 0 });
 check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_duty"), "ranked tiers unlock, rush ones don't");
 
 // ---------- Ads: interstitial pacing ----------
@@ -1020,6 +1020,28 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
     check(/LAST LEDGER PAGE/.test(memo(57)) && pageOn[57] === 8 && pageOn[56] === 7 && !/LAST LEDGER PAGE/.test(memo(55)), `ledger: the last page arrives on the day the memo says (${JSON.stringify(pageOn)})`);
     void ledgerPagesFound;
   }
+}
+
+// 0.7 balance: bonus time capped at 60 s per run; Obsidian at 70, kept by anyone who reached the old 48.
+{
+  const { grantBonusTime, BONUS_TIME_CAP, playerTier, OBSIDIAN_AT } = require("../src/game/scoring");
+  const { withDefaults, applyRun } = require("../src/state/progress");
+  let used = 0;
+  for (let i = 0; i < 200; i++) used += grantBonusTime(used, i % 3 === 0 ? 2 : i % 3 === 1 ? 0.5 : 5);
+  check(used === BONUS_TIME_CAP && grantBonusTime(used, 3) === 0 && grantBonusTime(59, 2) === 1, `bonus time stops at the ${BONUS_TIME_CAP} s cap (granted ${used})`);
+  check(OBSIDIAN_AT === 70 && tierIndex(69) === 3 && tierIndex(70) === 4 && tierIndex(48) === 3, "Obsidian starts at 70; 48-69 is Gold");
+  const old55 = withDefaults({ best: { ranked: 55 } });
+  const old30 = withDefaults({ best: { ranked: 30 } });
+  check(old55.obsidianKept === true && playerTier(old55) === 4, "a pre-0.7 save at 55 keeps Obsidian");
+  check(old30.obsidianKept === false && playerTier(old30) === 2, "a pre-0.7 save at 30 is not given Obsidian");
+  // A 0.7 player who later scores 55 is Gold, and stays Gold after a reload and a cloud round trip.
+  const fresh = withDefaults({});
+  const run = { mode: "ranked", score: 55, points: 0, processed: 55, totalCases: 57, correctCases: 55, detains: 0, results: [] } as unknown as RunSummary;
+  const after = withDefaults(JSON.parse(JSON.stringify(applyRun(fresh, run, 0, "2027-01-05"))));
+  const cloud = normalizeSave({ v: 1, progress: after } as unknown as CloudSave)!.progress;
+  check(after.obsidianKept === false && playerTier(after) === 3 && cloud.obsidianKept === false && playerTier(cloud) === 3, `a new player at 55 is Gold, also after reload and cloud (${after.obsidianKept}/${cloud.obsidianKept})`);
+  const merged = mergeSaves(normalizeSave({ v: 1, progress: after } as unknown as CloudSave)!, normalizeSave({ v: 1, progress: old55 } as unknown as CloudSave)!).progress;
+  check(merged.obsidianKept === true, "a cloud merge keeps a kept Obsidian");
 }
 
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.

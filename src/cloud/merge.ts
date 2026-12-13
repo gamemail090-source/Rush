@@ -9,7 +9,7 @@ import { DEFAULT_COSMETICS } from "../cosmetics";
 import type { ShiftRules } from "../game/types";
 import { DEFAULT_SHIFT_RULES } from "../game/types";
 import type { Progress } from "../state/progress";
-import { DEFAULT_PROGRESS } from "../state/progress";
+import { DEFAULT_PROGRESS, keptObsidian } from "../state/progress";
 import { CAREER_LENGTH } from "../game/career";
 
 export const SAVE_VERSION = 1;
@@ -90,6 +90,7 @@ export function normalizeSave(raw: unknown): CloudSave | null {
       regularSeen: numMap(p.regularSeen),
       ringCaught: num(p.ringCaught),
       ferrymanCaught: p.ferrymanCaught === true,
+      obsidianKept: keptObsidian(p),
     },
     trainingDone: !!r.trainingDone,
     cosmetics: { ...DEFAULT_COSMETICS, ...(r.cosmetics ?? {}) },
@@ -163,6 +164,7 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     regularSeen: orMap(a.regularSeen ?? {}, b.regularSeen ?? {}),
     ringCaught: Math.max(a.ringCaught ?? 0, b.ringCaught ?? 0),
     ferrymanCaught: !!(a.ferrymanCaught || b.ferrymanCaught),
+    obsidianKept: !!(a.obsidianKept || b.obsidianKept),
   };
 }
 

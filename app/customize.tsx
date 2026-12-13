@@ -8,7 +8,7 @@ import { ScreenHeader } from "@/src/components/ScreenHeader";
 import { Panel } from "@/src/components/Panel";
 import { TierBadge } from "@/src/components/TierBadge";
 import { usePlayer } from "@/src/state/player";
-import { TIER_LIST, tierIndex } from "@/src/game/scoring";
+import { TIER_LIST, playerTier } from "@/src/game/scoring";
 import { Access, canUse, DESKS, PHOSPHORS } from "@/src/cosmetics";
 import { useRouter } from "expo-router";
 import { haptic } from "@/src/haptics";
@@ -20,7 +20,7 @@ export default function Customize() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { progress, cosmetics, setCosmetics, settings, supporter, boosts } = usePlayer();
-  const tier = tierIndex(progress.best.ranked ?? 0);
+  const tier = playerTier(progress);
   const loaner = boosts.loanerUntil > Date.now();
   const access: Access = { tier, supporter, loaner };
 

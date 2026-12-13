@@ -37,7 +37,7 @@ const PER_CRATE_MAX = 200;
 //   RUSH:     light rules, new every day, random per device (date + install salt).
 //   SHIFT:    rules the player chooses (ShiftRules), fresh values each run.
 //   PRACTICE: random full rules each run.
-export const RANKED_STAGE_AT = [0, 10, 20, 32, 48]; // Bronze, Iron, Silver, Gold, Obsidian
+export const RANKED_STAGE_AT = [0, 10, 20, 32, 48]; // rule stages (the Obsidian tier itself moved to 70 in 0.7; stages unchanged so Ranked runs stay the same)
 
 export function stageForIndex(index: number): number {
   let s = 0;

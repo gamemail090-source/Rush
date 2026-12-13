@@ -9,7 +9,7 @@ import { ScreenHeader } from "@/src/components/ScreenHeader";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { usePlayer } from "@/src/state/player";
 import { todayKey } from "@/src/game/rng";
-import { rankedTier, TIER_LIST, TIER_MIN, tierIndex } from "@/src/game/scoring";
+import { playerTier, rankedTier, TIER_LIST, TIER_MIN, tierIndex } from "@/src/game/scoring";
 import { seasonKey } from "@/src/state/progress";
 import { pastSeasons, seasonDaysLeft, seasonName, seasonShort } from "@/src/game/season";
 import { TierBadge } from "@/src/components/TierBadge";
@@ -124,7 +124,7 @@ export default function Leaderboard() {
       )}
 
       {tab === "ranked" ? (
-        <RankCard best={myBest} onCustomize={() => router.push("/customize")} />
+        <RankCard best={myBest} idx={playerTier(progress)} onCustomize={() => router.push("/customize")} />
       ) : (
         <View style={styles.myBest}>
           <Txt variant="display" weight={600} size={11} uppercase color={colors.onSurfaceTertiary} letterSpacing={1}>
@@ -187,10 +187,9 @@ export default function Leaderboard() {
 }
 
 // Your Ranked tier, the colour ladder, and what the next tier needs.
-function RankCard({ best, onCustomize }: { best: number; onCustomize: () => void }) {
+function RankCard({ best, idx, onCustomize }: { best: number; idx: number; onCustomize: () => void }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const idx = tierIndex(best);
   const next = idx + 1 < TIER_LIST.length ? idx + 1 : null;
   return (
     <View style={styles.rankCard}>

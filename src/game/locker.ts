@@ -9,7 +9,7 @@
 // from the leaderboard, so never change or reuse one. New items get new codes.
 import type { Progress } from "../state/progress";
 import { COMMENDATIONS, earnedIds } from "./commendations";
-import { levelInfo, tierIndex } from "./scoring";
+import { levelInfo, playerTier } from "./scoring";
 import { NATIONS } from "./data";
 import { NATION_STYLES } from "./nations";
 import { BOOK_STAMPS } from "./book";
@@ -393,7 +393,7 @@ export interface LockerAccess {
 /** Everything the player can use right now. */
 export function unlockedSet(a: LockerAccess): Set<string> {
   const earned = earnedIds(a.progress);
-  const tier = tierIndex(a.progress.best?.ranked ?? 0);
+  const tier = playerTier(a.progress);
   const level = levelInfo(a.progress.xp ?? 0).level;
   const ok = (u: Unlock) =>
     u.kind === "free" ||

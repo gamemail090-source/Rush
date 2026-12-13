@@ -18,7 +18,7 @@ import { generateRun, WEEKEND_EVENTS } from "@/src/game/generator";
 import { CAREER_LENGTH, careerMonth, careerNewTool, careerStars, careerTools } from "@/src/game/career";
 import { ambience as ambienceFor } from "@/src/game/ambience";
 import { Coach, COACH_STEPS } from "@/src/components/Coach";
-import { judge, isCorrect, isSnap, scoreCase, PERFECT_SHIFT_BONUS, TOOL_BONUS, timeForCase, COMBO_EVERY, COMBO_BONUS_SECONDS, RUSH_HOUR_EVERY, RUSH_HOUR_SECONDS, SNAP_CLOCK_BONUS, SNAP_POINTS, SPECIAL_BONUS } from "@/src/game/scoring";
+import { judge, isCorrect, isSnap, scoreCase, PERFECT_SHIFT_BONUS, TOOL_BONUS, timeForCase, COMBO_EVERY, COMBO_BONUS_SECONDS, grantBonusTime, RUSH_HOUR_EVERY, RUSH_HOUR_SECONDS, SNAP_CLOCK_BONUS, SNAP_POINTS, SPECIAL_BONUS } from "@/src/game/scoring";
 import { setLastCases, setLastRun } from "@/src/game/runStore";
 import { todayKey } from "@/src/game/rng";
 import { Bulletin, CaseResult, Decision, Mode, Outcome, RunSummary, Severity } from "@/src/game/types";
@@ -144,6 +144,7 @@ export default function Game() {
   const toolUsedRef = useRef<Tool | null>(null);
   const toolHitRef = useRef(false);
   const clockRef = useRef(runClock);
+  const bonusUsedRef = useRef(0); // bonus seconds this run (capped at BONUS_TIME_CAP)
   const endedRef = useRef(false);
   const flashIdRef = useRef(0);
   const processedRef = useRef(0);
@@ -367,15 +368,18 @@ export default function Game() {
         if (good) {
           credit = inRush ? 2 : 1;
           if (streakAfter % COMBO_EVERY === 0) {
-            bonus = COMBO_BONUS_SECONDS;
+            bonus = grantBonusTime(bonusUsedRef.current, COMBO_BONUS_SECONDS);
+            bonusUsedRef.current += bonus;
             clockRef.current += bonus;
           }
           if (snap) {
-            snapBonus = SNAP_CLOCK_BONUS;
+            snapBonus = grantBonusTime(bonusUsedRef.current, SNAP_CLOCK_BONUS);
+            bonusUsedRef.current += snapBonus;
             clockRef.current += snapBonus;
           }
           if (sp) {
-            specialBonus = sp.seconds;
+            specialBonus = grantBonusTime(bonusUsedRef.current, sp.seconds);
+            bonusUsedRef.current += specialBonus;
             clockRef.current += specialBonus;
           }
           if (streakAfter % RUSH_HOUR_EVERY === 0 && !inRush) {
