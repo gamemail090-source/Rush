@@ -15,7 +15,7 @@ import { Stamp } from "@/src/components/Stamp";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { usePlayer } from "@/src/state/player";
 import { generateRun, WEEKEND_EVENTS } from "@/src/game/generator";
-import { careerNewTool, careerStars, careerTools } from "@/src/game/career";
+import { CAREER_LENGTH, careerNewTool, careerStars, careerTools } from "@/src/game/career";
 import { ambience as ambienceFor } from "@/src/game/ambience";
 import { Coach, COACH_STEPS } from "@/src/components/Coach";
 import { judge, isCorrect, isSnap, scoreCase, PERFECT_SHIFT_BONUS, TOOL_BONUS, timeForCase, COMBO_EVERY, COMBO_BONUS_SECONDS, RUSH_HOUR_EVERY, RUSH_HOUR_SECONDS, SNAP_CLOCK_BONUS, SNAP_POINTS, SPECIAL_BONUS } from "@/src/game/scoring";
@@ -768,7 +768,7 @@ export default function Game() {
           {run.memo && (
             <View style={styles.memo} testID="career-memo">
               <Txt variant="mono" weight={700} size={10} color={colors.onSurfaceTertiary} letterSpacing={1.5}>
-                {run.careerDay ? `MEMO · MINISTRY OF ADMISSION · DAY ${run.careerDay} OF 30` : "A CALLING CARD, LEFT ON YOUR STAMP"}
+                {run.careerDay ? `MINISTRY MEMO · DAY ${run.careerDay} OF ${CAREER_LENGTH}` : "A CALLING CARD, LEFT ON YOUR STAMP"}
               </Txt>
               <Txt variant="display" weight={700} size={17} uppercase color={colors.onSurfaceInverse} letterSpacing={1}>
                 {run.memo[0]}
@@ -1032,7 +1032,7 @@ export default function Game() {
           <Stamp kind="detain" testID="stamp-detain" onPress={() => stamp("detain")} disabled={phase !== "inspect"} />
         </View>
         <Txt variant="mono" weight={500} size={9} color={colors.onSurfaceTertiary} style={[styles.swipeHint, { marginBottom: insets.bottom }]}>
-          SWIPE THE DOCUMENT · → CLEAR · ← HOLD · ◂◂ PULL FAR FOR DETAIN
+          SWIPE · → CLEAR · ← HOLD · ◂◂ FAR LEFT DETAIN
         </Txt>
       </View>
 

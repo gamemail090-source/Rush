@@ -166,10 +166,10 @@ export function Hud({
         </View>
         <View style={[styles.stat, { alignItems: "flex-end" }]}>
           <Txt variant="display" weight={600} size={10} uppercase color={colors.screenDim} letterSpacing={1}>
-            {timed ? "TIME" : "MODE"}
+            {timed ? "TIME" : "CLOCK"}
           </Txt>
           <Txt variant="mono" weight={700} size={18} color={low ? colors.screenBad : colors.screenText} testID="hud-time">
-            {timed ? `${Math.ceil(Math.max(0, timeLeft))}s` : "∞"}
+            {timed ? `${Math.ceil(Math.max(0, timeLeft))}s` : "OFF"}
           </Txt>
         </View>
       </View>

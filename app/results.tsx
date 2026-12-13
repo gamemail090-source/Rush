@@ -50,12 +50,13 @@ export default function Results() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { settings, progress, ads, supporter, noteAdShown, syncNow, cosmetics, review, noteReview } = usePlayer();
+  const { settings, progress, ads, supporter, noteAdShown, syncNow, cosmetics, setCosmetics, review, noteReview } = usePlayer();
 
   const summary = useMemo(() => getLastRun(), []);
   // 0.7 mistake replay: the papers behind each missed call.
   const replayCases = useMemo(() => getLastCases(), []);
   const [replay, setReplay] = useState<number | null>(null);
+  const [earnedOpen, setEarnedOpen] = useState(false);
   const competitive = !!summary && COMPETITIVE.includes(summary.mode);
   const [post, setPost] = useState<PostState>("idle");
   const [place, setPlace] = useState<{ rank: number; total: number } | null>(null);
@@ -280,10 +281,13 @@ export default function Results() {
             <Txt variant="mono" weight={700} size={10} color={colors.onSurfaceTertiary} letterSpacing={1.5}>
               COMMENDATION{summary.earned!.length > 1 ? "S" : ""} EARNED
             </Txt>
-            {summary.earned!.map((id) => {
+            {/* 0.7: a big run shows its first three, the rest one tap away; each reward can be equipped here */}
+            {(earnedOpen ? summary.earned! : summary.earned!.slice(0, 3)).map((id) => {
               const c = COMMENDATIONS.find((x) => x.id === id);
               const r = c ? lockerItem(c.reward) : null;
               if (!c) return null;
+              const slot = r ? (r.kind as keyof typeof cosmetics) : null;
+              const equipped = !!slot && (cosmetics as any)[slot] === c.reward;
               return (
                 <View key={id} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
                   <Icon name={c.icon as any} size={20} color={colors.brand} />
@@ -297,9 +301,28 @@ export default function Results() {
                       </Txt>
                     )}
                   </View>
+                  {r && slot && (
+                    <Pressable
+                      testID={`equip-${id}`}
+                      disabled={equipped}
+                      onPress={() => setCosmetics({ [slot]: c.reward } as any)}
+                      style={[styles.equipBtn, equipped && { opacity: 0.6 }]}
+                    >
+                      <Txt variant="display" weight={700} size={10} uppercase color={equipped ? colors.success : colors.brand} letterSpacing={1}>
+                        {equipped ? "EQUIPPED" : "EQUIP"}
+                      </Txt>
+                    </Pressable>
+                  )}
                 </View>
               );
             })}
+            {!earnedOpen && summary.earned!.length > 3 && (
+              <Pressable testID="earned-more" onPress={() => setEarnedOpen(true)} style={{ paddingVertical: spacing.xs }}>
+                <Txt variant="mono" weight={700} size={11} color={colors.brand}>
+                  + {summary.earned!.length - 3} MORE COMMENDATIONS ›
+                </Txt>
+              </Pressable>
+            )}
             <PrimaryButton testID="open-locker" label="OPEN LOCKER" icon="wardrobe-outline" variant="ghost" onPress={() => leave("/locker")} />
           </View>
         )}
@@ -413,6 +436,9 @@ export default function Results() {
             <>
               <ReceiptLine label="CROSSERS PROCESSED" value={`${summary.processed}`} big />
               <ReceiptLine label="INSPECTED" value={`${summary.totalCases}`} />
+              {summary.processed > summary.correctCases && (summary.rushHours ?? 0) > 0 && (
+                <ReceiptLine label="RUSH HOUR BONUS (×2)" value={`+${summary.processed - summary.correctCases}`} />
+              )}
               <ReceiptLine label="MISTAKES" value={`${summary.totalCases - summary.correctCases}`} />
               {summary.rushHours > 0 && <ReceiptLine label="RUSH HOURS" value={`${summary.rushHours}`} />}
               <ReceiptLine label="POINTS" value={`${summary.points}`} />
@@ -637,6 +663,14 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: radius.md,
   },
   starsBig: { flexDirection: "row", gap: spacing.sm },
+  equipBtn: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
   earnedCard: {
     gap: spacing.sm,
     padding: spacing.md,
