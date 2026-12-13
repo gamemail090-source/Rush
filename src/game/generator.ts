@@ -22,7 +22,7 @@ import {
 } from "./data";
 import { misspell, NATION_STYLES } from "./nations";
 import { FORGER_SEED, FORGER_UNMASKED_SEED, lookKey, visibleDiff } from "./faces";
-import { careerDate, careerDay } from "./career";
+import { careerDate, careerDay, careerPolicy, careerTools } from "./career";
 import { forgedMicro, FULL_KIT, genuineMicro, Kit, MICRO_WORD, otherPrint, printFor, toolCounts } from "./tools";
 
 const PER_CRATE_MAX = 200;
@@ -1209,7 +1209,8 @@ export function generateRun(mode: Mode, dayKey: string, opts: RunOptions = {}): 
   // 0.4: crossers only the tools catch, from a third stream (so the special
   // crossers above land exactly where they did before).
   const shared = config.daily || config.ranked || !!cd || showdown;
-  const kit: Kit = shared ? FULL_KIT : opts.kit ?? FULL_KIT;
+  // The First Month hands out tools on the day it teaches them (the gentle start).
+  const kit: Kit = cd ? { lens: careerTools(cd.day).lens, prints: careerTools(cd.day).prints } : shared ? FULL_KIT : opts.kit ?? FULL_KIT;
   const trng = makeRng((caseSeed ^ 0x700150) >>> 0);
   const counts = toolCounts(
     {
@@ -1250,7 +1251,12 @@ export function generateRun(mode: Mode, dayKey: string, opts: RunOptions = {}): 
   if (plan.impostorsAt.length) extra.push("IMPOSTORS: the photo must be the face at the window. DETAIN anyone on someone else's passport.");
   if (plan.forgerAt.length) extra.push("THE FORGER is at large: near-perfect papers, but one date is always impossible. DETAIN.");
   if (event) extra.unshift(`WEEKEND EVENT · ${WEEKEND_EVENTS[event].name}: ${WEEKEND_EVENTS[event].blurb}`);
-  const withExtra = bulletins.map((bl) => (extra.length ? { ...bl, policy: [...extra, ...bl.policy] } : bl));
+  // The First Month's standing rules cover only what it has taught so far.
+  const standing = cd ? careerPolicy(cd.day) : null;
+  const withExtra = bulletins.map((bl) => {
+    const policy = standing ?? bl.policy;
+    return extra.length || standing ? { ...bl, policy: [...extra, ...policy] } : bl;
+  });
 
   return {
     mode,

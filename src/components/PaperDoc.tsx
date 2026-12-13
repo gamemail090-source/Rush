@@ -34,9 +34,11 @@ interface Props {
   taken?: string | null; // 0.4: the print the ink pad took, shown beside PRINT CLASS
   big?: boolean; // 0.4: Large Print Papers
   compact?: boolean; // 0.5.1: timed runs: tighter spacing so every field fits on screen
+  hideMicro?: boolean; // 0.7: no LENS yet, so the microprint line isn't shown
+  hidePrint?: boolean; // 0.7: no INK PAD yet, so PRINT CLASS isn't shown
 }
 
-export function PaperDoc({ gameCase, flaggedKey, onFlag, colorblind, revealKey, scanKey, uv, lens, taken, big, compact }: Props) {
+export function PaperDoc({ gameCase, flaggedKey, onFlag, colorblind, revealKey, scanKey, uv, lens, taken, big, compact, hideMicro, hidePrint }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const nation = gameCase.coverNation ? styleFor(gameCase.coverNation) : null;
@@ -99,7 +101,7 @@ export function PaperDoc({ gameCase, flaggedKey, onFlag, colorblind, revealKey, 
 
       {/* Fields */}
       <View style={styles.fields}>
-        {gameCase.fields.map((f) => {
+        {gameCase.fields.filter((f) => !(hidePrint && f.key === "print")).map((f) => {
           const flagged = flaggedKey === f.key;
           const revealed = revealKey === f.key;
           const scanned = scanKey === f.key && !flagged && !revealed;
@@ -162,7 +164,7 @@ export function PaperDoc({ gameCase, flaggedKey, onFlag, colorblind, revealKey, 
       </View>
 
       {/* microprint: a hairline of tiny writing, readable only under the LENS */}
-      {gameCase.micro && (
+      {gameCase.micro && !hideMicro && (
         <Pressable
           testID="field-micro"
           onPress={() => onFlag(microKey)}

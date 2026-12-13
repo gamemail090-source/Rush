@@ -121,3 +121,49 @@ export function careerUnlocked(stars: number[], day: number): boolean {
 export function careerDate(day: number): { d: number; m: number; y: number } {
   return { d: Math.min(30, Math.max(1, Math.round(day))), m: 3, y: 1984 };
 }
+
+// ---- the gentle start: only what the month has taught so far ----------------------
+// Each tool appears on the day its memo introduces it, with a NEW tag that day.
+export type CareerTool = "scan" | "uv" | "lens" | "prints";
+export const CAREER_TOOL_DAY: Record<CareerTool, number> = { scan: 5, lens: 12, prints: 18, uv: 19 };
+
+/** Which booth tools a First Month day has handed out. */
+export function careerTools(day: number): Record<CareerTool, boolean> {
+  return { scan: day >= CAREER_TOOL_DAY.scan, lens: day >= CAREER_TOOL_DAY.lens, prints: day >= CAREER_TOOL_DAY.prints, uv: day >= CAREER_TOOL_DAY.uv };
+}
+
+/** The tool a day introduces, if any (for the NEW tag). */
+export function careerNewTool(day: number): CareerTool | null {
+  const hit = (Object.keys(CAREER_TOOL_DAY) as CareerTool[]).find((t) => CAREER_TOOL_DAY[t] === day);
+  return hit ?? null;
+}
+
+/** The ALWAYS rules for a First Month day, in the bulletin's words, covering only what's been taught. */
+export function careerPolicy(day: number): string[] {
+  const cd = careerDay(day);
+  const has = (t: DocType) => cd.types.includes(t);
+  const cargo = has("manifest");
+  const out: string[] = [];
+  out.push(cargo ? "CLEAR valid travellers and cargo." : "CLEAR valid travellers.");
+  const hold = ["expired"];
+  if (cd.denied > 0) hold.push("banned nation");
+  if (cargo) hold.push("overweight");
+  if (cd.embargo > 0) hold.push("embargoed");
+  if (cargo || has("visa")) hold.push("or anything marked NONE / MISSING / PENDING / EXPIRED");
+  out.push(`HOLD paperwork faults: ${hold.join(", ")}.`);
+  if (cd.crime) {
+    const crimes: string[] = [];
+    if (cd.watch > 0) crimes.push("watch-list names");
+    if (cargo) crimes.push("contraband");
+    if (has("prisoner")) crimes.push("escapees");
+    if (cd.forgery) {
+      const tells = ["cover doesn't match the nation", "misspelled nation", "SPECIMEN / COPY marks"];
+      if (cd.uv) tells.push("no seal under the UV lamp");
+      crimes.push(`forged papers (${tells.join(", ")})`);
+    }
+    if (crimes.length) out.push(`DETAIN crimes: ${crimes.join(", ")}.`);
+  }
+  if (has("diplomat")) out.push("Diplomats with genuine papers: CLEAR. Never DETAIN for paperwork alone.");
+  if (day >= 8) out.push("BRIBERY is a crime: DETAIN anyone who tucks money in their papers.");
+  return out;
+}

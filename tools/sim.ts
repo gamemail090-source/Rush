@@ -19,6 +19,7 @@ import { ambience as ambienceFor, skyAt, weatherFor } from "../src/game/ambience
 import { holidayCrossers, holidayDaysLeft, holidayKey, isHoliday } from "../src/game/holiday";
 import { BANNERS, decodeTag, DEFAULT_CARD, effectiveCard, effectiveStamp, EMBLEMS, encodeTag, FRAMES, ICONS, PAINTS, paintedBanner, STAMPS, TITLES, unlockedSet, unlockLabel } from "../src/game/locker";
 import { boothDate, CITIES as PLACES } from "../src/game/data";
+import { careerNewTool, careerPolicy, careerTools } from "../src/game/career";
 import { levelInfo } from "../src/game/scoring";
 import { COMMENDATIONS, earnedIds, newlyEarned } from "../src/game/commendations";
 import { DEFAULT_REVIEW, shouldAskNow, showRateButton } from "../src/game/reviewPolicy";
@@ -861,6 +862,26 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   }
   check(future === 0, `no clean visa issued after today (${future} found)`);
   check(badAge === 0, `underage reasons state the real age (${badAge} wrong)`);
+}
+
+// 0.7 gentle start: the First Month shows only what it has taught.
+{
+  const d1 = generateRun("career", "2026-12-12", { careerDay: 1 });
+  check(!d1.kit?.lens && !d1.kit?.prints, "career day 1: no LENS or INK PAD yet");
+  check(d1.bulletin.policy.length === 2 && !d1.bulletin.policy.some((p) => p.includes("DETAIN")), `career day 1 standing rules: ${d1.bulletin.policy.join(" | ")}`);
+  const d12 = generateRun("career", "2026-12-12", { careerDay: 12 });
+  check(!!d12.kit?.lens && !d12.kit?.prints, "career day 12: the LENS arrives");
+  check(careerNewTool(12) === "lens" && careerNewTool(18) === "prints" && careerNewTool(19) === "uv" && careerNewTool(5) === "scan" && careerNewTool(6) === null, "career: one NEW tool on its day");
+  check(careerTools(30).uv && careerTools(30).lens && careerTools(30).prints && careerTools(30).scan, "career day 30: every tool");
+  check(careerPolicy(14).some((p) => p.startsWith("Diplomats")) && !careerPolicy(13).some((p) => p.startsWith("Diplomats")), "career: the diplomat rule arrives with diplomats");
+  // Microprint and print crossers only once their tool is handed out.
+  for (let d = 1; d <= 30; d++) {
+    const r = generateRun("career", "2026-12-12", { careerDay: d });
+    const t = careerTools(d);
+    const microBad = r.cases.some((c) => c.issueFieldKey === "micro") && !t.lens;
+    const printBad = r.cases.some((c) => !!c.printTaken) && !t.prints;
+    if (microBad || printBad) check(false, `career day ${d}: a tool crosser before the tool`);
+  }
 }
 
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.

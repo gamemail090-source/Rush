@@ -15,7 +15,7 @@ import { Stamp } from "@/src/components/Stamp";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { usePlayer } from "@/src/state/player";
 import { generateRun, WEEKEND_EVENTS } from "@/src/game/generator";
-import { careerStars } from "@/src/game/career";
+import { careerNewTool, careerStars, careerTools } from "@/src/game/career";
 import { ambience as ambienceFor } from "@/src/game/ambience";
 import { Coach, COACH_STEPS } from "@/src/components/Coach";
 import { judge, isCorrect, isSnap, scoreCase, PERFECT_SHIFT_BONUS, TOOL_BONUS, timeForCase, COMBO_EVERY, COMBO_BONUS_SECONDS, RUSH_HOUR_EVERY, RUSH_HOUR_SECONDS, SNAP_CLOCK_BONUS, SNAP_POINTS, SPECIAL_BONUS } from "@/src/game/scoring";
@@ -119,6 +119,9 @@ export default function Game() {
     [mode, today, careerDayParam],
   );
   const kit = run.kit ?? { lens: true, prints: true };
+  // 0.7 gentle start: in the First Month, tools appear on the day they're taught.
+  const careerKit = run.careerDay ? careerTools(run.careerDay) : { scan: true, uv: true, lens: true, prints: true };
+  const newTool = run.careerDay ? careerNewTool(run.careerDay) : null;
   // The view behind the crosser: time of day now, today's weather.
   const amb = useMemo(() => ambienceFor(new Date(), today, run.event), [today, run.event]);
   const prevBestRef = useRef(progress.best[mode] ?? 0);
@@ -911,6 +914,8 @@ export default function Game() {
                   taken={printShown}
                   big={settings.bigPapers}
                   compact={compactDesk}
+                  hideMicro={!kit.lens}
+                  hidePrint={!kit.prints}
                 />
               </SwipeDoc>
             </View>
@@ -937,6 +942,8 @@ export default function Game() {
                     taken={sl.caseIndex === caseIndex ? printShown : null}
                     big={settings.bigPapers}
                     compact={compactDesk}
+                    hideMicro={!kit.lens}
+                    hidePrint={!kit.prints}
                   />
                 </StampedDoc>
               );
@@ -978,38 +985,43 @@ export default function Game() {
             onPress={() => setShowRules(true)}
           />
           {/* SCALE for cargo, SCANNER for passports: one button, one use per crosser */}
-          <BoothBtn
+          {/* 0.7: the First Month hands each tool out on the day it teaches it */}
+          {careerKit.scan && <BoothBtn
+            isNew={newTool === "scan"}
             testID={gc?.type === "manifest" ? "tool-scale" : "tool-scanner"}
             icon={gc?.type === "manifest" ? "scale-balance" : "line-scan"}
             label={gc?.type === "manifest" ? "SCALE" : "SCAN"}
             onPress={() => useTool(gc?.type === "manifest" ? "scale" : "scanner")}
             disabled={(gc?.type !== "manifest" && gc?.type !== "passport") || toolUsed !== null}
             active={toolUsed !== null}
-          />
-          <BoothBtn
+          />}
+          {careerKit.uv && <BoothBtn
+            isNew={newTool === "uv"}
             testID="tool-uv"
             icon={uvOn ? "lightbulb-on" : "lightbulb-on-outline"}
             label="UV"
             onPress={toggleUv}
             disabled={gc?.uvSeal === undefined || phase !== "inspect"}
             active={uvOn}
-          />
-          <BoothBtn
+          />}
+          {careerKit.lens && <BoothBtn
+            isNew={newTool === "lens"}
             testID="tool-lens"
             icon={kit.lens ? "magnify-plus-outline" : "lock"}
             label={kit.lens ? "LENS" : `LV ${KIT_LEVELS.lens}`}
             onPress={toggleLens}
             disabled={!kit.lens || !gc?.micro || phase !== "inspect"}
             active={lensOn}
-          />
-          <BoothBtn
+          />}
+          {careerKit.prints && <BoothBtn
+            isNew={newTool === "prints"}
             testID="tool-prints"
             icon={kit.prints ? "fingerprint" : "lock"}
             label={kit.prints ? "PRINTS" : `LV ${KIT_LEVELS.prints}`}
             onPress={takePrint}
             disabled={!kit.prints || !gc?.print || !!printShown || phase !== "inspect"}
             active={!!printShown}
-          />
+          />}
           <InkTray pile={pile} count={pileCount} />
         </View>
 
@@ -1266,6 +1278,7 @@ function BoothBtn({
   disabled,
   active,
   testID,
+  isNew,
 }: {
   icon: MdiName;
   label: string;
@@ -1273,6 +1286,7 @@ function BoothBtn({
   disabled?: boolean;
   active?: boolean;
   testID: string;
+  isNew?: boolean; // 0.7: the First Month's tool of the day
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -1283,6 +1297,11 @@ function BoothBtn({
       <Txt variant="display" weight={600} size={10} uppercase color={tint} letterSpacing={0.5} numberOfLines={1} adjustsFontSizeToFit>
         {label}
       </Txt>
+      {isNew && (
+        <View style={styles.newTag} testID={`${testID}-new`} pointerEvents="none">
+          <Txt variant="display" weight={700} size={8} color="#FFFFFF" letterSpacing={0.5}>NEW</Txt>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -1588,6 +1607,15 @@ const useStyles = makeStyles((colors) => ({
     borderWidth: 1,
     borderColor: colors.borderStrong,
     borderRadius: 4,
+  },
+  newTag: {
+    position: "absolute",
+    top: -6,
+    right: -4,
+    backgroundColor: colors.warning,
+    borderRadius: 4,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
   },
   boothBtn: {
     flex: 1,
