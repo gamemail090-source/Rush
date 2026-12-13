@@ -220,7 +220,9 @@ class PlayGamesModule : Module() {
       PlayGames.getPlayersClient(act).currentPlayerId.addOnCompleteListener { pt ->
         val myId = if (pt.isSuccessful) pt.result else null
         val client: LeaderboardsClient = PlayGames.getLeaderboardsClient(act)
-        client.loadTopScores(leaderboardId, spanOf(span), LeaderboardVariant.COLLECTION_PUBLIC, max.coerceIn(1, 25))
+        // forceReload = true: without it Play serves its cached copy of the board,
+        // which can lag a run that was just posted by hours.
+        client.loadTopScores(leaderboardId, spanOf(span), LeaderboardVariant.COLLECTION_PUBLIC, max.coerceIn(1, 25), true)
           .addOnCompleteListener { t ->
             if (!t.isSuccessful) return@addOnCompleteListener promise.resolve(emptyList<Map<String, Any>>())
             val scores = t.result.get()?.scores

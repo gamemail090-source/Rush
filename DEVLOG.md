@@ -19,6 +19,7 @@ Coordination with the other chats lives in the project's `claude/team-log.md`; t
 ## 2026-12-12: Ranks screen: FULL BOARD and ACHIEVEMENTS buttons
 - Owner: both buttons did nothing. Both open Google's own Play Games screens; when Play couldn't give the screen, the game failed silently.
 - Now: if the first try fails, the game signs in to Play Games again and retries once; if it still fails, a line under the buttons says so. Native side (`PlayGamesModule.kt`): a failure is logged under the `RushPlayGames` tag (`adb logcat -s RushPlayGames`) and can never crash the app. **Native rebuild needed.**
+- Owner: the in-game board kept showing an old run. `loadTopScores` didn't force a reload, so Play served its cached copy of the board; it now always asks Play's servers (the screen only loads on open, tab change and pull-to-refresh). Same native rebuild. Note: Play keeps only each player's **best** score per span, so on ALL TIME a new run only shows when it beats the old one; TODAY and WEEK show newer runs.
 
 ## 2026-12-03: 0.5.1: playtest fixes (fit, partial calls, clearer booth, ad timing)
 - Owner (11:57): "there are some videos of playtesting, please watch them and look for bugs and improvements"; then (12:03) "please fix all of the above". Reviewed `rush1.webm` (a Rush run) and `rush2.webm` (First Month days 1-3) from `C:\dev\assets\Incoming`.
