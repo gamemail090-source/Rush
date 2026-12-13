@@ -416,7 +416,7 @@ export default function Results() {
           ) : (
             <>
               <ReceiptLine label="FINAL SCORE" value={`${summary.points}`} big />
-              <ReceiptLine label="CASES CLEARED" value={`${summary.correctCases}/${summary.totalCases}`} />
+              <ReceiptLine label="CORRECT CALLS" value={`${summary.correctCases}/${summary.totalCases}`} />
             </>
           )}
           {summary.cleanCases !== undefined && summary.correctCases - summary.cleanCases > 0 && (
@@ -469,7 +469,8 @@ export default function Results() {
                   <Txt variant="mono" weight={500} size={11} color={colors.onSurface} numberOfLines={1}>
                     {r.type.toUpperCase()} · {dec}
                   </Txt>
-                  <Txt variant="mono" weight={400} size={9} color={colors.onSurfaceTertiary} numberOfLines={2}>
+                  <Txt variant="mono" weight={400} size={9} color={colors.onSurfaceTertiary} numberOfLines={r.outcome === "correct" ? 2 : 3}>
+                    {r.outcome === "correct" ? "" : `RIGHT CALL: ${r.bestDecision.toUpperCase()} · `}
                     {r.reason}
                   </Txt>
                 </View>
