@@ -18,6 +18,7 @@ import { liveStreak, medalFor } from "@/src/game/daily";
 import { WEEKEND_EVENTS, weekendEvent } from "@/src/game/generator";
 import { holidayCrossers, holidayDaysLeft, holidayKey, isHoliday } from "@/src/game/holiday";
 import { careerMonth, careerNext, CAREER_LENGTH } from "@/src/game/career";
+import { weeklyDirectiveInfo } from "@/src/game/directive";
 import { seasonKey } from "@/src/state/progress";
 import { seasonDaysLeft, seasonShort } from "@/src/game/season";
 import { pagesAt } from "@/src/game/book";
@@ -179,6 +180,14 @@ export default function Home() {
                       <Icon name={WEEKEND_EVENTS[event].icon as MdiName} size={11} color={colors.warning} />
                       <Txt variant="display" weight={700} size={10} uppercase color={colors.warning} letterSpacing={1}>
                         WEEKEND · {WEEKEND_EVENTS[event].name}
+                      </Txt>
+                    </View>
+                  )}
+                  {m === "rush" && (
+                    <View style={styles.tierTag} testID="directive-tag">
+                      <Icon name="file-document-alert-outline" size={11} color={colors.warning} />
+                      <Txt variant="display" weight={700} size={10} uppercase color={colors.warning} letterSpacing={1} style={{ flexShrink: 1 }}>
+                        THIS WEEK · {weeklyDirectiveInfo(today).title}: {weeklyDirectiveInfo(today).text}
                       </Txt>
                     </View>
                   )}

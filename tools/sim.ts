@@ -124,7 +124,23 @@ for (let day = 1; day <= 120; day++) {
 }
 check(seenTwists.size === 8, `daily: only ${seenTwists.size}/8 curveball types appeared`);
 check(curveCases > 200, `daily: too few curveball cases (${curveCases})`);
-check(!generateRun("ranked", "2027-01-05").ctx.twists && !generateRun("rush", "2027-01-05", { salt: 3 }).ctx.twists, "curveballs are Daily Rush only");
+check(!generateRun("ranked", "2027-01-05").ctx.twists, "no curveballs in Ranked");
+// 0.7: Rush carries the week's Ministry directive, and only that.
+{
+  const { weeklyDirective, DIRECTIVES } = require("../src/game/directive");
+  const rw = generateRun("rush", "2027-01-05", { salt: 3 });
+  check(rw.ctx.twists?.ids.length === 1 && rw.ctx.twists.ids[0] === weeklyDirective("2027-01-05"), "rush: the weekly directive is today's one curveball");
+  check(weeklyDirective("2027-01-05") === weeklyDirective("2027-01-08") && weeklyDirective("2027-01-05") !== weeklyDirective("2027-01-12"), "directive: one per week");
+  const ids = new Set(Array.from({ length: 8 }, (_, w) => weeklyDirective(new Date(Date.UTC(2027, 0, 4 + w * 7)).toISOString().slice(0, 10))));
+  check(ids.size === DIRECTIVES.length, `directive: all ${DIRECTIVES.length} come round in ${DIRECTIVES.length} weeks (${ids.size})`);
+  // Rush runs judged against the directive: every case still has a consistent call.
+  let bad = 0;
+  for (let k = 0; k < 40; k++) {
+    const r = generateRun("rush", `2027-03-${String((k % 28) + 1).padStart(2, "0")}`, { salt: k });
+    for (const c of r.cases.slice(0, 40)) if ((c.severity === "clean") !== (c.bestDecision === "clear")) bad++;
+  }
+  check(bad === 0, `rush with directives: ${bad} inconsistent cases`);
+}
 
 // Shift: the player's own rule book.
 const easy = { cases: 20, timer: 0, denied: 0, watch: 0, embargo: 0, idFormat: false, age: false, crate: false, flags: false, issueDate: false };
@@ -139,7 +155,7 @@ const sh = generateRun("shift", D, { shift: hard });
 check(sh.bulletin.quick.banned.length === 5 && sh.bulletin.passport.length >= 7 && sh.config.time === 15, "shift: the hard rule book applies");
 
 // Quick runs have few rules; Ranked has many and adds more as you climb.
-check(r1.bulletin.passport.length + r1.bulletin.cargo.length <= 5, `light bulletin too long: ${r1.bulletin.passport.length + r1.bulletin.cargo.length}`);
+check(r1.bulletin.passport.length + r1.bulletin.cargo.length <= 6, `light bulletin too long: ${r1.bulletin.passport.length + r1.bulletin.cargo.length}`);
 check(r1.bulletin.quick.banned.length === 1, "light: one banned nation");
 const firstFull = rk.bulletins[0];
 const lastFull = rk.bulletins[rk.bulletins.length - 1];

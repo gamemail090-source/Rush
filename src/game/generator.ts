@@ -24,6 +24,7 @@ import { misspell, NATION_STYLES } from "./nations";
 import { FORGER_SEED, FORGER_UNMASKED_SEED, lookKey, visibleDiff } from "./faces";
 import { careerDate, careerDay, careerMonth, careerPolicy, careerTools } from "./career";
 import { REGULARS, Regular, regularBeat, regularName } from "./regulars";
+import { weeklyDirective, weeklyDirectiveInfo } from "./directive";
 import { forgedMicro, FULL_KIT, genuineMicro, Kit, MICRO_WORD, otherPrint, printFor, toolCounts } from "./tools";
 
 const PER_CRATE_MAX = 200;
@@ -1314,6 +1315,8 @@ export function generateRun(mode: Mode, dayKey: string, opts: RunOptions = {}): 
     // New every day, but this device's own.
     ruleRng = makeRng((rulesSeed(dayKey) ^ Math.imul((opts.salt ?? 0) | 0, 2654435761)) >>> 0);
     ctx = lightFrom(buildContext(ruleRng, "full", 0));
+    // 0.7: the weekly Ministry directive, one curveball for the whole week (own stream).
+    ctx = pickTwists(makeRng((rulesSeed(dayKey) ^ 0xd17ec7 ^ Math.imul((opts.salt ?? 0) | 0, 40503)) >>> 0), ctx, 1, weeklyDirective(dayKey));
   } else if (mode === "shift" && sr) {
     ruleRng = makeRng(randomSeed());
     ctx = contextFromShift(ruleRng, sr);
@@ -1481,6 +1484,10 @@ export function generateRun(mode: Mode, dayKey: string, opts: RunOptions = {}): 
   if (cd && cd.ring > 0) extra.push(`THE RIVER MARK: any manifest stamped ${RIVER_MARK} belongs to the Ferryman's ring. DETAIN, however clean the papers.`);
   if (cd?.ferryman) extra.push("THE FERRYMAN crosses today. His face is on the poster in your booth. DETAIN him, whatever his papers say.");
   if (event) extra.unshift(`WEEKEND EVENT · ${WEEKEND_EVENTS[event].name}: ${WEEKEND_EVENTS[event].blurb}`);
+  if (mode === "rush") {
+    const dv = weeklyDirectiveInfo(dayKey);
+    extra.unshift(`MINISTRY DIRECTIVE, THIS WEEK · ${dv.title}: ${dv.text}`);
+  }
   // The First Month's standing rules cover only what it has taught so far.
   const standing = cd ? careerPolicy(cd.day) : null;
   const withExtra = bulletins.map((bl) => {
