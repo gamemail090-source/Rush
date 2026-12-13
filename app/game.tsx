@@ -19,7 +19,7 @@ import { careerNewTool, careerStars, careerTools } from "@/src/game/career";
 import { ambience as ambienceFor } from "@/src/game/ambience";
 import { Coach, COACH_STEPS } from "@/src/components/Coach";
 import { judge, isCorrect, isSnap, scoreCase, PERFECT_SHIFT_BONUS, TOOL_BONUS, timeForCase, COMBO_EVERY, COMBO_BONUS_SECONDS, RUSH_HOUR_EVERY, RUSH_HOUR_SECONDS, SNAP_CLOCK_BONUS, SNAP_POINTS, SPECIAL_BONUS } from "@/src/game/scoring";
-import { setLastRun } from "@/src/game/runStore";
+import { setLastCases, setLastRun } from "@/src/game/runStore";
 import { todayKey } from "@/src/game/rng";
 import { Bulletin, CaseResult, Decision, Mode, Outcome, RunSummary, Severity } from "@/src/game/types";
 import { isMode } from "@/src/game/modes";
@@ -277,6 +277,7 @@ export default function Game() {
     };
     if (guided) markTrainingDone();
     const awarded = recordRun(summary);
+    setLastCases(run.cases, kit);
     setLastRun({ ...summary, xpEarned: awarded.xp, xpBoosted: awarded.boosted, earned: awarded.earned, contracts: awarded.contracts, contractXp: awarded.contractXp });
     router.replace("/results");
   }, [config, mode, today, recordRun, router, isCount, run, guided, markTrainingDone]);

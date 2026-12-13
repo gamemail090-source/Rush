@@ -6,7 +6,8 @@ import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { Txt } from "@/src/components/Txt";
 import { Icon } from "@/src/components/Icon";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
-import { getLastRun } from "@/src/game/runStore";
+import { getLastCases, getLastRun } from "@/src/game/runStore";
+import { MistakeReplay } from "@/src/components/MistakeReplay";
 import { rankedTier, tierIndex } from "@/src/game/scoring";
 import { nearMiss } from "@/src/game/nearMiss";
 import { ContractsCompleted } from "@/src/components/Contracts";
@@ -52,6 +53,9 @@ export default function Results() {
   const { settings, progress, ads, supporter, noteAdShown, syncNow, cosmetics, review, noteReview } = usePlayer();
 
   const summary = useMemo(() => getLastRun(), []);
+  // 0.7 mistake replay: the papers behind each missed call.
+  const replayCases = useMemo(() => getLastCases(), []);
+  const [replay, setReplay] = useState<number | null>(null);
   const competitive = !!summary && COMPETITIVE.includes(summary.mode);
   const [post, setPost] = useState<PostState>("idle");
   const [place, setPlace] = useState<{ rank: number; total: number } | null>(null);
@@ -443,12 +447,22 @@ export default function Results() {
         </View>
 
         {/* Decisions log */}
+        <MistakeReplay
+          result={replay !== null ? summary.results.find((x) => x.index === replay) ?? null : null}
+          gameCase={replay !== null ? replayCases[replay] ?? null : null}
+          onClose={() => setReplay(null)}
+        />
         <View style={styles.logBox} testID="decisions-log">
           <View style={styles.logHead}>
             <Icon name="format-list-checks" size={15} color={colors.brand} />
             <Txt variant="display" weight={600} size={12} uppercase color={colors.brand} letterSpacing={1.5}>
               DECISIONS LOG
             </Txt>
+            {summary.results.some((x) => x.outcome !== "correct" && !!replayCases[x.index]) && (
+              <Txt variant="mono" weight={500} size={9} color={colors.onSurfaceTertiary} style={{ marginLeft: "auto" }}>
+                TAP A MISS TO SEE THE PAPERS
+              </Txt>
+            )}
           </View>
           {summary.results.map((r) => {
             const meta =
@@ -460,8 +474,9 @@ export default function Results() {
                     ? { c: colors.error, t: "WRONGFUL" }
                     : { c: colors.error, t: "MISS" };
             const dec = r.decision === "timeout" ? "TIMEOUT" : r.decision.toUpperCase();
+            const missed = r.outcome !== "correct" && !!replayCases[r.index];
             return (
-              <View key={r.index} style={styles.logRow} testID={`log-row-${r.index}`}>
+              <Pressable key={r.index} style={styles.logRow} testID={`log-row-${r.index}`} disabled={!missed} onPress={() => setReplay(r.index)}>
                 <Txt variant="mono" weight={700} size={11} color={colors.onSurfaceTertiary} style={{ width: 24 }}>
                   {String(r.index + 1).padStart(2, "0")}
                 </Txt>
@@ -481,8 +496,13 @@ export default function Results() {
                   <Txt variant="mono" weight={700} size={11} color={r.points >= 0 ? colors.onSurface : colors.error}>
                     {r.points >= 0 ? "+" : ""}{r.points}
                   </Txt>
+                  {missed && (
+                    <Txt variant="mono" weight={700} size={9} color={colors.brand} testID={`log-replay-${r.index}`}>
+                      SEE PAPERS ›
+                    </Txt>
+                  )}
                 </View>
-              </View>
+              </Pressable>
             );
           })}
         </View>
