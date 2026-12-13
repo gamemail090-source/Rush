@@ -22,7 +22,7 @@ import {
 } from "./data";
 import { misspell, NATION_STYLES } from "./nations";
 import { FORGER_SEED, FORGER_UNMASKED_SEED, lookKey, visibleDiff } from "./faces";
-import { careerDay } from "./career";
+import { careerDate, careerDay } from "./career";
 import { forgedMicro, FULL_KIT, genuineMicro, Kit, MICRO_WORD, otherPrint, printFor, toolCounts } from "./tools";
 
 const PER_CRATE_MAX = 200;
@@ -355,7 +355,7 @@ function genPassport(rng: Rng, ctx: RuleContext, roll: Severity): Built {
     }
     else if (k === "banned") { nationality = rng.pick(ctx.banned); field = "nationality"; reason = tw?.onlyAllow ? `Only ${tw.onlyAllow.join(", ")} may enter today.` : `Entry is banned for ${nationality} today.`; }
     else if (k === "idlen") { passNo = makePassId(rng, Math.max(5, ctx.idLen + rng.pick([-1, 1, 2]))); field = "id"; reason = `Passport No. must be ${ctx.idLen} characters; this one has ${passNo.length}.`; }
-    else if (k === "underage") { const age = rng.int(8, ctx.minAge - 1); dob = { d: dob.d, m: dob.m, y: cur.y - age }; field = "dob"; reason = `Traveller is ${age}, under the minimum age of ${ctx.minAge}.`; }
+    else if (k === "underage") { const age = rng.int(8, ctx.minAge - 1); dob = { d: dob.d, m: dob.m, y: cur.y - age }; const realAge = dob.m > cur.m || (dob.m === cur.m && dob.d > cur.d) ? age - 1 : age; field = "dob"; reason = `Traveller is ${realAge}, under the minimum age of ${ctx.minAge}.`; }
     else { const y = (ctx.oldestIssueYear as number) - rng.int(1, 2); issue = { ...issue, y }; expiry = { ...expiry, y: y + 10 }; field = "issue"; reason = `Issued in ${y}; documents issued before ${ctx.oldestIssueYear} aren't accepted today.`; }
   } else if (roll === "criminal") {
     if (ctx.watchNames.length && (ctx.checks.forgery === false || rng.chance(0.4))) {
@@ -432,6 +432,12 @@ function genManifest(rng: Rng, ctx: RuleContext, roll: Severity): Built {
   };
 }
 
+/** The date, moved back to today if it falls after today (same random draws either way). */
+function notAfter(date: { d: number; m: number; y: number }, cur: { d: number; m: number; y: number }) {
+  if (date.y !== cur.y || date.m < cur.m || (date.m === cur.m && date.d <= cur.d)) return date;
+  return { d: Math.min(date.d, cur.d), m: cur.m, y: cur.y };
+}
+
 function genVisa(rng: Rng, ctx: RuleContext, roll: Severity): Built {
   const cur = ctx.currentDate;
   let nationality = allowedNation(rng, ctx);
@@ -466,7 +472,7 @@ function genVisa(rng: Rng, ctx: RuleContext, roll: Severity): Built {
       { key: "nationality", label: "NATION", value: displayNation ?? nationality },
       { key: "vtype", label: "VISA TYPE", value: vtype },
       { key: "sponsor", label: "SPONSOR", value: sponsor },
-      { key: "issue", label: "ISSUED", value: fmtDate({ d: rng.int(1, 28), m: rng.int(1, 12), y: issueY }) },
+      { key: "issue", label: "ISSUED", value: fmtDate(notAfter({ d: rng.int(1, 28), m: rng.int(1, 12), y: issueY }, cur)) },
       { key: "expiry", label: "EXPIRES", value: fmtDate(expiry) },
       { key: "visaNo", label: "VISA No.", value: visaNo },
     ],
@@ -1066,7 +1072,10 @@ export interface RunOptions {
 // A career day's rules: the same values for everyone, only what has been taught so far.
 function careerContext(rng: Rng, day: number): RuleContext {
   const cd = careerDay(day);
-  const base = buildContext(rng, "full", 0);
+  // The First Month runs on consecutive days (1 to 30 March 1984), so day 2 is
+  // the day after day 1. buildContext still draws its own random date, which
+  // keeps the random stream (and so every other rule) the same as before.
+  const base = { ...buildContext(rng, "full", 0), currentDate: careerDate(day) };
   const watchNames = base.watchNames.length >= cd.watch ? base.watchNames.slice(0, cd.watch) : rng.sample(LAST_NAMES, cd.watch);
   return {
     ...base,

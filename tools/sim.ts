@@ -832,6 +832,37 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   check(JSON.stringify(a1.cases.map((c) => c.id)) === JSON.stringify(a2.cases.map((c) => c.id)), "holiday: the Daily is still the same for everyone");
 }
 
+// Playtest 2026-12-12: the First Month runs on consecutive days (day 2 was dated before day 1).
+{
+  const dates: string[] = [];
+  for (let d = 1; d <= 30; d++) dates.push(generateRun("career", "2026-12-12", { careerDay: d }).bulletin.dateLabel);
+  check(dates[0] === "01.03.1984" && dates[1] === "02.03.1984" && dates[29] === "30.03.1984", `career dates ${dates[0]} ${dates[1]} ${dates[29]}`);
+  check(new Set(dates).size === 30, "career: every day has its own date");
+  const again = generateRun("career", "2027-05-01", { careerDay: 7 });
+  check(again.bulletin.dateLabel === dates[6], "career: a day's date doesn't depend on the real date");
+  // No clean visa is issued after today, and an underage reason states the real age.
+  const dnum = (s: string) => { const [d, m, y] = s.split(".").map(Number); return y * 10000 + m * 100 + d; };
+  let future = 0, badAge = 0;
+  const keys = ["2026-12-12", "2026-12-13", "2027-02-01", "2027-06-15"];
+  const runs = [...Array.from({ length: 30 }, (_, i) => generateRun("career", "2026-12-12", { careerDay: i + 1 })),
+    ...keys.map((k) => generateRun("daily", k, {})), ...keys.map((k) => generateRun("ranked", k, {}))];
+  for (const run of runs) {
+    for (const c of run.cases) {
+      const today = dnum(run.bulletins[Math.min(c.ruleVersion ?? 0, run.bulletins.length - 1)]?.dateLabel ?? run.bulletin.dateLabel);
+      const iss = c.fields.find((f) => f.key === "issue");
+      if (c.type === "visa" && c.severity === "clean" && iss && dnum(iss.value) > today) future++;
+      const m = /Traveller is (\d+), under/.exec(c.issueReason ?? "");
+      const dob = c.fields.find((f) => f.key === "dob");
+      if (m && dob) {
+        const b = dnum(dob.value), age = Math.floor((today - b) / 10000);
+        if (age !== Number(m[1])) badAge++;
+      }
+    }
+  }
+  check(future === 0, `no clean visa issued after today (${future} found)`);
+  check(badAge === 0, `underage reasons state the real age (${badAge} wrong)`);
+}
+
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.
 const perfect = Math.floor(90 / 2.5);
 console.log(`Modes: ${MODE_ORDER.join(", ")} · daily key ${day} · perfect-play Rush estimate ${perfect}`);

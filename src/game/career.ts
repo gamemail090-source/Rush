@@ -116,3 +116,8 @@ export function careerNext(stars: number[]): number {
 export function careerUnlocked(stars: number[], day: number): boolean {
   return day === 1 || (stars[day - 2] ?? 0) > 0;
 }
+
+/** The First Month's date for a day (1-30): 1 to 30 March 1984, one day after another. */
+export function careerDate(day: number): { d: number; m: number; y: number } {
+  return { d: Math.min(30, Math.max(1, Math.round(day))), m: 3, y: 1984 };
+}
