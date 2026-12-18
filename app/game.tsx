@@ -30,6 +30,7 @@ import { BoothWindow, QUEUE_MAX, QUEUE_START, Reaction } from "@/src/components/
 import { Slam, StampedDoc } from "@/src/components/StampedDoc";
 import { DeskLamp, InkTray, PileSheet } from "@/src/components/DeskFx";
 import { DeskSurface } from "@/src/fx/DeskSurface";
+import type { MomentKind } from "@/src/fx/Moments";
 import { useGraphics } from "@/src/fx/useGraphics";
 import { effectiveStamp, stampById } from "@/src/game/locker";
 import { kitForLevel, KIT_LEVELS, takenPrint } from "@/src/game/tools";
@@ -199,7 +200,7 @@ export default function Game() {
   const [printShown, setPrintShown] = useState<string | null>(null);
   const [queue, setQueue] = useState(QUEUE_START);
   const [supervisor, setSupervisor] = useState(false);
-  const [departing, setDeparting] = useState<{ id: number; seed: number; reaction: Reaction } | null>(null);
+  const [departing, setDeparting] = useState<{ id: number; seed: number; reaction: Reaction; moment?: MomentKind | null } | null>(null);
   const [slams, setSlams] = useState<Slam[]>([]);
   const [pile, setPile] = useState<PileSheet[]>([]);
   const [pileCount, setPileCount] = useState(0);
@@ -226,7 +227,9 @@ export default function Game() {
 
   useEffect(() => {
     if (!departing) return;
-    const t = setTimeout(() => setDeparting((d) => (d && d.id === departing.id ? null : d)), 700);
+    // an arrest is kept short (the next crosser's face is hidden until the guards have gone; Ranked can give 3 s a crosser)
+    const ms = departing.moment === "guards" || departing.moment === "caught" ? 620 : 700;
+    const t = setTimeout(() => setDeparting((d) => (d && d.id === departing.id ? null : d)), ms);
     return () => clearTimeout(t);
   }, [departing]);
 
@@ -449,6 +452,16 @@ export default function Game() {
           id: departIdRef.current,
           seed: currentCase.faceSeed ?? currentCase.photoSeed,
           reaction: decision === "clear" ? "relief" : decision === "detain" ? "shock" : "scowl",
+          // 1.0 big moments, after the stamp: guards for a DETAIN, a CAUGHT stamp on the poster for the
+          // WANTED face, the Forger or the Ferryman, a green gate light for a right CLEAR
+          moment:
+            decision === "detain"
+              ? good && (currentCase.special === "wanted" || currentCase.special === "forger" || currentCase.special === "ferryman")
+                ? "caught"
+                : "guards"
+              : decision === "clear" && good
+                ? "cleared"
+                : null,
         });
         playCrowd(decision === "clear" ? "murmur" : decision === "detain" ? "gasp" : "grumble", s.sound);
       };
