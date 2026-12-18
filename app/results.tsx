@@ -35,6 +35,8 @@ import { haptic } from "@/src/haptics";
 import { shouldShowInterstitial } from "@/src/monetize/schedule";
 import { showInterstitial } from "@/src/monetize/ads";
 import { ShareCard } from "@/src/components/ShareCard";
+import { DeskSurface } from "@/src/fx/DeskSurface";
+import { useGraphics } from "@/src/fx/useGraphics";
 import { shareRun } from "@/src/shareRun";
 import { applyReminder, REMINDER_LABEL, ReminderTime, remindersAvailable } from "@/src/reminders";
 
@@ -55,6 +57,7 @@ export default function Results() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { settings, setSetting, progress, ads, supporter, noteAdShown, syncNow, cosmetics, setCosmetics, review, noteReview } = usePlayer();
+  const gfx = useGraphics();
 
   const summary = useMemo(() => getLastRun(), []);
   // 0.7 mistake replay: the papers behind each missed call.
@@ -174,16 +177,18 @@ export default function Results() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.md }]}>
+      {/* 1.0: the report lies on the wooden desk */}
+      <DeskSurface level={gfx} lamp={false} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
       <ScrollView
         contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.headerRow}>
-          <Txt variant="display" weight={700} size={22} uppercase color={colors.onSurface} letterSpacing={2}>
+          <Txt variant="poster" weight={700} size={26} uppercase color={colors.posterCream} letterSpacing={2}>
             {isCount ? "RUSH REPORT" : "SHIFT REPORT"}
           </Txt>
-          <Txt variant="mono" weight={500} size={11} color={colors.onSurfaceTertiary}>
-            {cfg.label}
+          <Txt variant="type" weight={700} size={11} color={colors.posterCream}>
+            FORM 7-R · {cfg.label}
           </Txt>
         </View>
 
@@ -488,11 +493,21 @@ export default function Results() {
 
         {/* Receipt */}
         <View style={styles.receipt} testID="receipt">
-          <View style={styles.gradeBox}>
-            <Txt variant="display" weight={700} size={64} color={colors.onSurfaceInverse} style={{ lineHeight: 68 }}>
-              {gr.g}
+          <View style={styles.formHead}>
+            <Txt variant="poster" weight={600} size={11} color={colors.posterCream} letterSpacing={2}>
+              MINISTRY OF ADMISSION
             </Txt>
-            <Txt variant="display" weight={700} size={14} uppercase color={colors.onSurfaceInverse} letterSpacing={2}>
+            <Txt variant="type" weight={700} size={10} color={colors.posterCream}>
+              FORM 7-R
+            </Txt>
+          </View>
+          <View style={styles.gradeBox}>
+            <View style={styles.gradeRing}>
+              <Txt variant="poster" weight={700} size={58} color={colors.posterRed} style={{ lineHeight: 66 }}>
+                {gr.g}
+              </Txt>
+            </View>
+            <Txt variant="poster" weight={700} size={15} uppercase color={colors.posterRed} letterSpacing={2}>
               {gr.label}
             </Txt>
           </View>
@@ -741,7 +756,7 @@ function ReceiptLine({ label, value, big }: { label: string; value: string; big?
       <Txt variant="mono" weight={500} size={big ? 14 : 12} color={colors.onSurfaceInverse} style={{ opacity: 0.8 }}>
         {label}
       </Txt>
-      <Txt variant="mono" weight={700} size={big ? 20 : 13} color={colors.onSurfaceInverse}>
+      <Txt variant="type" weight={700} size={big ? 21 : 14} color={colors.onSurfaceInverse}>
         {value}
       </Txt>
     </View>
@@ -763,7 +778,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.surfaceSecondary,
   },
   nearRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  root: { flex: 1, backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.wood },
   center: { alignItems: "center", justifyContent: "center" },
   headerRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
   medalCard: {
@@ -827,6 +842,29 @@ const useStyles = makeStyles((colors) => ({
     borderWidth: 1,
     borderRadius: radius.md,
     padding: spacing.md,
+  },
+  formHead: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: colors.posterRed,
+    marginHorizontal: -spacing.lg,
+    marginTop: -spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 6,
+    borderTopLeftRadius: radius.md,
+    borderTopRightRadius: radius.md,
+  },
+  gradeRing: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    borderWidth: 4,
+    borderColor: colors.posterRed,
+    alignItems: "center",
+    justifyContent: "center",
+    transform: [{ rotate: "-8deg" }],
+    opacity: 0.92,
   },
   receipt: {
     backgroundColor: colors.surfaceInverse,
