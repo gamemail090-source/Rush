@@ -32,14 +32,14 @@ export function Coach({
           <View style={styles.badge}>
             <Icon name={step.icon as MdiName} size={18} color={colors.onBrand} />
           </View>
-          <Txt variant="display" weight={700} size={15} uppercase color={colors.onSurface} letterSpacing={1.2} style={{ flex: 1 }}>
+          <Txt variant="poster" weight={700} size={16} uppercase color={colors.posterInk} letterSpacing={1.2} style={{ flex: 1 }}>
             {step.title}
           </Txt>
           <Txt variant="mono" weight={700} size={10} color={colors.onSurfaceTertiary}>
             {index + 1}/{total}
           </Txt>
         </View>
-        <Txt variant="mono" weight={400} size={12} color={colors.onSurfaceSecondary} style={{ lineHeight: 18 }}>
+        <Txt variant="type" weight={400} size={13} color={colors.posterInk} style={{ lineHeight: 19 }}>
           {step.body}
         </Txt>
         <View style={styles.actions}>
@@ -57,7 +57,7 @@ export function Coach({
             </View>
           ) : (
             <Pressable testID="coach-next" onPress={onNext} style={styles.next}>
-              <Txt variant="display" weight={700} size={12} uppercase color={colors.onBrand} letterSpacing={1.5}>
+              <Txt variant="poster" weight={700} size={13} uppercase color={colors.posterCream} letterSpacing={1.5}>
                 {step.button ?? "NEXT"}
               </Txt>
             </Pressable>
@@ -76,9 +76,9 @@ const useStyles = makeStyles((colors) => ({
     right: spacing.lg,
     gap: spacing.sm,
     padding: spacing.md,
-    backgroundColor: colors.surfaceSecondary,
+    backgroundColor: colors.posterCream, // 1.0: a typed Ministry slip
     borderWidth: 2,
-    borderColor: colors.brand,
+    borderColor: colors.posterRed,
     borderRadius: radius.md,
     shadowColor: "#000",
     shadowOpacity: 0.35,
@@ -87,8 +87,8 @@ const useStyles = makeStyles((colors) => ({
     elevation: 12,
   },
   head: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  badge: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.brand, alignItems: "center", justifyContent: "center" },
+  badge: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.posterRed, alignItems: "center", justifyContent: "center" },
   actions: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  next: { backgroundColor: colors.brand, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.sm },
+  next: { backgroundColor: colors.posterInk, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.sm, minHeight: 44, justifyContent: "center" },
   waiting: { flexDirection: "row", alignItems: "center", gap: 4 },
 }));

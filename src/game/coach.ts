@@ -13,7 +13,7 @@ export interface CoachStep {
 
 // Steps for the guided shift (career day 1: six passports, no clock).
 export const COACH_STEPS: CoachStep[] = [
-  { title: "WELCOME TO BOOTH 7", body: "Crossers step up to the window. Their papers land on your desk. Your job: let the right people through.", icon: "hand-wave", at: "top", phase: "inspect", button: "NEXT" },
+  { title: "WELCOME TO BOOTH 7", body: "Crossers step up to the window: watch them. Nervous ones glance about and sweat, and their face should match their passport photo. Their papers land on your desk. Your job: let the right people through.", icon: "hand-wave", at: "top", phase: "inspect", button: "NEXT" },
   { title: "TODAY'S RULES", body: "The date and today's rules are in the rule book (the book button). On day one there's just one rule: a passport must not be expired.", icon: "book-open-variant", at: "bottom", phase: "inspect", button: "NEXT" },
   { title: "CHECK THE PAPERS", body: "Compare EXPIRES with today's date. If a field breaks a rule, tap it to FLAG it. Try tapping a field now.", icon: "gesture-tap", at: "top", phase: "inspect", waitFor: "flag", button: "SKIP THIS STEP" },
   { title: "STAMP IT", body: "Swipe the papers RIGHT to CLEAR, LEFT to HOLD, FAR LEFT to DETAIN. The stamp buttons work too. Valid passport: CLEAR. Expired: HOLD.", icon: "gesture-swipe-horizontal", at: "top", phase: "inspect", waitFor: "stamp" },
