@@ -43,3 +43,10 @@ export const SKY_COLORS: Record<Sky, { top: string; bottom: string }> = {
   dusk: { top: "#5E4566", bottom: "#C07A5E" },
   night: { top: "#141A29", bottom: "#2A3346" },
 };
+
+/** "05.03.1984" → "1984-03-05" (the papers' date format to a day key); null if it isn't one. */
+export function dateLabelKey(label: string): string | null {
+  const [d, m, y] = label.split(".").map(Number);
+  if (!d || !m || !y) return null;
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}

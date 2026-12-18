@@ -16,7 +16,7 @@ import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { usePlayer } from "@/src/state/player";
 import { generateRun, WEEKEND_EVENTS } from "@/src/game/generator";
 import { CAREER_LENGTH, careerMonth, careerNewTool, careerStars, careerTools } from "@/src/game/career";
-import { ambience as ambienceFor } from "@/src/game/ambience";
+import { ambience as ambienceFor, dateLabelKey } from "@/src/game/ambience";
 import { Coach, COACH_STEPS } from "@/src/components/Coach";
 import { judge, isCorrect, isSnap, scoreCase, PERFECT_SHIFT_BONUS, TOOL_BONUS, timeForCase, COMBO_EVERY, COMBO_BONUS_SECONDS, grantBonusTime, RUSH_HOUR_EVERY, RUSH_HOUR_SECONDS, SNAP_CLOCK_BONUS, SNAP_POINTS, SPECIAL_BONUS } from "@/src/game/scoring";
 import { setLastCases, setLastRun } from "@/src/game/runStore";
@@ -127,7 +127,10 @@ export default function Game() {
   const careerKit = run.careerDay ? careerTools(run.careerDay) : { scan: true, uv: true, lens: true, prints: true };
   const newTool = run.careerDay ? careerNewTool(run.careerDay) : null;
   // The view behind the crosser: time of day now, today's weather.
-  const amb = useMemo(() => ambienceFor(new Date(), today, run.event), [today, run.event]);
+  // 1.0: the First and Second Month are set in March and April 1984, so their weather follows
+  // the shift's own date (no December snow in March).
+  const ambDay = run.careerDay ? dateLabelKey(run.bulletin.dateLabel) ?? today : today;
+  const amb = useMemo(() => ambienceFor(new Date(), ambDay, run.event), [ambDay, run.event]);
   const prevBestRef = useRef(progress.best[mode] ?? 0);
   const config = run.config;
   const isCount = config.scoring === "count";

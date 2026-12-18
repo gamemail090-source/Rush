@@ -21,11 +21,11 @@
 | 20 | wrong | (review) A pouch of exactly 30 KG was CLEAR; the memo says "under 30 KG" | fixed (clean pouches weigh 3–29 KG), check in sim.ts |
 | 21 | rough | (review) Day 55 said "THE LAST LEDGER PAGE" but gave page 7; page 8 came on day 57 | fixed (memos for days 55 and 57 swapped round), check in sim.ts |
 | 22 | rough | (review) Day 34 "More permits", day 39 four denied nations as news; an empty ledger card on replays | fixed (wording; card hidden when no new page) |
-| 23 | rough | (review) Replaying a ring day counts its manifests again, so replays can unlock the whole ledger | open (needs a save change; small) |
-| 11 | idea | Snow during March First Month shifts | for Ivor |
+| 23 | rough | (review) Replaying a ring day counts its manifests again, so replays can unlock the whole ledger | fixed in 1.0 (`ringDays` in progress: each Second Month day counts once, at its best; older saves keep their pages), check in sim.ts |
+| 11 | idea | Snow during March First Month shifts | fixed in 1.0 (career shifts take the weather of their own date), check in sim.ts |
 
 **Not testable on web:** ads, purchases, Play Games screens, haptics, the back button.
-**Still open:** 11, 23.
+**Still open:** none (11 and 23 fixed on `rush-1.0`).
 
 **Added later the same day (Ivor's OK):** daily Daily Rush reminders (Settings, or a one-time offer after a Daily Rush) and a SHARE YOUR RUN card on the report (11eee5e, 43af9c7). New packages expo-notifications, expo-sharing, react-native-view-shot: needs a native rebuild. Review found 7 issues, all fixed: an older app version rewriting the cloud save could grant Obsidian (now worked out from Ranked seasons), reminders used the phone's day instead of the Pacific Daily day, a repeat promotion banner, a theme refresh, help text, a duplicate expo-constants. Still to check on a real phone: the Android 13+ notification permission prompt and the shared picture.
 **Next session:** First Month days 7–10 on the branch, a full Second Month week, a Daily reload (same papers), a Rush run in each directive week.

@@ -47,6 +47,9 @@ export interface Progress {
   regularSeen?: Record<string, number>;
   // 0.7: the Second Month's smuggling ring: RIVER MARK manifests stopped, and the Ferryman caught.
   ringCaught?: number;
+  // 1.0: River Mark manifests caught on each Second Month day (best run of that day), so
+  // replaying a day can't count the same manifests twice.
+  ringDays?: Record<string, number>;
   ferrymanCaught?: boolean;
   // 0.7: Obsidian moved from 48 to 70; true if this player reached 48 before the move, so they keep it.
   obsidianKept?: boolean;
@@ -191,7 +194,7 @@ export function applyRun(p0: Progress, summary: RunSummary, xpGain: number, toda
     holiday,
     regulars,
     regularSeen,
-    ringCaught: (p.ringCaught ?? 0) + (summary.caught?.ring ?? 0),
+    ...ringAfter(p, summary),
     ferrymanCaught: !!p.ferrymanCaught || (summary.caught?.ferryman ?? 0) > 0,
     obsidianKept: !!p.obsidianKept,
   };
@@ -201,4 +204,24 @@ export function applyRun(p0: Progress, summary: RunSummary, xpGain: number, toda
 export function dailyStreakBonus(p: Progress, summary: RunSummary): boolean {
   const newDailyDay = summary.mode === "daily" && !!summary.dayKey && summary.dayKey !== p.lastDailyDay;
   return newDailyDay && streakBonusDay(nextStreak(p.lastDailyDay, p.dailyStreak ?? 0, summary.dayKey as string));
+}
+
+/** 1.0: ledger progress after a run. A career day's manifests count once, at that day's best. */
+export function ringAfter(p: Progress, summary: RunSummary): { ringCaught: number; ringDays: Record<string, number> } {
+  const now = summary.caught?.ring ?? 0;
+  const days = { ...(p.ringDays ?? {}) };
+  let total = p.ringCaught ?? 0;
+  if (now > 0) {
+    if (summary.careerDay) {
+      const key = String(summary.careerDay);
+      const before = days[key] ?? 0;
+      if (now > before) {
+        days[key] = now;
+        total += now - before;
+      }
+    } else {
+      total += now;
+    }
+  }
+  return { ringCaught: total, ringDays: days };
 }

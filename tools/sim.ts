@@ -17,7 +17,8 @@ import { FORGER_SEED, lookKey, visibleDiff } from "../src/game/faces";
 import { cardsFound, FORGER_CARDS, lastJobOpen, newCards } from "../src/game/forger";
 import { resolveGraphics, GRAPHICS_MODES, graphicsNote } from "../src/game/graphicsLevel";
 import { streakWeek, streakBonusDay } from "../src/game/daily";
-import { dailyStreakBonus } from "../src/state/progress";
+import { dailyStreakBonus, ringAfter } from "../src/state/progress";
+import { ambience as ambienceAt, dateLabelKey } from "../src/game/ambience";
 import { wireItems } from "../src/game/wire";
 import { postcardFor, hasPostcards, POSTCARD_AFTER } from "../src/game/postcards";
 import { REGULARS } from "../src/game/regulars";
@@ -1130,6 +1131,23 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   const pc = postcardFor({ sokol: POSTCARD_AFTER }, "2027-03-10");
   check(!!pc && pc.regular.id === "sokol" && /Mila/.test(pc.text), "postcards: Mila writes after enough right calls");
   check(REGULARS.every((r) => hasPostcards(r.id)), "postcards: every regular has cards");
+}
+
+// 1.0 playtest fixes: replays can't count River Mark manifests twice (#23); no December snow in March shifts (#11).
+{
+  const day40 = { mode: "career", careerDay: 40, caught: { ring: 2 } } as unknown as RunSummary;
+  const once = ringAfter(DEFAULT_PROGRESS, day40);
+  check(once.ringCaught === 2 && once.ringDays["40"] === 2, "ledger: a ring day counts its manifests");
+  const again = ringAfter({ ...DEFAULT_PROGRESS, ...once }, day40);
+  check(again.ringCaught === 2, `ledger: replaying the same day adds nothing (${again.ringCaught})`);
+  const better = ringAfter({ ...DEFAULT_PROGRESS, ...once }, { ...day40, caught: { ring: 3 } } as unknown as RunSummary);
+  check(better.ringCaught === 3, "ledger: a better replay adds only the extra manifest");
+  const old = ringAfter({ ...DEFAULT_PROGRESS, ringCaught: 5 }, day40);
+  check(old.ringCaught === 7, "ledger: older saves keep the pages they had");
+  check(dateLabelKey("05.03.1984") === "1984-03-05" && dateLabelKey("x") === null, "ambience: paper dates read as day keys");
+  let snowInMarch = 0;
+  for (let d = 1; d <= 30; d++) if (ambienceAt(new Date(2026, 11, 20, 12), `1984-03-${String(d).padStart(2, "0")}`).weather === "snow") snowInMarch++;
+  check(snowInMarch === 0, `ambience: no snow on March shifts (${snowInMarch})`);
 }
 
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.
