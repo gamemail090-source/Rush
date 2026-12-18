@@ -81,12 +81,17 @@ export default function Locker() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { progress, cosmetics, setCosmetics, supporter, settings } = usePlayer();
+  const { progress, cosmetics, setCosmetics, supporter, settings, setSetting } = usePlayer();
   const [tab, setTab] = useState<Tab>("banner");
   const access = { progress, supporter };
   const card = effectiveCard(cosmetics, access);
   const stamp = stampById(effectiveStamp(cosmetics.stamp, access));
   const open = unlockedSet(access);
+  // 1.0: opening the locker clears the NEW tag on home
+  React.useEffect(() => {
+    if ((settings.seenLocker ?? -1) !== open.size) setSetting("seenLocker", open.size);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open.size]);
   const earned = earnedIds(progress).size;
   const all = [...ICONS, ...BANNERS, ...TITLES, ...PAINTS, ...EMBLEMS, ...FRAMES, ...STAMPS];
 

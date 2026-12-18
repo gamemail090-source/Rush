@@ -34,14 +34,14 @@ import { MinistryWire } from "@/src/components/home/MinistryWire";
 import { DailyPoster } from "@/src/components/home/DailyPoster";
 import { BrassNav, CareerCard, EventPoster, ModePoster, PostcardCard, RankedLadder } from "@/src/components/home/HomeCards";
 import { eventPoster } from "@/src/game/eventPoster";
-import { nextSeasonReward } from "@/src/game/locker";
+import { nextSeasonReward, unlockedSet } from "@/src/game/locker";
 
 export default function Home() {
   const styles = useStyles();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { ready, progress, trainingDone, settings, supporter, review, noteReview } = usePlayer();
+  const { ready, progress, trainingDone, settings, setSetting, supporter, review, noteReview } = usePlayer();
   const showRate = showRateButton(review, progress.runs ?? 0, Date.now());
   const routedTraining = useRef(false);
 
@@ -80,6 +80,12 @@ export default function Home() {
   const directive = weeklyDirectiveInfo(today);
   const tierI = playerTier(progress);
   const poster = eventPoster(today);
+  const unlockedNow = unlockedSet({ progress, supporter }).size;
+  // first launch of 1.0: count what's already unlocked, so only later unlocks show NEW
+  useEffect(() => {
+    if (ready && settings.seenLocker === undefined) setSetting("seenLocker", unlockedNow);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, settings.seenLocker === undefined]);
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -282,7 +288,14 @@ export default function Home() {
       <View style={{ paddingBottom: insets.bottom, backgroundColor: colors.brassDark }}>
         <BrassNav
           items={[
-            { icon: "wardrobe-outline", label: "LOCKER", onPress: () => router.push("/locker"), testID: "nav-locker" },
+            {
+              icon: "wardrobe-outline",
+              label: "LOCKER",
+              onPress: () => router.push("/locker"),
+              testID: "nav-locker",
+              // NEW when something unlocked since the locker was last opened (first launch: nothing is "new")
+              tag: settings.seenLocker !== undefined && unlockedNow > settings.seenLocker ? "NEW" : undefined,
+            },
             { icon: "trophy-outline", label: "RANKS", onPress: () => router.push("/leaderboard"), testID: "nav-leaderboard" },
             { icon: "calendar-month-outline", label: "MONTH", onPress: () => router.push("/career"), testID: "nav-month" },
             { icon: "cog-outline", label: "SETTINGS", onPress: () => router.push("/settings"), testID: "nav-settings" },

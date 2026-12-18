@@ -47,6 +47,7 @@ export interface Settings {
   graphics: GraphicsMode; // 1.0: AUTO / FULL / LOW (device only; filled on load for older saves)
   highContrast: boolean; // 1.0: stronger text and lines
   autoLow?: boolean; // 1.0: AUTO saw dropped frames on this phone and chose LOW
+  seenLocker?: number; // 1.0: locker items unlocked when the player last opened the locker (for the NEW tag)
 }
 
 interface PlayerState {
