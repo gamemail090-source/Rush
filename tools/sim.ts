@@ -20,6 +20,7 @@ import { streakWeek, streakBonusDay } from "../src/game/daily";
 import { dailyStreakBonus, ringAfter } from "../src/state/progress";
 import { ambience as ambienceAt, dateLabelKey } from "../src/game/ambience";
 import { wireItems } from "../src/game/wire";
+import { eventPoster } from "../src/game/eventPoster";
 import { postcardFor, hasPostcards, POSTCARD_AFTER } from "../src/game/postcards";
 import { REGULARS } from "../src/game/regulars";
 import { ambience as ambienceFor, skyAt, weatherFor } from "../src/game/ambience";
@@ -1174,6 +1175,17 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   check(all.steps.incorruptible === 25, "achievements 1.0: Incorruptible counts bribes, capped at 25");
   check(new Set(all.unlock).size === all.unlock.length, "achievements 1.0: no duplicate unlocks");
   check(!achievementsFor(run, { processed: 0, detains: 0, dailyDays: 0 }, { ...rich, career: Array(60).fill(1).map((x, i) => (i === 59 ? 0 : x)) }).unlock.includes("senior_inspector"), "achievements 1.0: Senior Inspector needs all 60 days");
+}
+
+// 1.0 event posters
+{
+  const sat = eventPoster("2027-03-13"); // a Saturday
+  check(!!sat && sat.id.startsWith("weekend-") && /THIS WEEKEND/.test(sat.kicker), "event poster: Saturday shows the weekend event");
+  const fri = eventPoster("2027-03-12");
+  check(!!fri && fri.id === sat?.id && /TOMORROW/.test(fri.kicker), "event poster: Friday announces the same event");
+  check(eventPoster("2027-03-10") === null, "event poster: none midweek, mid-season");
+  check(eventPoster("2027-03-29")?.id === "season-end", "event poster: last week of the season");
+  check(eventPoster("2027-02-03")?.id === "launch-1.0", "event poster: the 1.0 launch fortnight");
 }
 
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.

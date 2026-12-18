@@ -116,3 +116,19 @@ export function BrassNav({ items }: { items: { icon: MdiName; label: string; onP
     </View>
   );
 }
+
+/** 1.0: the event poster (weekend event, season end, launch). */
+export function EventPoster({ info, onPress }: { info: { kicker: string; title: string; line: string; tone: "red" | "ink" | "teal" | "blue"; icon: string }; onPress: () => void }) {
+  const { colors } = useTheme();
+  const bg = info.tone === "red" ? colors.posterRed : info.tone === "teal" ? colors.posterTeal : info.tone === "blue" ? colors.posterBlue : colors.posterInk;
+  return (
+    <Pressable testID="event-poster" onPress={onPress} style={[{ backgroundColor: bg, padding: 14, gap: 6, transform: [{ rotate: "1deg" }], borderTopWidth: 6, borderTopColor: colors.brass }, shadow]}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Icon name={info.icon as MdiName} size={18} color={colors.posterCream} />
+        <Txt variant="type" weight={700} size={10} color={colors.posterCream} letterSpacing={1}>{info.kicker}</Txt>
+      </View>
+      <Txt variant="poster" weight={700} size={28} color={colors.posterCream} letterSpacing={1} style={{ lineHeight: 32 }}>{info.title}</Txt>
+      <Txt variant="type" weight={700} size={11} color={colors.posterCream} style={{ opacity: 0.9 }}>{info.line}</Txt>
+    </Pressable>
+  );
+}

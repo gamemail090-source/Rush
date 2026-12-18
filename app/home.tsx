@@ -32,7 +32,8 @@ import { ledgerPagesFound } from "@/src/game/ferryman";
 import { FORGER_SEED } from "@/src/game/faces";
 import { MinistryWire } from "@/src/components/home/MinistryWire";
 import { DailyPoster } from "@/src/components/home/DailyPoster";
-import { BrassNav, CareerCard, ModePoster, PostcardCard, RankedLadder } from "@/src/components/home/HomeCards";
+import { BrassNav, CareerCard, EventPoster, ModePoster, PostcardCard, RankedLadder } from "@/src/components/home/HomeCards";
+import { eventPoster } from "@/src/game/eventPoster";
 
 export default function Home() {
   const styles = useStyles();
@@ -77,6 +78,7 @@ export default function Home() {
   const todays = progress.dailyBest && progress.dailyBest.date === today ? progress.dailyBest.score : null;
   const directive = weeklyDirectiveInfo(today);
   const tierI = playerTier(progress);
+  const poster = eventPoster(today);
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -147,6 +149,8 @@ export default function Home() {
               </Panel>
             </Pressable>
           )}
+
+          {poster && <EventPoster info={poster} onPress={() => openMode(poster.id === "season-end" ? "ranked" : "daily")} />}
 
           <DailyPoster
             today={today}
