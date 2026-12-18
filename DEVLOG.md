@@ -16,6 +16,16 @@ Coordination with the other chats lives in the project's `claude/team-log.md`; t
 
 ---
 
+## 2026-12-17: 1.0 foundation (branch `rush-1.0`)
+- Plan: "Checkpoint: Rush 1.0 plan" doc; target release Mon 1 Feb 2027.
+- React Native Skia 2.6.2 (the version Expo 57 lists) for painted graphics. Loaded safely (`src/fx/skia.ts`): a build without it draws the LOW look instead of crashing. **Needs `npm ci` and `prebuild --clean`.**
+- Fonts: Oswald (posters, headlines) and Courier Prime (typewritten papers), both SIL OFL (`assets/fonts/OFL-*.txt`). `Txt` variants `poster` and `type`.
+- 1.0 colours in `src/theme.ts`: desk wood, brass, poster red/cream/ink/teal.
+- Settings › GRAPHICS: AUTO / FULL / LOW (`src/game/graphicsLevel.ts`, `src/graphics.ts`, `src/fx/useGraphics.ts`). AUTO is LOW on Android 9 and older or with the phone's reduce-motion on. Never changes rules, seeds or scores. Device-only setting, filled on load for older saves.
+- First painted surface: `src/fx/DeskSurface.tsx` (the booth's wooden desk), previewed in Settings.
+- Web build: copy `node_modules/canvaskit-wasm/bin/full/canvaskit.wasm` next to `index.html` after `npx expo export --platform web` so the web build can draw FULL; without it, the web build draws LOW.
+- `.gitignore`: `desktop.ini`, `Thumbs.db` (the stray `desktop.ini` from commit `95a271f` is out of the repo).
+
 ## 2026-12-12: Ranks screen: FULL BOARD and ACHIEVEMENTS buttons
 - Owner: both buttons did nothing. Both open Google's own Play Games screens; when Play couldn't give the screen, the game failed silently.
 - Now: if the first try fails, the game signs in to Play Games again and retries once; if it still fails, a line under the buttons says so. Native side (`PlayGamesModule.kt`): a failure is logged under the `RushPlayGames` tag (`adb logcat -s RushPlayGames`) and can never crash the app. **Native rebuild needed.**

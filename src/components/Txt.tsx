@@ -3,7 +3,7 @@ import { Text, TextProps, TextStyle } from "react-native";
 import { fonts, useTheme } from "@/src/theme";
 import { usePlayer } from "@/src/state/player";
 
-type Variant = "display" | "mono";
+type Variant = "display" | "mono" | "poster" | "type";
 
 interface Props extends TextProps {
   variant?: Variant;
@@ -15,6 +15,13 @@ interface Props extends TextProps {
 }
 
 function family(variant: Variant, weight: number): string {
+  if (variant === "type") return weight >= 600 ? fonts.typeBold : fonts.type;
+  if (variant === "poster") {
+    if (weight >= 700) return fonts.posterBold;
+    if (weight >= 600) return fonts.posterSemiBold;
+    if (weight >= 500) return fonts.posterMedium;
+    return fonts.poster;
+  }
   if (variant === "mono") {
     if (weight >= 700) return fonts.monoBold;
     if (weight >= 500) return fonts.monoMedium;
@@ -47,7 +54,7 @@ export function Txt({
     color: color ?? colors.onSurface,
     textTransform: uppercase ? "uppercase" : undefined,
     letterSpacing:
-      letterSpacing ?? (variant === "display" ? 0.5 : 0),
+      letterSpacing ?? (variant === "display" || variant === "poster" ? 0.5 : 0),
   };
 
   return (

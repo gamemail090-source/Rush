@@ -65,6 +65,18 @@ const dark = {
   onFlag: "#1C1A17",
   scanline: "#DCD3BC",
   overlay: "rgba(36,33,27,0.6)",
+
+  // 1.0 look: the wooden desk in the booth and the Ministry's posters.
+  wood: "#7A4E2D", // the desk top
+  woodLight: "#9C6A40",
+  woodDark: "#4E2F19",
+  woodGrain: "#3B2312",
+  brass: "#B8913A", // fittings, the nav bar
+  brassDark: "#7E6223",
+  posterRed: "#B5302A", // propaganda posters
+  posterCream: "#EFE3C4",
+  posterInk: "#1E1A16",
+  posterTeal: "#2F5D5A",
 };
 
 export type ThemeColors = typeof dark;
@@ -81,6 +93,13 @@ export const fonts = {
   mono: "PlexMono",
   monoMedium: "PlexMono-Medium",
   monoBold: "PlexMono-Bold",
+  // 1.0: Ministry posters and headlines (Oswald), typewritten papers (Courier Prime). Both SIL OFL.
+  poster: "Oswald",
+  posterMedium: "Oswald-Medium",
+  posterSemiBold: "Oswald-SemiBold",
+  posterBold: "Oswald-Bold",
+  type: "CourierPrime",
+  typeBold: "CourierPrime-Bold",
 };
 
 export function setColorScheme(scheme: ColorScheme | null) {

@@ -25,6 +25,12 @@ import { CloudSave, mergeSaves, sameSave, SAVE_VERSION } from "@/src/cloud/merge
 import { contractsOn } from "@/src/game/contracts";
 import { cloudAvailable, readCloud, writeCloud } from "@/src/cloud";
 import { applyReminder, ReminderTime } from "@/src/reminders";
+import { GRAPHICS_MODES, GraphicsMode } from "@/src/graphics";
+
+// A setting from a newer or damaged save falls back to its default.
+function cleanSettings(s: Settings): Settings {
+  return GRAPHICS_MODES.includes(s.graphics) ? s : { ...s, graphics: "auto" };
+}
 
 export type { Progress } from "@/src/state/progress";
 
@@ -38,6 +44,7 @@ export interface Settings {
   musicVolume: number; // 0..1
   reminder: ReminderTime; // 0.7: daily reminder (device only)
   reminderOffered: boolean; // 0.7: the one-time offer after a Daily Rush was shown
+  graphics: GraphicsMode; // 1.0: AUTO / FULL / LOW (device only; filled on load for older saves)
 }
 
 interface PlayerState {
@@ -61,7 +68,7 @@ const DEFAULT_STATE: PlayerState = {
   shiftRules: DEFAULT_SHIFT_RULES,
   cosmetics: DEFAULT_COSMETICS,
   prefsAt: 0,
-  settings: { sound: true, haptics: true, colorblind: false, largeText: false, bigPapers: false, music: true, musicVolume: 0.6, reminder: "off", reminderOffered: false },
+  settings: { sound: true, haptics: true, colorblind: false, largeText: false, bigPapers: false, music: true, musicVolume: 0.6, reminder: "off", reminderOffered: false, graphics: "auto" },
   progress: DEFAULT_PROGRESS,
   trainingDone: false,
   supporter: false,
@@ -145,7 +152,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           salt: saved.salt || freshSalt,
           shiftRules: { ...DEFAULT_SHIFT_RULES, ...(saved.shiftRules ?? {}) },
           cosmetics: { ...DEFAULT_COSMETICS, ...(saved.cosmetics ?? {}) },
-          settings: { ...DEFAULT_STATE.settings, ...(saved.settings ?? {}) },
+          settings: cleanSettings({ ...DEFAULT_STATE.settings, ...(saved.settings ?? {}) }),
           progress: withDefaults(saved.progress),
           ads: { ...DEFAULT_AD_STATE, ...(saved.ads ?? {}) },
           boosts: { ...DEFAULT_BOOSTS, ...(saved.boosts ?? {}) },

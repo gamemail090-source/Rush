@@ -15,6 +15,7 @@ import { DEFAULT_PROGRESS } from "../src/state/progress";
 import { betterThanPercent, liveStreak, medalFor, nextMedal, nextStreak, prevDayKey } from "../src/game/daily";
 import { FORGER_SEED, lookKey, visibleDiff } from "../src/game/faces";
 import { cardsFound, FORGER_CARDS, lastJobOpen, newCards } from "../src/game/forger";
+import { resolveGraphics, GRAPHICS_MODES, graphicsNote } from "../src/game/graphicsLevel";
 import { ambience as ambienceFor, skyAt, weatherFor } from "../src/game/ambience";
 import { holidayCrossers, holidayDaysLeft, holidayKey, isHoliday } from "../src/game/holiday";
 import { BANNERS, decodeTag, DEFAULT_CARD, effectiveCard, effectiveStamp, EMBLEMS, encodeTag, FRAMES, ICONS, PAINTS, paintedBanner, STAMPS, TITLES, unlockedSet, unlockLabel } from "../src/game/locker";
@@ -1076,6 +1077,21 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   }
   const t = shareText({ mode: "daily", score: 27, processed: 27, accuracy: 0.9, dayKey: "2027-03-10", results: [] } as unknown as RunSummary);
   check(/27 crossers processed/.test(t) && /2027-03-10/.test(t) && /app\.checkpoint\.rush/.test(t) && !/megacity/i.test(t), `share text reads right (${t})`);
+}
+
+// 1.0 GRAPHICS setting: AUTO picks LOW on old or motion-reduced phones; no Skia always means LOW.
+{
+  const phone = { os: "android", apiLevel: 35, reduceMotion: false, skia: true };
+  check(resolveGraphics("auto", phone) === "full", "graphics: AUTO on a recent phone is FULL");
+  check(resolveGraphics(undefined, phone) === "full", "graphics: an older save (no setting) behaves as AUTO");
+  check(resolveGraphics("auto", { ...phone, apiLevel: 28 }) === "low", "graphics: AUTO on Android 9 is LOW");
+  check(resolveGraphics("auto", { ...phone, reduceMotion: true }) === "low", "graphics: AUTO with reduce motion is LOW");
+  check(resolveGraphics("full", { ...phone, apiLevel: 26, reduceMotion: true }) === "full", "graphics: FULL is the player's choice");
+  check(resolveGraphics("low", phone) === "low", "graphics: LOW is the player's choice");
+  for (const m of GRAPHICS_MODES) {
+    check(resolveGraphics(m, { ...phone, skia: false }) === "low", `graphics: ${m} without Skia draws LOW`);
+    check(graphicsNote(m, resolveGraphics(m, phone), phone).length > 10, `graphics: ${m} has a note`);
+  }
 }
 
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.

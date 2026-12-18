@@ -1,7 +1,7 @@
 import React from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
-import { ActivityIndicator, LogBox, View } from "react-native";
+import { ActivityIndicator, LogBox, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -15,6 +15,7 @@ import { effectiveCosmetics } from "@/src/cosmetics";
 import { playerTier } from "@/src/game/scoring";
 import { startAds } from "@/src/monetize/ads";
 import { MusicDirector } from "@/src/components/MusicDirector";
+import { loadSkiaWeb } from "@/src/fx/loadSkiaWeb";
 
 LogBox.ignoreAllLogs(true);
 
@@ -27,7 +28,19 @@ export default function RootLayout() {
     PlexMono: require("../assets/fonts/IBMPlexMono-Regular.ttf"),
     "PlexMono-Medium": require("../assets/fonts/IBMPlexMono-Medium.ttf"),
     "PlexMono-Bold": require("../assets/fonts/IBMPlexMono-Bold.ttf"),
+    Oswald: require("../assets/fonts/Oswald-Regular.ttf"),
+    "Oswald-Medium": require("../assets/fonts/Oswald-Medium.ttf"),
+    "Oswald-SemiBold": require("../assets/fonts/Oswald-SemiBold.ttf"),
+    "Oswald-Bold": require("../assets/fonts/Oswald-Bold.ttf"),
+    CourierPrime: require("../assets/fonts/CourierPrime-Regular.ttf"),
+    "CourierPrime-Bold": require("../assets/fonts/CourierPrime-Bold.ttf"),
   });
+
+  // Web build only: wait for Skia's engine (phones have it built in).
+  const [skiaWeb, setSkiaWeb] = React.useState(Platform.OS !== "web");
+  React.useEffect(() => {
+    if (!skiaWeb) loadSkiaWeb().finally(() => setSkiaWeb(true));
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: themes.dark.surface }}>
@@ -35,7 +48,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <SafeAreaProvider>
             <PlayerProvider>
-              <ThemedStack loaded={loaded} />
+              <ThemedStack loaded={loaded && skiaWeb} />
             </PlayerProvider>
           </SafeAreaProvider>
         </QueryClientProvider>

@@ -20,6 +20,8 @@ import { privacyOptionsRequired, showPrivacyOptions } from "@/src/monetize/ads";
 import { cloudAvailable } from "@/src/cloud";
 import { openStorePage, shareApp } from "@/src/review";
 import { applyReminder, REMINDER_LABEL, ReminderTime, remindersAvailable } from "@/src/reminders";
+import { GRAPHICS_LABEL, GRAPHICS_MODES, graphicsNote, resolveGraphics, useDeviceFacts } from "@/src/graphics";
+import { DeskSurface } from "@/src/fx/DeskSurface";
 
 export default function SettingsScreen() {
   const styles = useStyles();
@@ -49,6 +51,8 @@ export default function SettingsScreen() {
             : "Your progress follows your Google Play account to new devices.";
 
   const [reminderNote, setReminderNote] = React.useState<string | null>(null);
+  const deviceFacts = useDeviceFacts();
+  const graphicsLevel = resolveGraphics(settings.graphics, deviceFacts);
   const chooseReminder = async (t: ReminderTime) => {
     haptic("select", settings.haptics);
     const got = await applyReminder(t, progress.lastDailyDay, true);
@@ -211,6 +215,27 @@ export default function SettingsScreen() {
           </Panel>
         )}
 
+        <Panel title="GRAPHICS" icon="image-filter-hdr">
+          <View style={styles.chipRow}>
+            {GRAPHICS_MODES.map((m) => {
+              const on = settings.graphics === m;
+              return (
+                <Pressable key={m} testID={`graphics-${m}`} onPress={() => setSetting("graphics", m)} style={[styles.chip, on && styles.chipOn]}>
+                  <Txt variant="mono" weight={700} size={12} color={on ? colors.onBrand : colors.onSurface}>{GRAPHICS_LABEL[m]}</Txt>
+                </Pressable>
+              );
+            })}
+          </View>
+          <DeskSurface level={graphicsLevel} style={styles.graphicsPreview}>
+            <Txt variant="poster" weight={600} size={13} uppercase letterSpacing={2} color={colors.posterCream}>
+              {graphicsLevel === "full" ? "Painted desk" : "Simple desk"}
+            </Txt>
+          </DeskSurface>
+          <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary}>
+            {graphicsNote(settings.graphics, graphicsLevel, deviceFacts)}
+          </Txt>
+        </Panel>
+
         <Panel title="ACCESSIBILITY" icon="eye-outline">
           <ToggleRow icon="palette-outline" label="COLORBLIND-SAFE" desc="Add labels to flags & markers" value={settings.colorblind} onToggle={() => toggle("colorblind")} testID="toggle-colorblind" />
           <Divider />
@@ -335,6 +360,7 @@ const useStyles = makeStyles((colors) => ({
   chipRow: { flexDirection: "row", gap: spacing.sm, paddingVertical: spacing.sm },
   chip: { flex: 1, alignItems: "center", paddingVertical: spacing.sm, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.borderStrong },
   chipOn: { backgroundColor: colors.brand, borderColor: colors.brand },
+  graphicsPreview: { height: 64, borderRadius: radius.md, alignItems: "center", justifyContent: "center", marginBottom: spacing.sm },
   switch: {
     width: 48,
     height: 28,

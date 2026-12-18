@@ -48,3 +48,7 @@ app-example
 **/android/.gradle/
 **/android/.cxx/
 **/ios/build/
+
+# Windows folder files
+desktop.ini
+Thumbs.db
