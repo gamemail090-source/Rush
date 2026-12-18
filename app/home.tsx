@@ -34,6 +34,7 @@ import { MinistryWire } from "@/src/components/home/MinistryWire";
 import { DailyPoster } from "@/src/components/home/DailyPoster";
 import { BrassNav, CareerCard, EventPoster, ModePoster, PostcardCard, RankedLadder } from "@/src/components/home/HomeCards";
 import { eventPoster } from "@/src/game/eventPoster";
+import { nextSeasonReward } from "@/src/game/locker";
 
 export default function Home() {
   const styles = useStyles();
@@ -210,6 +211,10 @@ export default function Home() {
 
           <RankedLadder
             best={progress.best.ranked ?? 0}
+            reward={(() => {
+              const r = nextSeasonReward(progress, today);
+              return r ? `finish a season at ${["Bronze", "Iron", "Silver", "Gold", "Obsidian"][r.tier]}: ${r.name}` : null;
+            })()}
             seasonLine={`${seasonShort(season)} SEASON · ${seasonDaysLeft(today)} DAYS LEFT${seasonBest > 0 ? ` · BEST ${seasonBest}` : ""}`}
             onPress={() => openMode("ranked")}
           />

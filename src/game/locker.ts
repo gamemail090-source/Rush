@@ -13,6 +13,9 @@ import { levelInfo, playerTier } from "./scoring";
 import { NATIONS } from "./data";
 import { NATION_STYLES } from "./nations";
 import { BOOK_STAMPS } from "./book";
+import { tierIndex } from "./scoring";
+import { todayKey } from "./rng";
+import { pastSeasons } from "./season";
 
 export type Unlock =
   | { kind: "free" }
@@ -20,7 +23,8 @@ export type Unlock =
   | { kind: "tier"; tier: number }
   | { kind: "nation"; nation: string }
   | { kind: "level"; level: number }
-  | { kind: "supporter" };
+  | { kind: "supporter" }
+  | { kind: "season"; tier: number }; // 1.0: finish a Ranked season (a past month) at this tier or better
 
 export interface IconItem {
   id: string;
@@ -340,6 +344,9 @@ export const FRAMES: FrameItem[] = [
   { id: "f_laurel", code: 13, name: "CEREMONIAL", style: "ceremonial", color: "#E8C04A", unlock: by("f_laurel") },
   { id: "f_wax", code: 14, name: "WAX RED", style: "wax", color: "#B3241B", unlock: SUP },
   { id: "f_garland", code: 15, name: "GARLAND", style: "double", color: "#3E9A5A", unlock: by("f_garland") },
+  // 1.0 season rewards
+  { id: "f_season_gold", code: 16, name: "SEASON LAUREL", style: "ceremonial", color: "#C9D2DA", unlock: { kind: "season", tier: 3 } },
+  { id: "f_season_obsidian", code: 17, name: "SEASON OBSIDIAN", style: "ceremonial", color: "#8F78D0", unlock: { kind: "season", tier: 4 } },
 ];
 
 /** Stamp: the handle of the rubber stamp you swing in runs (only you see it). */
@@ -368,7 +375,25 @@ export const STAMPS: StampItem[] = [
   { id: "s_obsidian", code: 9, name: "OBSIDIAN", knob: "#2A2236", knobEdge: "#8F78D0", neck: "#1E1828", block: "#120E18", finish: "stone", unlock: TIER(4) },
   { id: "s_gold", code: 10, name: "GOLD", knob: "#E8C04A", knobEdge: "#9A7A1E", neck: "#C9A23A", block: "#2B2416", finish: "metal", unlock: SUP },
   { id: "s_candy", code: 11, name: "CANDY CANE", knob: "#D6332A", knobEdge: "#8E1E1E", neck: "#F4EFE3", block: "#2E5A3A", finish: "gloss", unlock: SUP },
+  // 1.0 season reward
+  { id: "s_season", code: 12, name: "SEASON SILVER", knob: "#C9D2DA", knobEdge: "#6E7C8A", neck: "#9AA6B0", block: "#22262B", finish: "metal", unlock: { kind: "season", tier: 2 } },
 ];
+
+/** 1.0: the best tier this player finished any past Ranked season at (-1 if none). */
+export function bestSeasonTier(p: Progress, today: string = todayKey()): number {
+  const current = today.slice(0, 7);
+  return pastSeasons(p.seasons ?? {}, current, 1000).reduce((t, x) => Math.max(t, tierIndex(x.best)), -1);
+}
+
+/** 1.0: the season reward still to earn above the player's best finished season, for the Ranked card. */
+export function nextSeasonReward(p: Progress, today: string = todayKey()): { tier: number; name: string } | null {
+  const have = bestSeasonTier(p, today);
+  const all = [...FRAMES, ...STAMPS]
+    .filter((x) => x.unlock.kind === "season")
+    .map((x) => ({ tier: (x.unlock as { tier: number }).tier, name: x.name }))
+    .sort((a, b) => a.tier - b.tier);
+  return all.find((x) => x.tier > have) ?? null;
+}
 
 export interface Card {
   icon: string;
@@ -395,13 +420,15 @@ export function unlockedSet(a: LockerAccess): Set<string> {
   const earned = earnedIds(a.progress);
   const tier = playerTier(a.progress);
   const level = levelInfo(a.progress.xp ?? 0).level;
+  const seasonTier = bestSeasonTier(a.progress);
   const ok = (u: Unlock) =>
     u.kind === "free" ||
     (u.kind === "commendation" && earned.has(u.id)) ||
     (u.kind === "tier" && tier >= u.tier) ||
     (u.kind === "nation" && (a.progress.nations?.[u.nation] ?? 0) >= BOOK_STAMPS[0].at) ||
     (u.kind === "level" && level >= u.level) ||
-    (u.kind === "supporter" && a.supporter);
+    (u.kind === "supporter" && a.supporter) ||
+    (u.kind === "season" && seasonTier >= u.tier);
   const out = new Set<string>();
   for (const x of ALL_ITEMS()) if (ok(x.unlock)) out.add(x.id);
   return out;
@@ -412,6 +439,7 @@ export function unlockLabel(u: Unlock): string {
   if (u.kind === "supporter") return "SUPPORTER PACK";
   if (u.kind === "tier") return ["REACH BRONZE", "REACH IRON", "REACH SILVER", "REACH GOLD", "REACH OBSIDIAN"][u.tier] ?? "RANKED";
   if (u.kind === "nation") return `${u.nation}: VISITOR STAMP`;
+  if (u.kind === "season") return `FINISH A RANKED SEASON AT ${["BRONZE", "IRON", "SILVER", "GOLD", "OBSIDIAN"][u.tier] ?? "RANK"}`;
   if (u.kind === "level") return `SERVICE LEVEL ${u.level}`;
   const c = COMMENDATIONS.find((x) => x.id === u.id);
   return c ? `COMMENDATION: ${c.name.toUpperCase()}` : "";

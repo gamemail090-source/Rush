@@ -549,7 +549,7 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
     ...DEFAULT_PROGRESS, xp: 10_000_000, processed: 25000, detains: 2500, dailyDays: 120, bestDailyStreak: 70, wantedCaught: 90, bribesRefused: 160,
     forgersCaught: 80, impostorsCaught: 160, microCaught: 30, printsCaught: 30, forgerFinale: true, snaps: 2500, runs: 600, perfectRuns: 120, rushHours: 250,
     best: { ...DEFAULT_PROGRESS.best, rush: 70, daily: 40, ranked: 500 }, career: Array(30).fill(3),
-    seasons: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`2026-${String(i + 1).padStart(2, "0")}`, 10])),
+    seasons: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`2026-${String(i + 1).padStart(2, "0")}`, 80])),
     holiday: { "2026": 600 },
     nations: Object.fromEntries(BANNERS.filter((b) => b.unlock.kind === "nation").map((b) => [(b.unlock as any).nation, 200])),
   } as any);
@@ -1186,6 +1186,17 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   check(eventPoster("2027-03-10") === null, "event poster: none midweek, mid-season");
   check(eventPoster("2027-03-29")?.id === "season-end", "event poster: last week of the season");
   check(eventPoster("2027-02-03")?.id === "launch-1.0", "event poster: the 1.0 launch fortnight");
+}
+
+// 1.0 season rewards: only finished seasons count
+{
+  const { bestSeasonTier, nextSeasonReward, unlockedSet } = require("../src/game/locker") as typeof import("../src/game/locker");
+  const p = { ...DEFAULT_PROGRESS, seasons: { "2027-01": 25, "2027-02": 40 } };
+  check(bestSeasonTier(p, "2027-02-10") === tierIndex(25), "season reward: the month in progress doesn't count yet");
+  check(bestSeasonTier(p, "2027-03-01") === tierIndex(40), "season reward: a finished month counts");
+  check(nextSeasonReward(DEFAULT_PROGRESS, "2027-03-01")?.tier === 2, "season reward: first reward is at Silver");
+  const silverDone = { ...DEFAULT_PROGRESS, seasons: { "2026-01": 25 } };
+  check(unlockedSet({ progress: silverDone, supporter: false }).has("s_season"), "season reward: Silver season gives the stamp");
 }
 
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.

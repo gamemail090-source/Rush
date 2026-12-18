@@ -48,7 +48,7 @@ export function ModePoster({ testID, kicker, title, note, tone, tilt, onPress, c
 }
 
 /** Ranked as a ladder of the five tiers, with the player's place marked. */
-export function RankedLadder({ best, seasonLine, onPress, children }: { best: number; seasonLine: string; onPress: () => void; children?: React.ReactNode }) {
+export function RankedLadder({ best, seasonLine, reward, onPress, children }: { best: number; seasonLine: string; reward?: string | null; onPress: () => void; children?: React.ReactNode }) {
   const { colors } = useTheme();
   const t = tierIndex(best);
   const next = t + 1 < TIER_LIST.length ? TIER_MIN[t + 1] : null;
@@ -73,6 +73,11 @@ export function RankedLadder({ best, seasonLine, onPress, children }: { best: nu
       <Txt variant="type" weight={700} size={11} color={colors.posterCream}>
         {t < 0 ? "One shared dossier a day. Three strikes. Your rank comes from here." : next !== null ? `${next - best} more to ${TIER_LIST[t + 1].name}.` : "Top of the ladder. Hold it this season."}
       </Txt>
+      {reward && (
+        <Txt variant="type" weight={700} size={10} color={colors.brass} testID="season-reward">
+          SEASON REWARD · {reward}
+        </Txt>
+      )}
       {children}
     </Pressable>
   );

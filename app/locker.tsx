@@ -51,6 +51,8 @@ function soon(u: Unlock): number {
       return u.level;
     case "tier":
       return 100 + u.tier;
+    case "season":
+      return 150 + u.tier;
     case "nation":
       return 200;
     case "commendation":
