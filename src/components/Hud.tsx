@@ -71,7 +71,7 @@ export function Hud({
               {scoreLabel}
             </Txt>
             <View style={styles.streakRow}>
-              <Txt variant="mono" weight={700} size={18} color={best && score > best ? colors.screenGood : colors.screenText} testID="hud-score">
+              <Txt variant="poster" weight={700} size={20} color={best && score > best ? colors.screenGood : colors.screenText} testID="hud-score">
                 {score}
               </Txt>
               {!!best && best > 0 && (
@@ -87,7 +87,7 @@ export function Hud({
             </Txt>
             <View style={styles.streakRow}>
               <Icon name="fire" size={14} color={streak > 0 ? colors.screenAccent : colors.screenDim} />
-              <Txt variant="mono" weight={700} size={18} color={streak > 0 ? colors.screenAccent : colors.screenText} testID="hud-streak">
+              <Txt variant="poster" weight={700} size={20} color={streak > 0 ? colors.screenAccent : colors.screenText} testID="hud-streak">
                 {streak}
               </Txt>
               {multiplier > 1 && (
@@ -102,7 +102,7 @@ export function Hud({
             <Txt variant="display" weight={600} size={9} uppercase color={colors.screenDim} letterSpacing={1}>
               TIME
             </Txt>
-            <Txt variant="mono" weight={700} size={18} color={low ? colors.screenBad : colors.screenText} testID="hud-time">
+            <Txt variant="poster" weight={700} size={20} color={low ? colors.screenBad : colors.screenText} testID="hud-time">
               {`${Math.ceil(Math.max(0, timeLeft))}s`}
             </Txt>
           </View>
@@ -138,7 +138,7 @@ export function Hud({
             {scoreLabel}
           </Txt>
           <View style={styles.streakRow}>
-            <Txt variant="mono" weight={700} size={18} color={best && score > best ? colors.screenGood : colors.screenText} testID="hud-score">
+            <Txt variant="poster" weight={700} size={20} color={best && score > best ? colors.screenGood : colors.screenText} testID="hud-score">
               {score}
             </Txt>
             {!!best && best > 0 && (
@@ -154,7 +154,7 @@ export function Hud({
           </Txt>
           <View style={styles.streakRow}>
             <Icon name="fire" size={15} color={streak > 0 ? colors.screenAccent : colors.screenDim} />
-            <Txt variant="mono" weight={700} size={18} color={streak > 0 ? colors.screenAccent : colors.screenText} testID="hud-streak">
+            <Txt variant="poster" weight={700} size={20} color={streak > 0 ? colors.screenAccent : colors.screenText} testID="hud-streak">
               {streak}
             </Txt>
             {multiplier > 1 && (
@@ -168,7 +168,7 @@ export function Hud({
           <Txt variant="display" weight={600} size={10} uppercase color={colors.screenDim} letterSpacing={1}>
             {timed ? "TIME" : "CLOCK"}
           </Txt>
-          <Txt variant="mono" weight={700} size={18} color={low ? colors.screenBad : colors.screenText} testID="hud-time">
+          <Txt variant="poster" weight={700} size={20} color={low ? colors.screenBad : colors.screenText} testID="hud-time">
             {timed ? `${Math.ceil(Math.max(0, timeLeft))}s` : "OFF"}
           </Txt>
         </View>
@@ -186,9 +186,9 @@ export function Hud({
 const useStyles = makeStyles((colors) => ({
   wrap: {
     backgroundColor: colors.screen,
-    borderWidth: 3,
-    borderColor: colors.screenEdge,
-    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: colors.brass, // 1.0: brass-rimmed plate on the desk
+    borderRadius: 6,
     padding: spacing.md,
     gap: spacing.sm,
   },
