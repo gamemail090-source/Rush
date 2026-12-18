@@ -19,6 +19,19 @@ export interface DeviceFacts {
   apiLevel: number; // Android API level; 0 elsewhere
   reduceMotion: boolean;
   skia: boolean; // Skia is in this build and ready
+  slow?: boolean; // runs on AUTO kept dropping frames, so AUTO chose LOW
+}
+
+// AUTO watches the frame rate during runs: two slow stretches in a row (under
+// SLOW_FPS over SLOW_WINDOW_MS each) switch it to LOW for good on this phone,
+// until the player picks AUTO again.
+export const SLOW_FPS = 40;
+export const SLOW_WINDOW_MS = 6000;
+
+/** True when two measured windows in a row were slow. */
+export function tooSlow(fpsWindows: number[]): boolean {
+  const n = fpsWindows.length;
+  return n >= 2 && fpsWindows[n - 1] < SLOW_FPS && fpsWindows[n - 2] < SLOW_FPS;
 }
 
 // Android 9 (API 28) and older: mostly 2018-and-earlier phones with 2-3 GB of RAM.
@@ -28,7 +41,7 @@ export function resolveGraphics(mode: GraphicsMode | undefined, d: DeviceFacts):
   if (!d.skia) return "low"; // nothing to draw FULL with
   if (mode === "full") return "full";
   if (mode === "low") return "low";
-  if (d.reduceMotion) return "low";
+  if (d.reduceMotion || d.slow) return "low";
   if (d.os === "android" && d.apiLevel > 0 && d.apiLevel < LOW_API_BELOW) return "low";
   return "full";
 }
@@ -37,7 +50,9 @@ export function graphicsNote(mode: GraphicsMode, level: GraphicsLevel, d: Device
   if (!d.skia) return "This build draws the simple look only.";
   if (mode === "auto") {
     if (level === "full") return "Painted desk and moving crossers. Picked for this phone.";
-    return d.reduceMotion
+    return d.slow
+      ? "Simple look: runs were dropping frames on this phone. Choose FULL to try the painted one anyway."
+      : d.reduceMotion
       ? "Simple look, because your phone asks apps to reduce motion."
       : "Simple look, picked for this phone. Choose FULL to try the painted one.";
   }

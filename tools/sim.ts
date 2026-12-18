@@ -15,7 +15,7 @@ import { DEFAULT_PROGRESS } from "../src/state/progress";
 import { betterThanPercent, liveStreak, medalFor, nextMedal, nextStreak, prevDayKey } from "../src/game/daily";
 import { FORGER_SEED, lookKey, visibleDiff } from "../src/game/faces";
 import { cardsFound, FORGER_CARDS, lastJobOpen, newCards } from "../src/game/forger";
-import { resolveGraphics, GRAPHICS_MODES, graphicsNote } from "../src/game/graphicsLevel";
+import { resolveGraphics, GRAPHICS_MODES, graphicsNote, tooSlow } from "../src/game/graphicsLevel";
 import { streakWeek, streakBonusDay } from "../src/game/daily";
 import { dailyStreakBonus, ringAfter } from "../src/state/progress";
 import { ambience as ambienceAt, dateLabelKey } from "../src/game/ambience";
@@ -1094,6 +1094,8 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   check(resolveGraphics("auto", { ...phone, reduceMotion: true }) === "low", "graphics: AUTO with reduce motion is LOW");
   check(resolveGraphics("full", { ...phone, apiLevel: 26, reduceMotion: true }) === "full", "graphics: FULL is the player's choice");
   check(resolveGraphics("low", phone) === "low", "graphics: LOW is the player's choice");
+  check(resolveGraphics("auto", { ...phone, slow: true }) === "low" && resolveGraphics("full", { ...phone, slow: true }) === "full", "graphics: slow runs move AUTO to LOW, never FULL");
+  check(tooSlow([55, 32, 30]) && !tooSlow([30, 58]) && !tooSlow([30]), "graphics: two slow windows in a row count as slow");
   for (const m of GRAPHICS_MODES) {
     check(resolveGraphics(m, { ...phone, skia: false }) === "low", `graphics: ${m} without Skia draws LOW`);
     check(graphicsNote(m, resolveGraphics(m, phone), phone).length > 10, `graphics: ${m} has a note`);

@@ -4,7 +4,7 @@
 import React from "react";
 import { AccessibilityInfo, Platform } from "react-native";
 import { skiaReady } from "@/src/fx/skia";
-import type { DeviceFacts } from "@/src/game/graphicsLevel";
+import { SLOW_WINDOW_MS, tooSlow, type DeviceFacts } from "@/src/game/graphicsLevel";
 
 export * from "@/src/game/graphicsLevel";
 
@@ -26,7 +26,40 @@ export function useReduceMotion(): boolean {
   return on;
 }
 
-export function useDeviceFacts(): DeviceFacts {
+export function useDeviceFacts(slow = false): DeviceFacts {
   const reduceMotion = useReduceMotion();
-  return { os: Platform.OS, apiLevel: apiLevel(), reduceMotion, skia: skiaReady() };
+  return { os: Platform.OS, apiLevel: apiLevel(), reduceMotion, skia: skiaReady(), slow };
+}
+
+/**
+ * Counts frames while `on` (a run, on AUTO at FULL). Calls onSlow once when two
+ * windows in a row run under SLOW_FPS. requestAnimationFrame only: no native code.
+ */
+export function useFrameWatch(on: boolean, onSlow: () => void) {
+  const cb = React.useRef(onSlow);
+  cb.current = onSlow;
+  React.useEffect(() => {
+    if (!on || typeof requestAnimationFrame !== "function") return;
+    let frames = 0;
+    let start = Date.now();
+    let raf = 0;
+    let done = false;
+    const windows: number[] = [];
+    const tick = () => {
+      frames++;
+      const now = Date.now();
+      if (now - start >= SLOW_WINDOW_MS) {
+        windows.push((frames * 1000) / (now - start));
+        frames = 0;
+        start = now;
+        if (!done && tooSlow(windows)) {
+          done = true;
+          cb.current();
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [on]);
 }

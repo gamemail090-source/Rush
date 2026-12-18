@@ -51,7 +51,7 @@ export default function SettingsScreen() {
             : "Your progress follows your Google Play account to new devices.";
 
   const [reminderNote, setReminderNote] = React.useState<string | null>(null);
-  const deviceFacts = useDeviceFacts();
+  const deviceFacts = useDeviceFacts(!!settings.autoLow);
   const graphicsLevel = resolveGraphics(settings.graphics, deviceFacts);
   const chooseReminder = async (t: ReminderTime) => {
     haptic("select", settings.haptics);
@@ -220,7 +220,11 @@ export default function SettingsScreen() {
             {GRAPHICS_MODES.map((m) => {
               const on = settings.graphics === m;
               return (
-                <Pressable key={m} testID={`graphics-${m}`} onPress={() => setSetting("graphics", m)} style={[styles.chip, on && styles.chipOn]}>
+                <Pressable key={m} testID={`graphics-${m}`} onPress={() => {
+                    setSetting("graphics", m);
+                    // picking AUTO again gives this phone a fresh chance at FULL
+                    if (m === "auto") setSetting("autoLow", false);
+                  }} style={[styles.chip, on && styles.chipOn]}>
                   <Txt variant="mono" weight={700} size={12} color={on ? colors.onBrand : colors.onSurface}>{GRAPHICS_LABEL[m]}</Txt>
                 </Pressable>
               );

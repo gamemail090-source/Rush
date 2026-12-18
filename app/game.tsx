@@ -32,6 +32,7 @@ import { DeskLamp, InkTray, PileSheet } from "@/src/components/DeskFx";
 import { DeskSurface } from "@/src/fx/DeskSurface";
 import type { MomentKind } from "@/src/fx/Moments";
 import { useGraphics } from "@/src/fx/useGraphics";
+import { useFrameWatch } from "@/src/graphics";
 import { effectiveStamp, stampById } from "@/src/game/locker";
 import { kitForLevel, KIT_LEVELS, takenPrint } from "@/src/game/tools";
 import { levelInfo } from "@/src/game/scoring";
@@ -85,7 +86,7 @@ export default function Game() {
   const gfx = useGraphics();
   const router = useRouter();
   const params = useLocalSearchParams<{ mode?: string; day?: string; guided?: string }>();
-  const { settings, recordRun, salt, shiftRules, progress, markTrainingDone, cosmetics, supporter } = usePlayer();
+  const { settings, setSetting, recordRun, salt, shiftRules, progress, markTrainingDone, cosmetics, supporter } = usePlayer();
   // The player's stamp handle from the locker (plain wood if it isn't unlocked).
   const handle = useMemo(() => stampById(effectiveStamp(cosmetics.stamp, { progress, supporter })), [cosmetics.stamp, progress, supporter]);
   // The guided first shift (new players): coach cards over career day 1.
@@ -537,6 +538,8 @@ export default function Game() {
   const finishRef = useRef(finishRun);
   finishRef.current = finishRun;
   const ticking = phase === "inspect" || phase === "feedback";
+  // 1.0 AUTO graphics: if runs keep dropping frames at FULL, switch this phone to LOW (once; Settings explains)
+  useFrameWatch(ticking && gfx === "full" && settings.graphics === "auto" && !settings.autoLow, () => setSetting("autoLow", true));
   useEffect(() => {
     if (!ticking || (!config.timed && runClock <= 0)) return;
     lastTickRef.current = Date.now();
