@@ -17,7 +17,8 @@ import { PlayerBanner } from "@/src/components/PlayerBanner";
 import { Card, decodeTag, DEFAULT_CARD, effectiveCard } from "@/src/game/locker";
 import { useRouter } from "expo-router";
 import { Mode } from "@/src/game/types";
-import { BoardEntry, Span, achievementsConfigured, boardsConfigured, isSignedIn, loadTop, showAchievements, showBoard, signIn } from "@/src/leaderboard";
+import { BoardEntry, Span, achievementsConfigured, askFriendsConsent, boardsConfigured, isSignedIn, loadFriends, loadTop, profilesAvailable, showAchievements, showBoard, showProfile, signIn } from "@/src/leaderboard";
+import { shareApp } from "@/src/review";
 
 type Tab = "rush" | "daily" | "ranked";
 
@@ -49,13 +50,28 @@ export default function Leaderboard() {
   const online = boardsConfigured(tab);
 
   const auth = useQuery({ queryKey: ["board-auth"], queryFn: isSignedIn, enabled: online });
+  // 1.0: everyone, or just your Play Games friends
+  const [who, setWho] = useState<"all" | "friends">("all");
   const board = useQuery({
     queryKey: ["board", tab, effSpan],
     queryFn: () => loadTop(tab, effSpan),
-    enabled: online && auth.data === true,
+    enabled: online && auth.data === true && who === "all",
     staleTime: 15_000,
   });
-  const data: BoardEntry[] = board.data ?? [];
+  const friends = useQuery({
+    queryKey: ["friends-board", tab, effSpan],
+    queryFn: () => loadFriends(tab, effSpan),
+    enabled: online && auth.data === true && who === "friends",
+    staleTime: 15_000,
+  });
+  const active = who === "friends" ? friends : board;
+  const data: BoardEntry[] = (who === "friends" ? friends.data?.scores : board.data) ?? [];
+  const onAskFriends = async () => {
+    await askFriendsConsent();
+    // Google's consent screen is on top now; look again when the player is back
+    setTimeout(() => friends.refetch(), 1500);
+    setTimeout(() => friends.refetch(), 6000);
+  };
   const myBest = progress.best[tab as Mode] ?? 0;
 
   // Set when Google's full board or achievements screen couldn't be opened.
@@ -123,6 +139,19 @@ export default function Leaderboard() {
         </Txt>
       )}
 
+      <View style={styles.spans}>
+        {(["all", "friends"] as const).map((w) => {
+          const on = who === w;
+          return (
+            <Pressable key={w} testID={`who-${w}`} onPress={() => setWho(w)} style={[styles.span, on && styles.spanActive]}>
+              <Txt variant="mono" weight={700} size={10} color={on ? colors.brand : colors.onSurfaceTertiary}>
+                {w === "all" ? "EVERYONE" : "FRIENDS"}
+              </Txt>
+            </Pressable>
+          );
+        })}
+      </View>
+
       {tab === "ranked" ? (
         <RankCard best={myBest} idx={playerTier(progress)} onCustomize={() => router.push("/customize")} />
       ) : (
@@ -152,8 +181,28 @@ export default function Leaderboard() {
           </Txt>
           <PrimaryButton testID="board-signin" label="SIGN IN" icon="login" onPress={onSignIn} />
         </View>
-      ) : board.isLoading ? (
+      ) : active.isLoading ? (
         <Loading />
+      ) : who === "friends" && friends.data?.status === "update" ? (
+        <Empty icon="update" title="FRIENDS BOARDS COME WITH 1.0" body="Update Checkpoint: Rush from Google Play to race your friends." />
+      ) : who === "friends" && friends.data?.status === "consent" ? (
+        <View style={styles.center} testID="friends-consent">
+          <Icon name="account-multiple-outline" size={30} color={colors.brand} />
+          <Txt variant="mono" weight={400} size={12} color={colors.onSurfaceSecondary} style={{ textAlign: "center", marginVertical: spacing.md }}>
+            See how your Play Games friends score. Google asks you once whether Rush may see your friends list; you can change it any time in Play Games.
+          </Txt>
+          <PrimaryButton testID="friends-allow" label="SHOW MY FRIENDS" icon="account-multiple-check" onPress={onAskFriends} />
+        </View>
+      ) : who === "friends" && friends.data?.status === "error" ? (
+        <Empty icon="cloud-alert" title="FRIENDS BOARD UNAVAILABLE" body="Google Play Games couldn't load your friends just now. Switch to EVERYONE and back to try again." />
+      ) : who === "friends" && data.filter((d) => !d.me).length === 0 ? (
+        <View style={styles.center} testID="friends-empty">
+          <Icon name="account-plus-outline" size={30} color={colors.brand} />
+          <Txt variant="mono" weight={400} size={12} color={colors.onSurfaceSecondary} style={{ textAlign: "center", marginVertical: spacing.md }}>
+            None of your Play Games friends are on this board yet. Send them the game, or tap a name on the EVERYONE board to add a rival as a friend.
+          </Txt>
+          <PrimaryButton testID="friends-invite" label="SEND THE GAME" icon="share-variant-outline" onPress={shareApp} />
+        </View>
       ) : data.length === 0 ? (
         <Empty icon="inbox-outline" title="NO RECORDS FILED YET" body="Finish a run to put the first name on the board." />
       ) : (
@@ -161,9 +210,20 @@ export default function Leaderboard() {
           data={data}
           keyExtractor={(item) => `${item.rank}-${item.name}`}
           contentContainerStyle={{ paddingBottom: spacing.lg }}
-          refreshControl={<RefreshControl refreshing={board.isFetching} onRefresh={() => board.refetch()} tintColor={colors.brand} />}
+          refreshControl={<RefreshControl refreshing={active.isFetching} onRefresh={() => active.refetch()} tintColor={colors.brand} />}
           ListHeaderComponent={<TableHead />}
-          renderItem={({ item }) => <Row entry={item} ranked={tab === "ranked"} myCard={myCard} />}
+          ListFooterComponent={
+            profilesAvailable() ? (
+              <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary} style={{ textAlign: "center", marginTop: spacing.sm }}>
+                TAP A NAME TO SEE THEIR PLAY GAMES PROFILE AND ADD A FRIEND
+              </Txt>
+            ) : null
+          }
+          renderItem={({ item }) => (
+            <Pressable disabled={item.me || !item.playerId || !profilesAvailable()} onPress={() => showProfile(item.playerId)}>
+              <Row entry={item} ranked={tab === "ranked"} myCard={myCard} />
+            </Pressable>
+          )}
         />
       )}
 

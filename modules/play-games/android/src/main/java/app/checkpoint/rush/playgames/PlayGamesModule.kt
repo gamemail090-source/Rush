@@ -3,6 +3,7 @@ package app.checkpoint.rush.playgames
 import android.content.Intent
 import android.util.Log
 import com.google.android.play.core.review.ReviewManagerFactory
+import com.google.android.gms.games.FriendsResolutionRequiredException
 import com.google.android.gms.games.LeaderboardsClient
 import com.google.android.gms.games.PlayGames
 import com.google.android.gms.games.SnapshotsClient
@@ -42,6 +43,33 @@ class PlayGamesModule : Module() {
     "daily" -> LeaderboardVariant.TIME_SPAN_DAILY
     "weekly" -> LeaderboardVariant.TIME_SPAN_WEEKLY
     else -> LeaderboardVariant.TIME_SPAN_ALL_TIME
+  }
+
+  // 1.0 friends boards. Play's FRIENDS collection (LeaderboardVariant.COLLECTION_FRIENDS, value 3,
+  // documented as "List only scores of friends"); passed as its value so the build doesn't
+  // depend on the constant's name.
+  private val COLLECTION_FRIENDS = 3
+  private val RC_FRIENDS_CONSENT = 9101
+  private val RC_PROFILE = 9102
+
+  private fun rowsOf(scores: com.google.android.gms.games.leaderboard.LeaderboardScoreBuffer?, myId: String?): List<Map<String, Any>> {
+    val out = mutableListOf<Map<String, Any>>()
+    if (scores != null) {
+      for (s in scores) {
+        out.add(
+          mapOf(
+            "rank" to s.rank.toDouble(),
+            "name" to s.scoreHolderDisplayName,
+            "score" to s.rawScore.toDouble(),
+            "me" to (myId != null && s.scoreHolder?.playerId == myId),
+            "tag" to (s.scoreTag ?: ""),
+            "playerId" to (s.scoreHolder?.playerId ?: ""),
+          ),
+        )
+      }
+      scores.release()
+    }
+    return out
   }
 
   private fun readText(snap: Snapshot): String? =
@@ -225,24 +253,68 @@ class PlayGamesModule : Module() {
         client.loadTopScores(leaderboardId, spanOf(span), LeaderboardVariant.COLLECTION_PUBLIC, max.coerceIn(1, 25), true)
           .addOnCompleteListener { t ->
             if (!t.isSuccessful) return@addOnCompleteListener promise.resolve(emptyList<Map<String, Any>>())
-            val scores = t.result.get()?.scores
-            val out = mutableListOf<Map<String, Any>>()
-            if (scores != null) {
-              for (s in scores) {
-                out.add(
-                  mapOf(
-                    "rank" to s.rank.toDouble(),
-                    "name" to s.scoreHolderDisplayName,
-                    "score" to s.rawScore.toDouble(),
-                    "me" to (myId != null && s.scoreHolder?.playerId == myId),
-                    "tag" to (s.scoreTag ?: ""),
-                  ),
-                )
-              }
-              scores.release()
-            }
+            val out = rowsOf(t.result.get()?.scores, myId)
             promise.resolve(out)
           }
+      }
+    }
+
+    // 1.0: scores of the player's Play Games friends. Resolves { status, scores }:
+    // "ok" with rows, "consent" when the player hasn't let Rush see their friends list yet,
+    // "error" otherwise. Never rejects.
+    AsyncFunction("loadFriendsScores") { leaderboardId: String, span: String, max: Int, promise: Promise ->
+      val act = activity ?: return@AsyncFunction promise.resolve(mapOf("status" to "error", "scores" to emptyList<Map<String, Any>>()))
+      PlayGames.getPlayersClient(act).currentPlayerId.addOnCompleteListener { pt ->
+        val myId = if (pt.isSuccessful) pt.result else null
+        PlayGames.getLeaderboardsClient(act)
+          .loadTopScores(leaderboardId, spanOf(span), COLLECTION_FRIENDS, max.coerceIn(1, 25), true)
+          .addOnCompleteListener { t ->
+            if (t.isSuccessful) {
+              promise.resolve(mapOf("status" to "ok", "scores" to rowsOf(t.result.get()?.scores, myId)))
+            } else {
+              val e = t.exception
+              if (e is FriendsResolutionRequiredException) {
+                promise.resolve(mapOf("status" to "consent", "scores" to emptyList<Map<String, Any>>()))
+              } else {
+                Log.w(TAG, "loadFriendsScores failed", e)
+                promise.resolve(mapOf("status" to "error", "scores" to emptyList<Map<String, Any>>()))
+              }
+            }
+          }
+      }
+    }
+
+    // 1.0: ask once to see the player's friends list (Google's own consent screen).
+    // Resolves true if the list is already visible or the consent screen was opened.
+    AsyncFunction("askFriendsConsent") { promise: Promise ->
+      val act = activity ?: return@AsyncFunction promise.resolve(false)
+      PlayGames.getPlayersClient(act).loadFriends(10, false).addOnCompleteListener { t ->
+        if (t.isSuccessful) {
+          t.result.get()?.release()
+          return@addOnCompleteListener promise.resolve(true)
+        }
+        val e = t.exception
+        if (e is FriendsResolutionRequiredException) {
+          try {
+            act.startIntentSenderForResult(e.resolution.intentSender, RC_FRIENDS_CONSENT, null, 0, 0, 0, null)
+            promise.resolve(true)
+          } catch (x: Exception) {
+            Log.w(TAG, "askFriendsConsent: could not open the consent screen", x)
+            promise.resolve(false)
+          }
+        } else {
+          Log.w(TAG, "askFriendsConsent failed", e)
+          promise.resolve(false)
+        }
+      }
+    }
+
+    // 1.0: another player's Play Games profile, where you can compare and send a friend invite.
+    AsyncFunction("showProfile") { playerId: String, promise: Promise ->
+      val act = activity ?: return@AsyncFunction promise.resolve(false)
+      if (playerId.isEmpty()) return@AsyncFunction promise.resolve(false)
+      PlayGames.getPlayersClient(act).getCompareProfileIntent(playerId).addOnCompleteListener { t ->
+        promise.resolve(if (t.isSuccessful) launch(act, t.result, RC_PROFILE, "showProfile") else false)
       }
     }
   }

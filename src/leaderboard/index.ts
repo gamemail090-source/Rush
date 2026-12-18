@@ -136,3 +136,43 @@ export async function standing(mode: Mode, span: Span): Promise<{ rank: number; 
     return null;
   }
 }
+
+// ---- 1.0: friends boards -------------------------------------------------------
+
+export type FriendsResult = { status: "ok" | "consent" | "error" | "update"; scores: BoardEntry[] };
+
+/** A board of just the player's Play Games friends. "update": this build has no friends support yet. */
+export async function loadFriends(mode: Mode, span: Span, max = 25): Promise<FriendsResult> {
+  const id = idFor(mode);
+  if (!native || !id) return { status: "error", scores: [] };
+  if (!native.loadFriendsScores) return { status: "update", scores: [] };
+  try {
+    const r = await native.loadFriendsScores(id, span, max);
+    return { status: r?.status ?? "error", scores: r?.scores ?? [] };
+  } catch {
+    return { status: "error", scores: [] };
+  }
+}
+
+/** Google's one-time "let Rush see your friends list" screen. */
+export async function askFriendsConsent(): Promise<boolean> {
+  try {
+    return (await native?.askFriendsConsent?.()) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+export function profilesAvailable(): boolean {
+  return !!native?.showProfile;
+}
+
+/** Another player's Play Games profile: compare, and send a friend invite. */
+export async function showProfile(playerId: string | undefined): Promise<boolean> {
+  if (!playerId) return false;
+  try {
+    return (await native?.showProfile?.(playerId)) ?? false;
+  } catch {
+    return false;
+  }
+}

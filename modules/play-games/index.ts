@@ -9,6 +9,13 @@ export interface NativeScore {
   score: number;
   me: boolean;
   tag?: string; // the score tag (Rush: banner, icon and title codes); missing on older builds
+  playerId?: string; // 1.0: for opening their Play Games profile
+}
+
+/** 1.0: a friends board, or why there isn't one. */
+export interface FriendsBoard {
+  status: "ok" | "consent" | "error";
+  scores: NativeScore[];
 }
 
 export interface PlayGamesNative {
@@ -29,6 +36,12 @@ export interface PlayGamesNative {
   /** The player's rank and the number of scores on a board, or null. */
   playerStanding(leaderboardId: string, span: "daily" | "weekly" | "all"): Promise<{ rank: number; total: number } | null>;
   loadTopScores(leaderboardId: string, span: "daily" | "weekly" | "all", max: number): Promise<NativeScore[]>;
+  /** 1.0 builds: scores of the player's Play Games friends. */
+  loadFriendsScores?(leaderboardId: string, span: "daily" | "weekly" | "all", max: number): Promise<FriendsBoard>;
+  /** 1.0 builds: Google's one-time consent screen to see the friends list. */
+  askFriendsConsent?(): Promise<boolean>;
+  /** 1.0 builds: another player's Play Games profile (compare, add friend). */
+  showProfile?(playerId: string): Promise<boolean>;
 }
 
 export const PlayGamesNativeModule = requireOptionalNativeModule<PlayGamesNative>("PlayGames");
