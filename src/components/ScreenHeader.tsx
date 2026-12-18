@@ -20,14 +20,14 @@ export function ScreenHeader({ title, subtitle, onBack, right }: Props) {
   return (
     <View style={styles.wrap}>
       <Pressable testID="header-back" onPress={back} style={styles.backBtn}>
-        <Icon name="chevron-left" size={24} color={colors.onSurface} />
+        <Icon name="chevron-left" size={24} color={colors.posterInk} />
       </Pressable>
       <View style={styles.titleWrap}>
-        <Txt variant="display" weight={700} size={20} uppercase color={colors.onSurface} letterSpacing={2}>
+        <Txt variant="poster" weight={700} size={21} uppercase color={colors.posterCream} letterSpacing={2}>
           {title}
         </Txt>
         {subtitle && (
-          <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary} letterSpacing={1}>
+          <Txt variant="type" weight={700} size={10} color={colors.posterCream} letterSpacing={1} style={{ opacity: 0.85 }}>
             {subtitle}
           </Txt>
         )}
@@ -38,24 +38,27 @@ export function ScreenHeader({ title, subtitle, onBack, right }: Props) {
 }
 
 const useStyles = makeStyles((colors) => ({
+  // 1.0: a red Ministry banner across the top, with a brass back plate
   wrap: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
+    paddingVertical: spacing.sm,
+    marginTop: -spacing.sm,
     gap: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    backgroundColor: colors.posterRed,
+    borderBottomWidth: 3,
+    borderBottomColor: colors.posterInk,
   },
   backBtn: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
-    backgroundColor: colors.surfaceSecondary,
+    backgroundColor: colors.brass,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.brassDark,
   },
   titleWrap: { flex: 1 },
   rightWrap: { minWidth: 36, alignItems: "flex-end" },

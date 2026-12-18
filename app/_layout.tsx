@@ -60,13 +60,13 @@ export default function RootLayout() {
 // Applies the player's cosmetics (desk finish, CRT phosphor) to every screen.
 // Anything no longer available (a Loaner Desk that ran out) falls back to the default.
 function ThemedStack({ loaded }: { loaded: boolean }) {
-  const { ready, cosmetics, progress, supporter, boosts } = usePlayer();
+  const { ready, cosmetics, progress, supporter, boosts, settings } = usePlayer();
   const loaner = boosts.loanerUntil > Date.now();
   const shown = React.useMemo(
     () => effectiveCosmetics(cosmetics, { tier: playerTier(progress), supporter, loaner }),
     [cosmetics, progress.best.ranked, progress.obsidianKept, supporter, loaner],
   );
-  const colors = React.useMemo(() => buildColors(shown), [shown]);
+  const colors = React.useMemo(() => buildColors(shown, settings.highContrast), [shown, settings.highContrast]);
 
   // Consent form (where the law needs one) and ad loading, once per launch.
   React.useEffect(() => {

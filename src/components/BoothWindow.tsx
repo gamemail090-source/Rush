@@ -15,7 +15,7 @@ import { Crosser } from "@/src/fx/Crosser";
 import { BoothScene, gateLabelPos, Glass } from "@/src/fx/BoothScene";
 import { useGraphics } from "@/src/fx/useGraphics";
 import { useReduceMotion } from "@/src/graphics";
-import { BribeEnvelope, CaughtStamp, Moment, MomentKind } from "@/src/fx/Moments";
+import { BribeEnvelope, CaughtStamp, Moment, MomentKind, Siren } from "@/src/fx/Moments";
 
 export type { Reaction } from "./Face";
 
@@ -70,6 +70,7 @@ interface Props {
   regular?: { name: string; note: string } | null; // 0.7: a familiar face at the window
   compact?: boolean; // timed runs: a shorter window so the papers fit
   bribe?: boolean; // 1.0: the crosser pushes an envelope across the counter (the papers show it too)
+  rushHour?: boolean; // 1.0: a siren light sweeps the booth
 }
 
 /** The date plate on the window frame: the date to check every expiry against. */
@@ -92,7 +93,7 @@ function DatePlate({ date }: { date: { d: number; m: number; y: number } }) {
   );
 }
 
-export function BoothWindow({ caseId, seed, nervous, departing, queue, supervisor, wanted, ambience, date, regular, compact, bribe }: Props) {
+export function BoothWindow({ caseId, seed, nervous, departing, queue, supervisor, wanted, ambience, date, regular, compact, bribe, rushHour }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const level = useGraphics();
@@ -134,6 +135,7 @@ export function BoothWindow({ caseId, seed, nervous, departing, queue, superviso
         {bribe && !departing && <BribeEnvelope key={`bribe-${caseId}`} h={h} still={still} />}
         {departing?.moment && w > 0 && <Moment key={`m-${departing.id}`} kind={departing.moment} w={w} h={h} gate={gate} />}
 
+        {rushHour && w > 0 && <Siren w={w} h={h} moving={level === "full" && !still} />}
         {w > 0 && <Glass width={w} height={h} level={level} />}
 
         {/* on the frame: the WANTED poster, a regular's name, the date, the queue */}

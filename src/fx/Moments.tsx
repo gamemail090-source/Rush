@@ -110,3 +110,22 @@ export function BribeEnvelope({ h, still }: { h: number; still: boolean }) {
     </Animated.View>
   );
 }
+
+/** Rush Hour: an amber siren light sweeping across the window (a steady amber glow on LOW or reduce motion). */
+export function Siren({ w, h, moving }: { w: number; h: number; moving: boolean }) {
+  const x = useSharedValue(0);
+  useEffect(() => {
+    if (!moving) return;
+    x.value = withRepeat(withSequence(withTiming(1, { duration: 700, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 700, easing: Easing.inOut(Easing.quad) })), -1);
+  }, [x, moving]);
+  const beam = useAnimatedStyle(() => ({ transform: [{ translateX: -w * 0.4 + x.value * w * 0.8 }, { rotate: "18deg" }] }));
+  if (!moving) {
+    return <View pointerEvents="none" testID="booth-siren" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(242,178,58,0.16)" }} />;
+  }
+  return (
+    <View pointerEvents="none" testID="booth-siren" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, overflow: "hidden" }}>
+      <Animated.View style={[{ position: "absolute", top: -h * 0.5, left: w * 0.5 - w * 0.18, width: w * 0.36, height: h * 2, backgroundColor: "rgba(242,178,58,0.22)" }, beam]} />
+      <View style={{ position: "absolute", top: 3, right: 6, width: 10, height: 10, borderRadius: 5, backgroundColor: "#F2B23A" }} />
+    </View>
+  );
+}

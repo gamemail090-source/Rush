@@ -45,6 +45,7 @@ export interface Settings {
   reminder: ReminderTime; // 0.7: daily reminder (device only)
   reminderOffered: boolean; // 0.7: the one-time offer after a Daily Rush was shown
   graphics: GraphicsMode; // 1.0: AUTO / FULL / LOW (device only; filled on load for older saves)
+  highContrast: boolean; // 1.0: stronger text and lines
 }
 
 interface PlayerState {
@@ -68,7 +69,7 @@ const DEFAULT_STATE: PlayerState = {
   shiftRules: DEFAULT_SHIFT_RULES,
   cosmetics: DEFAULT_COSMETICS,
   prefsAt: 0,
-  settings: { sound: true, haptics: true, colorblind: false, largeText: false, bigPapers: false, music: true, musicVolume: 0.6, reminder: "off", reminderOffered: false, graphics: "auto" },
+  settings: { sound: true, haptics: true, colorblind: false, largeText: false, bigPapers: false, music: true, musicVolume: 0.6, reminder: "off", reminderOffered: false, graphics: "auto", highContrast: false },
   progress: DEFAULT_PROGRESS,
   trainingDone: false,
   supporter: false,

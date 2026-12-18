@@ -26,7 +26,7 @@ export function Panel({ title, icon, right, children, style, tone = "default", t
           <View style={styles.headerLeft}>
             {icon && <Icon name={icon} size={14} color={accent} />}
             {title && (
-              <Txt variant="display" weight={600} size={13} uppercase color={accent} letterSpacing={1.5}>
+              <Txt variant="poster" weight={600} size={13} uppercase color={accent} letterSpacing={1.5}>
                 {title}
               </Txt>
             )}

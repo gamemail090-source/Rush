@@ -112,9 +112,27 @@ export function setColorScheme(scheme: ColorScheme | null) {
 setColorScheme?.(defaultScheme);
 
 // The live palette: base colours plus the player's Ranked cosmetics.
-export function buildColors(c: Cosmetics = DEFAULT_COSMETICS): ThemeColors {
-  return { ...dark, ...(DESK_COLORS[c.desk] ?? {}), ...(PHOSPHOR_COLORS[c.phosphor] ?? {}) } as ThemeColors;
+export function buildColors(c: Cosmetics = DEFAULT_COSMETICS, highContrast = false): ThemeColors {
+  const base = { ...dark, ...(DESK_COLORS[c.desk] ?? {}), ...(PHOSPHOR_COLORS[c.phosphor] ?? {}) } as ThemeColors;
+  return highContrast ? { ...base, ...HIGH_CONTRAST } : base;
 }
+
+// 1.0 readability: High Contrast. Faint text and lines get darker on paper and
+// brighter on the dark screens; colours keep their meaning.
+const HIGH_CONTRAST: Partial<ThemeColors> = {
+  onSurface: "#000000",
+  onSurfaceSecondary: "#1E1B16",
+  onSurfaceTertiary: "#2E2A22",
+  onSurfaceInverse: "#000000",
+  muted: "#3F3A30",
+  border: "#5C5440",
+  borderStrong: "#2E2A22",
+  divider: "#8F856C",
+  surfaceInverse: "#FFFFFF",
+  screenText: "#FFFFFF",
+  screenDim: "#E3DCC6",
+  paperLine: "#8F856C",
+};
 
 const ThemeContext = createContext<ThemeColors>(dark);
 export const ThemeProvider = ThemeContext.Provider;

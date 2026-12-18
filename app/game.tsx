@@ -130,7 +130,11 @@ export default function Game() {
   // 1.0: the First and Second Month are set in March and April 1984, so their weather follows
   // the shift's own date (no December snow in March).
   const ambDay = run.careerDay ? dateLabelKey(run.bulletin.dateLabel) ?? today : today;
-  const amb = useMemo(() => ambienceFor(new Date(), ambDay, run.event), [ambDay, run.event]);
+  const amb = useMemo(
+    // the Ferryman crosses at night, out of the river fog (Second Month, day 60; announced in that day's memo)
+    () => (run.careerDay === 60 ? { sky: "night" as const, weather: "fog" as const, lanterns: false } : ambienceFor(new Date(), ambDay, run.event)),
+    [ambDay, run.event, run.careerDay],
+  );
   const prevBestRef = useRef(progress.best[mode] ?? 0);
   const config = run.config;
   const isCount = config.scoring === "count";
@@ -454,7 +458,8 @@ export default function Game() {
         setDeparting({
           id: departIdRef.current,
           seed: currentCase.faceSeed ?? currentCase.photoSeed,
-          reaction: decision === "clear" ? "relief" : decision === "detain" ? "shock" : "scowl",
+          // a wrongful DETAIN gets outrage, not shock
+          reaction: decision === "clear" ? "relief" : decision === "detain" ? (good ? "shock" : "scowl") : "scowl",
           // 1.0 big moments, after the stamp: guards for a DETAIN, a CAUGHT stamp on the poster for the
           // WANTED face, the Forger or the Ferryman, a green gate light for a right CLEAR
           moment:

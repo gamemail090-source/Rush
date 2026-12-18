@@ -242,6 +242,8 @@ export default function SettingsScreen() {
           <ToggleRow icon="format-size" label="LARGER TEXT" desc="Increase on-screen text size" value={settings.largeText} onToggle={() => toggle("largeText")} testID="toggle-largetext" />
           <Divider />
           <ToggleRow icon="text-box-search-outline" label="LARGE PRINT PAPERS" desc="Bigger writing on the documents you inspect" value={settings.bigPapers} onToggle={() => toggle("bigPapers")} testID="toggle-bigpapers" />
+          <Divider />
+          <ToggleRow icon="contrast-circle" label="HIGH CONTRAST" desc="Darker text and lines on paper, brighter on screens" value={settings.highContrast} onToggle={() => toggle("highContrast")} testID="toggle-contrast" />
         </Panel>
 
         <Panel title="SERVICE RECORD" icon="chart-box-outline">
