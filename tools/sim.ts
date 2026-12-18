@@ -1199,6 +1199,27 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   check(unlockedSet({ progress: silverDone, supporter: false }).has("s_season"), "season reward: Silver season gives the stamp");
 }
 
+// 1.0 review fixes: High Contrast readable on every desk; ledger pages add up across devices; live streak shown
+{
+  const { highContrastText, luminance } = require("../src/game/contrast") as typeof import("../src/game/contrast");
+  const { DESK_COLORS } = require("../src/cosmetics") as typeof import("../src/cosmetics");
+  const ratio = (a: string, b: string) => {
+    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  };
+  for (const d of DESKS) {
+    const surface = (DESK_COLORS[d.id] as Record<string, string>).surface ?? "#E6DECA";
+    const t = highContrastText(surface);
+    check(ratio(t.onSurface, surface) >= 7, `high contrast: ${d.id} desk text is at least 7:1 (${ratio(t.onSurface, surface).toFixed(1)})`);
+  }
+  const a = normalizeSave({ progress: { ...DEFAULT_PROGRESS, ringCaught: 2, ringDays: { "40": 2 } } } as any);
+  const b = normalizeSave({ progress: { ...DEFAULT_PROGRESS, ringCaught: 3, ringDays: { "41": 3 } } } as any);
+  const m = mergeSaves(a!, b!);
+  check(m.progress.ringCaught === 5, `cloud merge: ledger pages from two devices add up (${m.progress.ringCaught})`);
+  const nine = streakWeek("2027-03-09", 9, "2027-03-10");
+  check(nine.live === 9 && nine.filled === 2, "streak week: a 9-day streak shows 9, with 2 boxes this week");
+}
+
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.
 const perfect = Math.floor(90 / 2.5);
 console.log(`Modes: ${MODE_ORDER.join(", ")} · daily key ${day} · perfect-play Rush estimate ${perfect}`);

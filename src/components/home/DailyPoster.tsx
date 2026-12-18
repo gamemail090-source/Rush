@@ -30,15 +30,17 @@ export function DailyPoster({ today, best, todayScore, lastDailyDay, streak, eve
   const medal: Medal | null = todayScore !== null ? medalFor(todayScore) : null;
   const cream = colors.posterCream;
 
+  // the whole streak counts (a 9-day streak is "9-day streak", with day 14 next to pay double)
+  const nextBonus = Math.ceil((wk.live + (wk.playedToday ? 0 : 1)) / STREAK_BONUS_EVERY) * STREAK_BONUS_EVERY;
   const line = wk.playedToday
     ? wk.filled === STREAK_BONUS_EVERY
-      ? "Day 7 done. Double XP paid."
-      : `${wk.filled}-day streak. Back tomorrow.`
+      ? `Day ${wk.live} done. Double XP paid.`
+      : `${wk.live}-day streak. Back tomorrow.`
     : wk.todayIsBonus
-      ? "Day 7 today. This Daily pays double XP."
-      : wk.filled > 0
-        ? `${wk.filled}-day streak. Day 7 pays double XP.`
-        : "Play 7 days in a row: day 7 pays double XP.";
+      ? `Day ${wk.live + 1} today. This Daily pays double XP.`
+      : wk.live > 0
+        ? `${wk.live}-day streak. Day ${nextBonus} pays double XP.`
+        : "Play 7 days in a row: day 7 pays double XP."
 
   return (
     <Pressable testID="mode-daily" onPress={onPress} accessibilityRole="button" accessibilityLabel={`Daily Rush. ${line}`}>
@@ -63,7 +65,7 @@ export function DailyPoster({ today, best, todayScore, lastDailyDay, streak, eve
               <Txt variant="type" weight={700} size={11} color="#7E231C">WEEKEND · {WEEKEND_EVENTS[event].name}</Txt>
             </View>
           )}
-          {(todayScore !== null || wk.filled > 0) && (
+          {(todayScore !== null || wk.live > 0) && (
             <View testID="daily-status" style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: cream, paddingHorizontal: 7, paddingVertical: 3 }}>
               {todayScore !== null ? (
                 <>
@@ -73,7 +75,7 @@ export function DailyPoster({ today, best, todayScore, lastDailyDay, streak, eve
               ) : (
                 <>
                   <Icon name="fire" size={11} color="#7E231C" />
-                  <Txt variant="type" weight={700} size={11} color="#7E231C">{wk.filled}-DAY STREAK</Txt>
+                  <Txt variant="type" weight={700} size={11} color="#7E231C">{wk.live}-DAY STREAK</Txt>
                 </>
               )}
             </View>

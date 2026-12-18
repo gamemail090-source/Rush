@@ -81,12 +81,13 @@ function RedFlash() {
   return <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "#B3261E" }, st]} />;
 }
 
-export function Moment({ kind, w, h, gate }: { kind: MomentKind; w: number; h: number; gate: { left: number; top: number; width: number } }) {
+/** `guards`: only in untimed modes, where the next crosser waits for them (timed modes keep the window clear). */
+export function Moment({ kind, w, h, gate, guards }: { kind: MomentKind; w: number; h: number; gate: { left: number; top: number; width: number }; guards: boolean }) {
   if (kind === "cleared") return <GateLight left={gate.left} top={gate.top + 8} width={gate.width} />;
   return (
     <>
       {kind === "caught" && <RedFlash />}
-      <Guards w={w} h={h} />
+      {guards && <Guards w={w} h={h} />}
     </>
   );
 }

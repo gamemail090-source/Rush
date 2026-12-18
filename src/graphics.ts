@@ -49,7 +49,8 @@ export function useFrameWatch(on: boolean, onSlow: () => void) {
       frames++;
       const now = Date.now();
       if (now - start >= SLOW_WINDOW_MS) {
-        windows.push((frames * 1000) / (now - start));
+        // a window much longer than planned means the app was paused or in the background: don't count it
+        if (now - start <= SLOW_WINDOW_MS * 2) windows.push((frames * 1000) / (now - start));
         frames = 0;
         start = now;
         if (!done && tooSlow(windows)) {

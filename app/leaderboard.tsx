@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from "react-native";
+import { ActivityIndicator, AppState, FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
@@ -68,10 +68,15 @@ export default function Leaderboard() {
   const data: BoardEntry[] = (who === "friends" ? friends.data?.scores : board.data) ?? [];
   const onAskFriends = async () => {
     await askFriendsConsent();
-    // Google's consent screen is on top now; look again when the player is back
+    // Google's consent screen is on top now; look again whenever the player comes back
     setTimeout(() => friends.refetch(), 1500);
-    setTimeout(() => friends.refetch(), 6000);
   };
+  React.useEffect(() => {
+    const sub = AppState.addEventListener("change", (st) => {
+      if (st === "active" && who === "friends") friends.refetch();
+    });
+    return () => sub.remove();
+  }, [who, friends]);
   const myBest = progress.best[tab as Mode] ?? 0;
 
   // Set when Google's full board or achievements screen couldn't be opened.

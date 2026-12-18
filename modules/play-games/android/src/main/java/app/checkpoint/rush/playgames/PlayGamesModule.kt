@@ -45,10 +45,8 @@ class PlayGamesModule : Module() {
     else -> LeaderboardVariant.TIME_SPAN_ALL_TIME
   }
 
-  // 1.0 friends boards. Play's FRIENDS collection (LeaderboardVariant.COLLECTION_FRIENDS, value 3,
-  // documented as "List only scores of friends"); passed as its value so the build doesn't
-  // depend on the constant's name.
-  private val COLLECTION_FRIENDS = 3
+  // 1.0 friends boards: Play's FRIENDS collection ("List only scores of friends").
+  private val COLLECTION_FRIENDS = LeaderboardVariant.COLLECTION_FRIENDS
   private val RC_FRIENDS_CONSENT = 9101
   private val RC_PROFILE = 9102
 

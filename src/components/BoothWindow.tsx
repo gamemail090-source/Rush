@@ -33,11 +33,11 @@ export function sceneHeight(screenH: number, compact: boolean): number {
 }
 
 /** The crosser who just left, sliding out with their reaction. */
-function Departing({ seed, reaction, size, level }: { seed: number; reaction: Reaction; size: number; level: "full" | "low" }) {
+function Departing({ seed, reaction, size, level, arrested }: { seed: number; reaction: Reaction; size: number; level: "full" | "low"; arrested?: boolean }) {
   const x = useSharedValue(0);
   const o = useSharedValue(1);
   useEffect(() => {
-    if (reaction === "shock") {
+    if (arrested) {
       // detained: held between the guards, then led off to the left with them
       x.value = withDelay(300, withTiming(-size * 0.8, { duration: 300, easing: Easing.in(Easing.quad) }));
       o.value = withDelay(300, withTiming(0, { duration: 300, easing: Easing.in(Easing.quad) }));
@@ -45,7 +45,7 @@ function Departing({ seed, reaction, size, level }: { seed: number; reaction: Re
     }
     x.value = withTiming(-size * 0.7, { duration: 650, easing: Easing.in(Easing.quad) });
     o.value = withTiming(0, { duration: 650, easing: Easing.in(Easing.quad) });
-  }, [x, o, reaction, size]);
+  }, [x, o, reaction, size, arrested]);
   const st = useAnimatedStyle(() => ({
     opacity: o.value,
     transform: [{ translateX: x.value }],
@@ -71,6 +71,9 @@ interface Props {
   compact?: boolean; // timed runs: a shorter window so the papers fit
   bribe?: boolean; // 1.0: the crosser pushes an envelope across the counter (the papers show it too)
   rushHour?: boolean; // 1.0: a siren light sweeps the booth
+  // 1.0: untimed modes only: after an arrest the next crosser waits until the guards have gone.
+  // Timed modes never hide the next face (the clock is running; Ranked can give 3 s a crosser).
+  holdNext?: boolean;
 }
 
 /** The date plate on the window frame: the date to check every expiry against. */
@@ -93,7 +96,7 @@ function DatePlate({ date }: { date: { d: number; m: number; y: number } }) {
   );
 }
 
-export function BoothWindow({ caseId, seed, nervous, departing, queue, supervisor, wanted, ambience, date, regular, compact, bribe, rushHour }: Props) {
+export function BoothWindow({ caseId, seed, nervous, departing, queue, supervisor, wanted, ambience, date, regular, compact, bribe, rushHour, holdNext }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const level = useGraphics();
@@ -107,7 +110,7 @@ export function BoothWindow({ caseId, seed, nervous, departing, queue, superviso
   const full = queue !== null && queue >= QUEUE_MAX - 2;
   const qColor = full ? colors.screenBad : busy ? colors.screenAccent : colors.posterCream;
   const gate = gateLabelPos(w, h);
-  const arresting = departing?.moment === "guards" || departing?.moment === "caught";
+  const arresting = !!holdNext && (departing?.moment === "guards" || departing?.moment === "caught");
 
   return (
     <View style={styles.frame} testID="booth-window">
@@ -131,9 +134,11 @@ export function BoothWindow({ caseId, seed, nervous, departing, queue, superviso
             <Crosser seed={seed} nervous={nervous} size={size} level={level} still={still} />
           </Animated.View>
         )}
-        {departing && <Departing key={departing.id} seed={departing.seed} reaction={departing.reaction} size={size} level={level} />}
+        {departing && (
+          <Departing key={departing.id} seed={departing.seed} reaction={departing.reaction} size={size} level={level} arrested={arresting} />
+        )}
         {bribe && !departing && <BribeEnvelope key={`bribe-${caseId}`} h={h} still={still} />}
-        {departing?.moment && w > 0 && <Moment key={`m-${departing.id}`} kind={departing.moment} w={w} h={h} gate={gate} />}
+        {departing?.moment && w > 0 && <Moment key={`m-${departing.id}`} kind={departing.moment} w={w} h={h} gate={gate} guards={!!holdNext} />}
 
         {rushHour && w > 0 && <Siren w={w} h={h} moving={level === "full" && !still} />}
         {w > 0 && <Glass width={w} height={h} level={level} />}

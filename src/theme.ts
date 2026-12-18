@@ -5,6 +5,7 @@
 import { createContext, useContext, useMemo } from "react";
 import { Cosmetics, DEFAULT_COSMETICS, DESK_COLORS, PHOSPHOR_COLORS } from "./cosmetics";
 import { Appearance, StyleSheet, useColorScheme } from "react-native";
+import { highContrastText } from "./game/contrast";
 
 export type ColorScheme = "light" | "dark";
 
@@ -114,22 +115,15 @@ setColorScheme?.(defaultScheme);
 // The live palette: base colours plus the player's Ranked cosmetics.
 export function buildColors(c: Cosmetics = DEFAULT_COSMETICS, highContrast = false): ThemeColors {
   const base = { ...dark, ...(DESK_COLORS[c.desk] ?? {}), ...(PHOSPHOR_COLORS[c.phosphor] ?? {}) } as ThemeColors;
-  return highContrast ? { ...base, ...HIGH_CONTRAST } : base;
+  if (!highContrast) return base;
+  // a dark desk (Obsidian) gets white text instead of black; the paper stays paper either way
+  return { ...base, ...HIGH_CONTRAST, ...highContrastText(base.surface) } as ThemeColors;
 }
 
-// 1.0 readability: High Contrast. Faint text and lines get darker on paper and
-// brighter on the dark screens; colours keep their meaning.
 const HIGH_CONTRAST: Partial<ThemeColors> = {
-  onSurface: "#000000",
-  onSurfaceSecondary: "#1E1B16",
-  onSurfaceTertiary: "#2E2A22",
   onSurfaceInverse: "#000000",
-  muted: "#3F3A30",
-  border: "#5C5440",
-  borderStrong: "#2E2A22",
   divider: "#8F856C",
   surfaceInverse: "#FFFFFF",
-  screenText: "#FFFFFF",
   screenDim: "#E3DCC6",
   paperLine: "#8F856C",
 };

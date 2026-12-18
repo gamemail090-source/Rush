@@ -163,7 +163,12 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     holiday: maxMap(a.holiday ?? {}, b.holiday ?? {}),
     regulars: maxMap(a.regulars ?? {}, b.regulars ?? {}),
     regularSeen: orMap(a.regularSeen ?? {}, b.regularSeen ?? {}),
-    ringCaught: Math.max(a.ringCaught ?? 0, b.ringCaught ?? 0),
+    // pages found on different days on different devices add up
+    ringCaught: Math.max(
+      a.ringCaught ?? 0,
+      b.ringCaught ?? 0,
+      Object.values(maxMap(a.ringDays ?? {}, b.ringDays ?? {})).reduce((t, n) => t + n, 0),
+    ),
     ringDays: maxMap(a.ringDays ?? {}, b.ringDays ?? {}),
     ferrymanCaught: !!(a.ferrymanCaught || b.ferrymanCaught),
     obsidianKept: !!(a.obsidianKept || b.obsidianKept),

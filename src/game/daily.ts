@@ -63,9 +63,9 @@ export function streakBonusDay(streak: number): boolean {
 }
 
 /** The poster's 7 boxes: how many are filled, whether today is done, and whether today's Daily would pay double. */
-export function streakWeek(lastDay: string | null, streak: number, today: string): { filled: number; playedToday: boolean; todayIsBonus: boolean } {
+export function streakWeek(lastDay: string | null, streak: number, today: string): { filled: number; playedToday: boolean; todayIsBonus: boolean; live: number } {
   const live = liveStreak(lastDay, streak, today);
   const playedToday = lastDay === today;
-  if (playedToday) return { filled: ((live - 1) % STREAK_BONUS_EVERY) + 1, playedToday, todayIsBonus: false };
-  return { filled: live % STREAK_BONUS_EVERY, playedToday, todayIsBonus: streakBonusDay(live + 1) };
+  if (playedToday) return { filled: ((live - 1) % STREAK_BONUS_EVERY) + 1, playedToday, todayIsBonus: false, live };
+  return { filled: live % STREAK_BONUS_EVERY, playedToday, todayIsBonus: streakBonusDay(live + 1), live };
 }

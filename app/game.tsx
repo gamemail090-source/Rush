@@ -898,6 +898,9 @@ export default function Game() {
             regular={!heldFace && gc.regular ? { name: gc.regular.name, note: gc.regular.note } : null}
             ambience={amb}
             compact={compactDesk}
+            bribe={!heldFace && !!gc.bribe}
+            rushHour={rushHour}
+            holdNext={!config.fast}
             date={(() => {
               // The active rule set's date (Ranked's rule changes bring a new one).
               const [d, m, y] = activeBulletin.dateLabel.split(".").map(Number);
