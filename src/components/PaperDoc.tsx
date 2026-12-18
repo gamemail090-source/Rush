@@ -68,7 +68,7 @@ export function PaperDoc({ gameCase, flaggedKey, onFlag, colorblind, revealKey, 
       <View style={styles.docHeader}>
         <View style={styles.headRow}>
           <Icon name={(DOC_ICON[gameCase.type] ?? "file-document-outline") as any} size={20} color={colors.onSurfaceInverse} />
-          <Txt variant="display" weight={700} size={20} uppercase color={colors.onSurfaceInverse} letterSpacing={2}>
+          <Txt variant="poster" weight={700} size={19} uppercase color={colors.onSurfaceInverse} letterSpacing={2}>
             {gameCase.title}
           </Txt>
         </View>
@@ -91,7 +91,7 @@ export function PaperDoc({ gameCase, flaggedKey, onFlag, colorblind, revealKey, 
             </View>
           </View>
           <View style={styles.photoMeta}>
-            <Txt variant="mono" weight={700} size={13} color={colors.onSurfaceInverse}>
+            <Txt variant="type" weight={700} size={14} color={colors.onSurfaceInverse}>
               {gameCase.subtitle}
             </Txt>
             <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceInverse} style={{ opacity: 0.6 }}>
@@ -126,7 +126,7 @@ export function PaperDoc({ gameCase, flaggedKey, onFlag, colorblind, revealKey, 
                 </Txt>
               </View>
               <View style={styles.fieldValueWrap}>
-                <Txt variant="mono" weight={big ? 700 : 500} size={big ? 17 : 14} color={colors.onSurfaceInverse} numberOfLines={1} adjustsFontSizeToFit={big}>
+                <Txt variant="type" weight={700} size={big ? 17 : 14} color={colors.onSurfaceInverse} numberOfLines={1} adjustsFontSizeToFit={big}>
                   {f.value}
                 </Txt>
               </View>
@@ -333,10 +333,10 @@ function CoverBand({ gameCase, compact }: { gameCase: GameCase; compact?: boolea
       {st && !dip && <CoverPrint pattern={st.design.pattern} ink={ink} />}
       <Flag nation={gameCase.coverNation ?? ""} width={46} />
       <View style={{ flex: 1, gap: 1 }}>
-        <Txt variant="display" weight={700} size={13} uppercase color={ink} letterSpacing={1.5} numberOfLines={1}>
+        <Txt variant="poster" weight={700} size={13} uppercase color={ink} letterSpacing={1.5} numberOfLines={1}>
           {gameCase.coverName}
         </Txt>
-        <Txt variant="display" weight={700} size={18} uppercase color={ink} letterSpacing={2} numberOfLines={1}>
+        <Txt variant="poster" weight={700} size={17} uppercase color={ink} letterSpacing={2} numberOfLines={1}>
           {gameCase.title}
         </Txt>
       </View>

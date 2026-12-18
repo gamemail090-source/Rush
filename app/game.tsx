@@ -29,6 +29,8 @@ import { ScoreBreakdown } from "@/src/game/scoring";
 import { BoothWindow, QUEUE_MAX, QUEUE_START, Reaction } from "@/src/components/BoothWindow";
 import { Slam, StampedDoc } from "@/src/components/StampedDoc";
 import { DeskLamp, InkTray, PileSheet } from "@/src/components/DeskFx";
+import { DeskSurface } from "@/src/fx/DeskSurface";
+import { useGraphics } from "@/src/fx/useGraphics";
 import { effectiveStamp, stampById } from "@/src/game/locker";
 import { kitForLevel, KIT_LEVELS, takenPrint } from "@/src/game/tools";
 import { levelInfo } from "@/src/game/scoring";
@@ -79,6 +81,7 @@ export default function Game() {
   const styles = useStyles();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const gfx = useGraphics();
   const router = useRouter();
   const params = useLocalSearchParams<{ mode?: string; day?: string; guided?: string }>();
   const { settings, recordRun, salt, shiftRules, progress, markTrainingDone, cosmetics, supporter } = usePlayer();
@@ -826,6 +829,8 @@ export default function Game() {
   const compactDesk = config.timed || runClock > 0;
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
+      {/* 1.0: the whole booth sits on the wooden desk (painted in FULL, flat in LOW) */}
+      <DeskSurface level={gfx} lamp={false} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
       <View style={styles.gameArea}>
         <DeskLamp sky={amb.sky} />
         <Hud
@@ -863,6 +868,7 @@ export default function Game() {
             wanted={run.wanted ?? null}
             regular={!heldFace && gc.regular ? { name: gc.regular.name, note: gc.regular.note } : null}
             ambience={amb}
+            compact={compactDesk}
             date={(() => {
               // The active rule set's date (Ranked's rule changes bring a new one).
               const [d, m, y] = activeBulletin.dateLabel.split(".").map(Number);
@@ -1037,7 +1043,7 @@ export default function Game() {
           <Stamp kind="hold" testID="stamp-hold" onPress={() => stamp("hold")} disabled={phase !== "inspect"} />
           <Stamp kind="detain" testID="stamp-detain" onPress={() => stamp("detain")} disabled={phase !== "inspect"} />
         </View>
-        <Txt variant="mono" weight={500} size={9} color={colors.onSurfaceTertiary} style={[styles.swipeHint, { marginBottom: insets.bottom }]}>
+        <Txt variant="mono" weight={500} size={9} color={colors.posterCream} style={[styles.swipeHint, { marginBottom: insets.bottom }]}>
           SWIPE · → CLEAR · ← HOLD · ◂◂ FAR LEFT DETAIN
         </Txt>
       </View>
@@ -1587,6 +1593,7 @@ const useStyles = makeStyles((colors) => ({
     padding: spacing.sm,
   },
   explainBtn: {
+    backgroundColor: colors.surfaceSecondary,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
