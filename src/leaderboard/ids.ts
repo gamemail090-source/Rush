@@ -28,7 +28,18 @@ export type AchievementKey =
   | "ranked_silver"
   | "ranked_gold"
   | "ranked_obsidian"
-  | "regular";
+  | "regular"
+  // 1.0 (IDs filled in once they're created in Play Console)
+  | "week_of_duty"
+  | "caught_wanted"
+  | "incorruptible"
+  | "forger_finale"
+  | "river_ledger"
+  | "ferryman"
+  | "senior_inspector"
+  | "pen_pal"
+  | "everyones_inspector"
+  | "full_book";
 
 export const ACHIEVEMENT_IDS: Record<AchievementKey, string> = {
   on_duty: "CgkIldKykJ4JEAIQDQ",
@@ -44,4 +55,15 @@ export const ACHIEVEMENT_IDS: Record<AchievementKey, string> = {
   ranked_gold: "CgkIldKykJ4JEAIQCw",
   ranked_obsidian: "CgkIldKykJ4JEAIQEA",
   regular: "CgkIldKykJ4JEAIQCA",
+  // 1.0: empty until created in Play Console (docs/play-games-setup.md, section 6b)
+  week_of_duty: "",
+  caught_wanted: "",
+  incorruptible: "",
+  forger_finale: "",
+  river_ledger: "",
+  ferryman: "",
+  senior_inspector: "",
+  pen_pal: "",
+  everyones_inspector: "",
+  full_book: "",
 };

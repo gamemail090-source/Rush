@@ -1150,6 +1150,30 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
   check(snowInMarch === 0, `ambience: no snow on March shifts (${snowInMarch})`);
 }
 
+// 1.0 achievements read the player's progress after the run.
+{
+  const run = { mode: "rush", processed: 10, totalCases: 12, correctCases: 9, rushHours: 0, score: 10, caught: { wanted: 1 } } as unknown as RunSummary;
+  const none = achievementsFor(run, { processed: 0, detains: 0, dailyDays: 0 }, DEFAULT_PROGRESS);
+  check(none.unlock.includes("caught_wanted") && !none.unlock.includes("pen_pal") && !none.unlock.includes("week_of_duty"), "achievements 1.0: a WANTED catch, nothing else yet");
+  const rich = {
+    ...DEFAULT_PROGRESS,
+    dailyStreak: 7,
+    forgerFinale: true,
+    ferrymanCaught: true,
+    ringCaught: 8,
+    career: Array(60).fill(1),
+    regulars: Object.fromEntries(REGULARS.map((r) => [r.id, 3])),
+    nations: Object.fromEntries(NATIONS.map((n) => [n, 99])),
+    bribesRefused: 40,
+  };
+  const all = achievementsFor(run, { processed: 0, detains: 0, dailyDays: 0 }, rich);
+  for (const k of ["week_of_duty", "forger_finale", "ferryman", "river_ledger", "senior_inspector", "pen_pal", "everyones_inspector", "full_book"] as const)
+    check(all.unlock.includes(k), `achievements 1.0: ${k} unlocks`);
+  check(all.steps.incorruptible === 25, "achievements 1.0: Incorruptible counts bribes, capped at 25");
+  check(new Set(all.unlock).size === all.unlock.length, "achievements 1.0: no duplicate unlocks");
+  check(!achievementsFor(run, { processed: 0, detains: 0, dailyDays: 0 }, { ...rich, career: Array(60).fill(1).map((x, i) => (i === 59 ? 0 : x)) }).unlock.includes("senior_inspector"), "achievements 1.0: Senior Inspector needs all 60 days");
+}
+
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.
 const perfect = Math.floor(90 / 2.5);
 console.log(`Modes: ${MODE_ORDER.join(", ")} · daily key ${day} · perfect-play Rush estimate ${perfect}`);

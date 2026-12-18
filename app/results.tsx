@@ -116,7 +116,7 @@ export default function Results() {
   useEffect(() => {
     if (!summary) return;
     reportAchievements(
-      achievementsFor(summary, { processed: progress.processed, detains: progress.detains, dailyDays: progress.dailyDays }),
+      achievementsFor(summary, { processed: progress.processed, detains: progress.detains, dailyDays: progress.dailyDays }, progress),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary]);

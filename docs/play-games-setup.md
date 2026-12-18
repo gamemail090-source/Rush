@@ -68,6 +68,24 @@ Points must be multiples of 5. Type and initial state can't be changed after pub
 Total: 580 points (Play allows up to 1,000).
 Play Console also asks for a 512×512 icon per achievement: they are in `docs/store/achievements/`, one PNG per key in the table above (e.g. `rush_25.png` for Steady Hand). Upload the same file as the icon; Play greys it out while locked. Regenerate with `python tools/make_achievements.py`.
 
+## 6b. The 1.0 achievements (10 more, for Rush 1.0)
+Import `docs/rush-achievements-1.0-import.zip` (Achievements → Import), or add them by hand from this table. Icons: `docs/store/achievements/<key>.png`. Then send quick the 10 new IDs for `src/leaderboard/ids.ts`; until they're in, the game simply doesn't report them.
+
+| Key (`ids.ts`) | Name | Description | Type | Steps | Points |
+|---|---|---|---|---|---|
+| week_of_duty | Seven Days Straight | Finish the Daily Rush seven days in a row. | Standard | | 40 |
+| caught_wanted | Caught Red-Handed | Detain a face from the WANTED poster. | Standard | | 20 |
+| incorruptible | Incorruptible | Refuse 25 bribes. | Incremental | 25 | 40 |
+| forger_finale | The Forger's Last Job | Win the Forger's Last Job. | Standard | | 50 |
+| river_ledger | The River Ledger | Find all eight pages of the Ferryman's ledger. | Standard | | 50 |
+| ferryman | Last Crossing | Detain the Ferryman. | Standard | | 50 |
+| senior_inspector | Senior Inspector | Finish all sixty days of the First and Second Month. | Standard | | 50 |
+| pen_pal | Pen Pal | Get a postcard from a regular. | Standard | | 15 |
+| everyones_inspector | Everyone's Inspector | Make three right calls on each of the eight regulars. | Standard | | 50 |
+| full_book | Full Nation Book | Stamp every nation in the nation book. | Standard | | 30 |
+
+1.0 adds 395 points: 975 in all (Play allows up to 1,000). Players who already did these things (caught the Ferryman, finished the months, etc.) get them after their next run.
+
 ## 7. Plug in the IDs and rebuild
 - `app.json` → `expo.extra.playGamesProjectId`: the Project ID (build owns app.json).
 - `src/leaderboard/ids.ts`: the 3 leaderboard IDs and 13 achievement IDs (quick will paste them in if you send them).

@@ -1,4 +1,4 @@
-# Draws the 13 Play Games achievement icons (512×512 PNG), plus the
+# Draws the 23 Play Games achievement icons (13 from 0.5, 10 for 1.0) (512×512 PNG), plus the
 # Supporter pack's product icon (docs/store/supporter.png, 1024×1024 RGBA), as Ministry seals:
 # a serrated seal in the achievement's colour, a paper centre with an icon,
 # and a ribbon with the goal. Play shows them in a circle and greys out
@@ -35,6 +35,17 @@ ACH = [
     ("ranked_gold", "shield-star-outline", "GOLD", "#B8860B"),
     ("ranked_obsidian", "shield-crown-outline", "OBSIDIAN", "#5B3F8C"),
     ("regular", "calendar-check", "7 DAYS", "#2E7D4A"),
+    # 1.0
+    ("week_of_duty", "calendar-star", "7 IN A ROW", "#A8322A"),
+    ("caught_wanted", "account-search", "WANTED", "#7A1E14"),
+    ("incorruptible", "cash-remove", "25 BRIBES", "#3F7A4A"),
+    ("forger_finale", "incognito", "LAST JOB", "#26262B"),
+    ("river_ledger", "book-open-page-variant", "8 PAGES", "#2F5D5A"),
+    ("ferryman", "ferry", "FERRYMAN", "#1F3B5A"),
+    ("senior_inspector", "star-four-points", "60 DAYS", "#C08A2B"),
+    ("pen_pal", "email-newsletter", "POSTCARD", "#B07A6A"),
+    ("everyones_inspector", "account-group", "8 REGULARS", "#6B4A8C"),
+    ("full_book", "book-account", "10 NATIONS", "#4E2F19"),
 ]
 
 SS = 4
