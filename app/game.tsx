@@ -441,10 +441,12 @@ export default function Game() {
         const s = settingsRef.current;
         if (stamped) playSfx(tier === "gold" ? "slam_gold" : "slam", s.sound, vol);
         if (sp) {
-          playCrowd("alarm", s.sound);
+          // 1.0: a brass sting for the WANTED face, the Forger or the Ferryman; the klaxon for the rest
+          const big = currentCase.special === "wanted" || currentCase.special === "forger" || currentCase.special === "ferryman";
+          playCrowd(big ? "sting" : "alarm", s.sound);
           hapticBurst(s.haptics);
         } else if (rushStart) {
-          playSfx("correct", s.sound);
+          playSfx("siren", s.sound, 0.8);
           hapticBurst(s.haptics);
         } else if (good) {
           if (bonus > 0) playSfx("correct", s.sound, 0.7);
@@ -473,6 +475,7 @@ export default function Game() {
                 : null,
         });
         playCrowd(decision === "clear" ? "murmur" : decision === "detain" ? "gasp" : "grumble", s.sound);
+        if (decision === "detain") setTimeout(() => playCrowd("boots", settingsRef.current.sound), 120);
       };
       if (stamped) setTimeout(land, FX.IMPACT_MS);
       else land();
@@ -654,6 +657,8 @@ export default function Game() {
   };
 
   const beginRun = () => {
+    // the Ferryman's night: a fog horn across the river (Second Month, day 60)
+    if (run.careerDay === 60) playCrowd("foghorn", settingsRef.current.sound);
     const t = timeForCase(config, 0);
     timeRef.current = t;
     caseTimeRef.current = t;

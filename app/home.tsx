@@ -11,6 +11,7 @@ import { levelInfo, playerTier } from "@/src/game/scoring";
 import { TierBadge } from "@/src/components/TierBadge";
 import { todayKey } from "@/src/game/rng";
 import { haptic } from "@/src/haptics";
+import { playSfx } from "@/src/sound";
 import { DailyBonuses } from "@/src/components/DailyBonuses";
 import { DailyContracts } from "@/src/components/Contracts";
 import { FERRYMAN_SEED, weekendEvent } from "@/src/game/generator";
@@ -67,6 +68,7 @@ export default function Home() {
 
   const openMode = (mode: string) => {
     haptic("light", settings.haptics);
+    playSfx("pin", settings.sound, 0.7);
     router.push(mode === "shift" ? "/shift-setup" : `/game?mode=${mode}`);
   };
 
