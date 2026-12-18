@@ -1,7 +1,7 @@
 // Player progress (XP, bests, lifetime totals). Plain data, no React, so the
 // cloud merge and tools/sim.ts can use it.
 import type { Mode, RunSummary } from "../game/types";
-import { nextStreak } from "../game/daily";
+import { nextStreak, streakBonusDay } from "../game/daily";
 import { CAREER_LENGTH } from "../game/career";
 import { applyContracts, ContractState } from "../game/contracts";
 
@@ -195,4 +195,10 @@ export function applyRun(p0: Progress, summary: RunSummary, xpGain: number, toda
     ferrymanCaught: !!p.ferrymanCaught || (summary.caught?.ferryman ?? 0) > 0,
     obsidianKept: !!p.obsidianKept,
   };
+}
+
+/** 1.0: this run is a streak's 7th (14th, 21st…) Daily Rush, so its XP doubles. */
+export function dailyStreakBonus(p: Progress, summary: RunSummary): boolean {
+  const newDailyDay = summary.mode === "daily" && !!summary.dayKey && summary.dayKey !== p.lastDailyDay;
+  return newDailyDay && streakBonusDay(nextStreak(p.lastDailyDay, p.dailyStreak ?? 0, summary.dayKey as string));
 }

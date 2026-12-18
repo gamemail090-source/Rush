@@ -1,23 +1,21 @@
 import React, { useEffect, useRef } from "react";
-import { Image, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { Txt } from "@/src/components/Txt";
-import { Icon, MdiName } from "@/src/components/Icon";
+import { Icon } from "@/src/components/Icon";
 import { Panel } from "@/src/components/Panel";
 import { usePlayer } from "@/src/state/player";
-import { MODES, MODE_ORDER } from "@/src/game/modes";
-import { levelInfo, playerTier, rankedTier } from "@/src/game/scoring";
+import { levelInfo, playerTier } from "@/src/game/scoring";
 import { TierBadge } from "@/src/components/TierBadge";
 import { todayKey } from "@/src/game/rng";
 import { haptic } from "@/src/haptics";
 import { DailyBonuses } from "@/src/components/DailyBonuses";
 import { DailyContracts } from "@/src/components/Contracts";
-import { liveStreak, medalFor } from "@/src/game/daily";
-import { WEEKEND_EVENTS, weekendEvent } from "@/src/game/generator";
+import { FERRYMAN_SEED, weekendEvent } from "@/src/game/generator";
 import { holidayCrossers, holidayDaysLeft, holidayKey, isHoliday } from "@/src/game/holiday";
-import { careerMonth, careerNext, CAREER_LENGTH } from "@/src/game/career";
+import { careerMonth, careerNext } from "@/src/game/career";
 import { weeklyDirectiveInfo } from "@/src/game/directive";
 import { seasonKey } from "@/src/state/progress";
 import { seasonDaysLeft, seasonShort } from "@/src/game/season";
@@ -25,18 +23,24 @@ import { pagesAt } from "@/src/game/book";
 import { cardsFound, lastJobOpen } from "@/src/game/forger";
 import { showRateButton } from "@/src/game/reviewPolicy";
 import { openStorePage, shareApp } from "@/src/review";
-import { PlayerBanner } from "@/src/components/PlayerBanner";
-import { effectiveCard } from "@/src/game/locker";
 import { NATIONS } from "@/src/game/data";
+import { useGraphics } from "@/src/fx/useGraphics";
+import { useReduceMotion } from "@/src/graphics";
+import { wireItems } from "@/src/game/wire";
+import { postcardFor } from "@/src/game/postcards";
+import { ledgerPagesFound } from "@/src/game/ferryman";
+import { FORGER_SEED } from "@/src/game/faces";
+import { MinistryWire } from "@/src/components/home/MinistryWire";
+import { DailyPoster } from "@/src/components/home/DailyPoster";
+import { BrassNav, CareerCard, ModePoster, PostcardCard, RankedLadder } from "@/src/components/home/HomeCards";
 
 export default function Home() {
   const styles = useStyles();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { ready, progress, trainingDone, settings, supporter, cosmetics, review, noteReview } = usePlayer();
+  const { ready, progress, trainingDone, settings, supporter, review, noteReview } = usePlayer();
   const showRate = showRateButton(review, progress.runs ?? 0, Date.now());
-  const myCard = effectiveCard(cosmetics, { progress, supporter });
   const routedTraining = useRef(false);
 
   useEffect(() => {
@@ -56,7 +60,6 @@ export default function Home() {
   const holidayNext = [25, 100, 250, 500].find((n) => holidayAll < n);
   const season = seasonKey(today);
   const seasonBest = progress.seasons[season] ?? 0;
-  const careerStarsTotal = progress.career.reduce((t, x) => t + (x || 0), 0);
   const careerDone = progress.career.every((x) => x > 0);
   const stamps = pagesAt(progress.nations, NATIONS, 0);
 
@@ -65,279 +68,250 @@ export default function Home() {
     router.push(mode === "shift" ? "/shift-setup" : `/game?mode=${mode}`);
   };
 
+  const gfx = useGraphics();
+  const still = useReduceMotion();
+  const wire = wireItems(progress, today);
+  const postcard = postcardFor(progress.regulars, today);
+  const month = careerMonth(careerNext(progress.career));
+  const secondMonth = month.index >= 1;
+  const todays = progress.dailyBest && progress.dailyBest.date === today ? progress.dailyBest.score : null;
+  const directive = weeklyDirectiveInfo(today);
+  const tierI = playerTier(progress);
+
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <ScrollView
-        contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Title */}
-        <View style={styles.titleBlock}>
-          <View style={styles.titleRow}>
-            <Image source={require("../assets/images/logo-terminal.png")} style={{ width: 38, height: 38 }} accessibilityIgnoresInvertColors />
-            <Txt variant="display" weight={700} size={34} uppercase color={colors.onSurface} letterSpacing={2}>
+      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl, gap: 16 }} showsVerticalScrollIndicator={false}>
+        {/* Masthead and the inspector's card */}
+        <View style={styles.masthead}>
+          <View style={{ flex: 1 }}>
+            <Txt variant="type" weight={700} size={12} color={colors.brass} letterSpacing={4}>
               CHECKPOINT
             </Txt>
-          </View>
-          <View style={styles.subBadge}>
-            <Txt variant="display" weight={700} size={14} uppercase color={colors.onBrand} letterSpacing={3}>
+            <Txt variant="poster" weight={700} size={52} color={colors.posterCream} letterSpacing={2} style={{ lineHeight: 56 }}>
               RUSH
             </Txt>
-          </View>
-          <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary} letterSpacing={1} style={{ marginTop: 4 }}>
-            MINISTRY OF ADMISSION · KESTRIAN BORDER
-          </Txt>
-        </View>
-
-        {/* Holiday Rush (Dec 18 to Jan 2) */}
-        {holiday && (
-          <Pressable testID="holiday-card" onPress={() => router.push("/commendations")}>
-            <Panel title="HOLIDAY RUSH" icon="pine-tree" tone="amber">
-              <Txt variant="display" weight={700} size={15} color={colors.onSurface}>
-                Snow at Greygate. Lights on the booth.
-              </Txt>
-              <Txt variant="mono" weight={400} size={11} color={colors.onSurfaceSecondary} style={{ marginTop: 4 }}>
-                Every crosser you process until Jan 2 counts toward four holiday rewards for your card.
-              </Txt>
-              <Txt variant="mono" weight={700} size={11} color={colors.brand} style={{ marginTop: 6 }}>
-                {holidayNow} PROCESSED THIS SEASON{holidayNext ? ` · NEXT REWARD AT ${holidayNext}` : " · ALL REWARDS EARNED"} · {holidayDaysLeft(today)} DAYS LEFT
-              </Txt>
-            </Panel>
-          </Pressable>
-        )}
-
-        {/* Inspector badge */}
-        <Panel title="INSPECTOR FILE" icon="card-account-details-outline" tone="amber" testID="inspector-panel">
-          <Pressable testID="home-card" onPress={() => router.push("/locker")} style={{ marginBottom: spacing.sm }}>
-            <PlayerBanner card={myCard} name="YOUR CARD" right={<Icon name="chevron-right" size={20} color="#FFFFFF" />} />
-          </Pressable>
-          <View style={styles.badgeRow}>
-            <View style={styles.levelBox}>
-              <Txt variant="mono" weight={700} size={26} color={colors.brand}>
-                {lvl.level}
-              </Txt>
-              <Txt variant="display" weight={600} size={9} uppercase color={colors.onSurfaceTertiary} letterSpacing={1}>
-                SERVICE
-              </Txt>
+            <View style={{ flexDirection: "row", gap: 3, marginTop: 2 }}>
+              {["#D4483C", "#EFE7D3", "#C08A2B", "#3F7A4A", "#2B4C7E"].map((c) => (
+                <View key={c} style={{ width: 20, height: 5, backgroundColor: c }} />
+              ))}
             </View>
-            <View style={styles.badgeMeta}>
-              {/* Rank comes from Ranked only */}
-              <View style={styles.badgeLine}>
-                <TierBadge index={playerTier(progress)} />
+            <Txt variant="type" weight={400} size={9} color={colors.screenDim} letterSpacing={1} style={{ marginTop: 6 }}>
+              MINISTRY OF ADMISSION · KESTRIAN BORDER
+            </Txt>
+          </View>
+          <Pressable testID="home-card" onPress={() => router.push("/locker")} style={styles.idCard}>
+            <View testID="inspector-panel" style={{ gap: 5 }}>
+              <Txt variant="poster" weight={700} size={12} color={colors.posterInk} letterSpacing={1} numberOfLines={1}>
+                {lvl.title.toUpperCase()}
+              </Txt>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <TierBadge index={tierI} size="sm" />
                 {supporter && (
                   <View style={styles.supporterChip} testID="supporter-chip">
-                    <Icon name="seal-variant" size={11} color={colors.onBrand} />
-                    <Txt variant="display" weight={700} size={9} uppercase color={colors.onBrand} letterSpacing={1}>
-                      SUPPORTER
-                    </Txt>
+                    <Icon name="seal-variant" size={10} color={colors.onBrand} />
                   </View>
                 )}
               </View>
+              <Txt variant="type" weight={700} size={10} color={colors.posterInk}>
+                SERVICE LV {lvl.level}
+              </Txt>
               <View style={styles.xpTrack}>
                 <View style={[styles.xpFill, { width: `${Math.round(lvl.progress * 100)}%` }]} />
               </View>
-              <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary}>
+              <Txt variant="type" weight={400} size={9} color="#5B4A2E">
                 {lvl.into}/{lvl.span} XP
               </Txt>
+              <Txt variant="type" weight={700} size={9} color={colors.posterRed}>
+                YOUR CARD ›
+              </Txt>
+            </View>
+          </Pressable>
+        </View>
+
+        <MinistryWire items={wire} moving={gfx === "full" && !still} />
+
+        <View style={{ paddingHorizontal: spacing.lg, gap: 18 }}>
+          {/* Holiday Rush (Dec 18 to Jan 2) */}
+          {holiday && (
+            <Pressable testID="holiday-card" onPress={() => router.push("/commendations")}>
+              <Panel title="HOLIDAY RUSH" icon="pine-tree" tone="amber">
+                <Txt variant="display" weight={700} size={15} color={colors.onSurface}>
+                  Snow at Greygate. Lights on the booth.
+                </Txt>
+                <Txt variant="mono" weight={400} size={11} color={colors.onSurfaceSecondary} style={{ marginTop: 4 }}>
+                  Every crosser you process until Jan 2 counts toward four holiday rewards for your card.
+                </Txt>
+                <Txt variant="mono" weight={700} size={11} color={colors.brand} style={{ marginTop: 6 }}>
+                  {holidayNow} PROCESSED THIS SEASON{holidayNext ? ` · NEXT REWARD AT ${holidayNext}` : " · ALL REWARDS EARNED"} · {holidayDaysLeft(today)} DAYS LEFT
+                </Txt>
+              </Panel>
+            </Pressable>
+          )}
+
+          <DailyPoster
+            today={today}
+            best={progress.best.daily ?? 0}
+            todayScore={todays}
+            lastDailyDay={progress.lastDailyDay}
+            streak={progress.dailyStreak ?? 0}
+            event={event}
+            onPress={() => openMode("daily")}
+          />
+
+          <View style={{ flexDirection: "row", gap: 14 }}>
+            <CareerCard
+              title={secondMonth ? "THE FERRYMAN" : "THE FORGER"}
+              line={careerDone ? `${month.name.toUpperCase()} · COMPLETE` : `${month.name.toUpperCase()} · DAY ${month.day}`}
+              sub={
+                secondMonth
+                  ? progress.ferrymanCaught
+                    ? "Caught. Senior Inspector."
+                    : `Ledger · ${ledgerPagesFound(progress.ringCaught ?? 0)} of 8 pages`
+                  : progress.forgerFinale
+                    ? "Caught. Case closed."
+                    : lastJobOpen(progress.forgersCaught)
+                      ? "His Last Job is open"
+                      : `Calling cards · ${cardsFound(progress.forgersCaught)} of 5`
+              }
+              faceSeed={secondMonth ? FERRYMAN_SEED : FORGER_SEED}
+              onPress={() => router.push("/career")}
+            />
+            <View style={{ flex: 1, gap: 12 }}>
+              <ModePoster
+                testID="mode-rush"
+                kicker="90 SECONDS"
+                title="RUSH"
+                note={(progress.best.rush ?? 0) > 0 ? `Best · ${progress.best.rush}` : "New rules every day"}
+                tone="cream"
+                tilt={1.5}
+                onPress={() => openMode("rush")}
+              >
+                <View testID="directive-tag" style={{ marginTop: 4 }}>
+                  <Txt variant="type" weight={700} size={9} color={colors.posterRed} numberOfLines={2}>
+                    THIS WEEK · {directive.title}
+                  </Txt>
+                </View>
+              </ModePoster>
+              <ModePoster
+                testID="mode-shift"
+                kicker="YOUR RULES"
+                title="SHIFT"
+                note={(progress.best.shift ?? 0) > 0 ? `Best · ${progress.best.shift}` : "Ten cases, your settings"}
+                tone="green"
+                tilt={-1}
+                onPress={() => openMode("shift")}
+              />
             </View>
           </View>
-          <View style={styles.statsRow}>
-            <Stat label="BEST RANKED" value={`${progress.best.ranked ?? 0}`} />
-            <Stat label="BEST RUSH" value={`${progress.best.rush ?? 0}`} />
-            <Stat label="PROCESSED" value={`${progress.processed}`} />
-          </View>
-        </Panel>
 
-        {/* 0.5: today's contracts */}
-        <DailyContracts state={progress.contracts} day={todayKey()} />
+          <RankedLadder
+            best={progress.best.ranked ?? 0}
+            seasonLine={`${seasonShort(season)} SEASON · ${seasonDaysLeft(today)} DAYS LEFT${seasonBest > 0 ? ` · BEST ${seasonBest}` : ""}`}
+            onPress={() => openMode("ranked")}
+          />
 
-        {/* Modes */}
-        <View style={{ gap: spacing.sm }}>
-          <Txt variant="display" weight={600} size={12} uppercase color={colors.onSurfaceTertiary} letterSpacing={2}>
-            SELECT DUTY
-          </Txt>
-          {MODE_ORDER.map((m) => {
-            const cfg = MODES[m];
-            const best = progress.best[m] ?? 0;
-            const isDaily = m === "daily";
-            const isRanked = m === "ranked";
-            const isHero = m === "rush";
-            const tier = isRanked && best > 0 ? rankedTier(best) : null;
-            return (
-              <Pressable key={m} testID={`mode-${m}`} onPress={() => openMode(m)} style={[styles.modeCard, isHero && styles.heroCard]}>
-                <View style={[styles.modeIcon, (isHero || isDaily || isRanked) && { borderColor: colors.brand }, isHero && styles.heroIcon]}>
-                  <Icon name={cfg.icon as MdiName} size={isHero ? 30 : 22} color={isHero || isDaily || isRanked ? colors.brand : colors.onSurface} />
-                </View>
-                <View style={styles.modeBody}>
-                  <Txt variant="display" weight={700} size={isHero ? 28 : 18} uppercase color={isHero ? colors.brand : colors.onSurface} letterSpacing={1}>
-                    {cfg.label}
-                  </Txt>
-                  <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary} letterSpacing={0.5}>
-                    {isDaily ? `${cfg.desc} · ${today}` : cfg.desc}
-                  </Txt>
-                  {isDaily && event && (
-                    <View style={styles.tierTag} testID="weekend-tag">
-                      <Icon name={WEEKEND_EVENTS[event].icon as MdiName} size={11} color={colors.warning} />
-                      <Txt variant="display" weight={700} size={10} uppercase color={colors.warning} letterSpacing={1}>
-                        WEEKEND · {WEEKEND_EVENTS[event].name}
-                      </Txt>
-                    </View>
-                  )}
-                  {m === "rush" && (
-                    <View style={styles.tierTag} testID="directive-tag">
-                      <Icon name="file-document-alert-outline" size={11} color={colors.warning} />
-                      <Txt variant="display" weight={700} size={10} uppercase color={colors.warning} letterSpacing={1} style={{ flexShrink: 1 }}>
-                        THIS WEEK · {weeklyDirectiveInfo(today).title}: {weeklyDirectiveInfo(today).text}
-                      </Txt>
-                    </View>
-                  )}
-                  {isRanked && (
-                    <View style={styles.tierTag} testID="season-tag">
-                      <Icon name="calendar-star" size={11} color={colors.onSurfaceTertiary} />
-                      <Txt variant="display" weight={700} size={10} uppercase color={colors.onSurfaceTertiary} letterSpacing={1}>
-                        SEASON {seasonShort(season)} · BEST {seasonBest} · {seasonDaysLeft(today)} DAYS LEFT
-                      </Txt>
-                    </View>
-                  )}
-                  {isDaily &&
-                    (() => {
-                      const todays = progress.dailyBest && progress.dailyBest.date === today ? progress.dailyBest.score : null;
-                      const m = todays !== null ? medalFor(todays) : null;
-                      const streak = liveStreak(progress.lastDailyDay, progress.dailyStreak ?? 0, today);
-                      if (todays === null && streak === 0) return null;
-                      return (
-                        <View style={styles.tierTag} testID="daily-status">
-                          {todays !== null && (
-                            <>
-                              <Icon name={(m ? m.icon : "medal-outline") as MdiName} size={11} color={m ? m.color : colors.onSurfaceTertiary} />
-                              <Txt variant="display" weight={700} size={10} uppercase color={m ? m.color : colors.onSurfaceTertiary} letterSpacing={1}>
-                                {m ? `${m.label} TODAY` : "PLAYED TODAY"}
-                              </Txt>
-                            </>
-                          )}
-                          {streak > 0 && (
-                            <>
-                              <Icon name="fire" size={11} color={colors.amber} />
-                              <Txt variant="display" weight={700} size={10} uppercase color={colors.amber} letterSpacing={1}>
-                                {streak}-DAY STREAK
-                              </Txt>
-                            </>
-                          )}
-                        </View>
-                      );
-                    })()}
-                  {tier && (
-                    <View style={styles.tierTag}>
-                      <Icon name={tier.icon as MdiName} size={11} color={tier.color} />
-                      <Txt variant="display" weight={700} size={10} uppercase color={tier.color} letterSpacing={1}>
-                        {tier.name} TIER
-                      </Txt>
-                    </View>
-                  )}
-                </View>
-                <View style={styles.modeRight}>
-                  {best > 0 && (
-                    <Txt variant="mono" weight={700} size={13} color={colors.brand}>
-                      {best}
-                    </Txt>
-                  )}
-                  <Icon name="chevron-right" size={22} color={colors.onSurfaceTertiary} />
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {/* The First Month and the nation book */}
-        <View style={styles.extraRow}>
-          <Pressable testID="nav-career" onPress={() => router.push("/career")} style={styles.extraCard}>
-            <Icon name="calendar-month-outline" size={22} color={colors.brand} />
-            <Txt variant="display" weight={700} size={15} uppercase color={colors.onSurface} letterSpacing={1}>
-              {careerMonth(careerNext(progress.career)).index === 0 ? "THE FIRST MONTH" : "THE SECOND MONTH"}
-            </Txt>
-            <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary}>
-              {careerDone ? `COMPLETE · ${careerStarsTotal}/${CAREER_LENGTH * 3} ★` : `DAY ${careerMonth(careerNext(progress.career)).day} OF 30 · ${careerStarsTotal} ★`}
-            </Txt>
-          </Pressable>
-          <Pressable testID="nav-book" onPress={() => router.push("/book")} style={styles.extraCard}>
-            <Icon name="book-account-outline" size={22} color={colors.brand} />
-            <Txt variant="display" weight={700} size={15} uppercase color={colors.onSurface} letterSpacing={1}>
-              NATION BOOK
-            </Txt>
-            <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary}>
-              {stamps}/{NATIONS.length} STAMPED ·{" "}
-              {progress.forgerFinale ? "FORGER CAUGHT" : lastJobOpen(progress.forgersCaught) ? "LAST JOB OPEN" : `CARDS ${cardsFound(progress.forgersCaught)}/5`}
-            </Txt>
-          </Pressable>
-        </View>
-
-        <DailyBonuses />
-
-        {/* Footer links */}
-        <View style={styles.footerRow}>
-          <FooterBtn icon="trophy-outline" label="RANKS" onPress={() => router.push("/leaderboard")} testID="nav-leaderboard" />
-          <FooterBtn icon="wardrobe-outline" label="LOCKER" onPress={() => router.push("/locker")} testID="nav-locker" />
-          <FooterBtn icon="school-outline" label="TUTORIAL" onPress={() => router.push("/game?mode=career&day=1&guided=1")} testID="nav-tutorial" />
-          <FooterBtn icon="share-variant-outline" label="SHARE" onPress={shareApp} testID="nav-share" />
-          <FooterBtn icon="cog-outline" label="SETTINGS" onPress={() => router.push("/settings")} testID="nav-settings" />
-        </View>
-
-        {showRate && (
-          <View style={styles.rateRow} testID="rate-prompt">
-            <Pressable
-              testID="rate-app"
-              onPress={() => {
-                noteReview("rated");
-                openStorePage();
-              }}
-              style={styles.rateBtn}
-            >
-              <Icon name="star" size={18} color={colors.amber} />
-              <Txt variant="display" weight={700} size={13} uppercase color={colors.onSurface} letterSpacing={1}>
-                RATE CHECKPOINT: RUSH
+          <View style={{ flexDirection: "row", gap: 12 }}>
+            <ModePoster
+              testID="mode-practice"
+              kicker="NO CLOCK"
+              title="PRACTICE"
+              note="Answers on request"
+              tone="blue"
+              tilt={-0.8}
+              onPress={() => openMode("practice")}
+            />
+            <Pressable testID="nav-book" onPress={() => router.push("/book")} style={styles.bookCard}>
+              <Icon name="book-account-outline" size={22} color={colors.posterInk} />
+              <Txt variant="poster" weight={700} size={17} color={colors.posterInk} letterSpacing={1}>
+                NATION BOOK
+              </Txt>
+              <Txt variant="type" weight={700} size={10} color="#5B4A2E">
+                {stamps}/{NATIONS.length} STAMPED
               </Txt>
             </Pressable>
-            <Pressable testID="rate-hide" onPress={() => noteReview("hidden")} hitSlop={10} style={{ padding: 6 }}>
-              <Icon name="close" size={16} color={colors.onSurfaceTertiary} />
+          </View>
+
+          {postcard && <PostcardCard card={postcard} />}
+
+          {/* 0.5: today's contracts */}
+          <DailyContracts state={progress.contracts} day={today} />
+
+          <DailyBonuses />
+
+          {showRate && (
+            <View style={styles.rateRow} testID="rate-prompt">
+              <Pressable
+                testID="rate-app"
+                onPress={() => {
+                  noteReview("rated");
+                  openStorePage();
+                }}
+                style={styles.rateBtn}
+              >
+                <Icon name="star" size={18} color={colors.amber} />
+                <Txt variant="display" weight={700} size={13} uppercase color={colors.onSurface} letterSpacing={1}>
+                  RATE CHECKPOINT: RUSH
+                </Txt>
+              </Pressable>
+              <Pressable testID="rate-hide" onPress={() => noteReview("hidden")} hitSlop={10} style={{ padding: 6 }}>
+                <Icon name="close" size={16} color={colors.onSurfaceTertiary} />
+              </Pressable>
+            </View>
+          )}
+
+          <View style={styles.smallLinks}>
+            <Pressable testID="nav-tutorial" onPress={() => router.push("/game?mode=career&day=1&guided=1")} hitSlop={8}>
+              <Txt variant="type" weight={700} size={11} color={colors.posterCream}>▸ GUIDED FIRST SHIFT</Txt>
+            </Pressable>
+            <Pressable testID="nav-share" onPress={shareApp} hitSlop={8}>
+              <Txt variant="type" weight={700} size={11} color={colors.posterCream}>▸ SHARE THE GAME</Txt>
             </Pressable>
           </View>
-        )}
-
+        </View>
       </ScrollView>
-    </View>
-  );
-}
 
-function Stat({ label, value }: { label: string; value: string }) {
-  const styles = useStyles();
-  const { colors } = useTheme();
-  return (
-    <View style={styles.statCell}>
-      <Txt variant="mono" weight={700} size={16} color={colors.onSurface}>
-        {value}
-      </Txt>
-      <Txt variant="display" weight={600} size={9} uppercase color={colors.onSurfaceTertiary} letterSpacing={1}>
-        {label}
-      </Txt>
+      <View style={{ paddingBottom: insets.bottom, backgroundColor: colors.brassDark }}>
+        <BrassNav
+          items={[
+            { icon: "wardrobe-outline", label: "LOCKER", onPress: () => router.push("/locker"), testID: "nav-locker" },
+            { icon: "trophy-outline", label: "RANKS", onPress: () => router.push("/leaderboard"), testID: "nav-leaderboard" },
+            { icon: "calendar-month-outline", label: "MONTH", onPress: () => router.push("/career"), testID: "nav-month" },
+            { icon: "cog-outline", label: "SETTINGS", onPress: () => router.push("/settings"), testID: "nav-settings" },
+          ]}
+        />
+      </View>
     </View>
-  );
-}
-
-function FooterBtn({ icon, label, onPress, testID }: { icon: MdiName; label: string; onPress: () => void; testID: string }) {
-  const styles = useStyles();
-  const { colors } = useTheme();
-  return (
-    <Pressable testID={testID} onPress={onPress} style={styles.footerBtn}>
-      <Icon name={icon} size={20} color={colors.brand} />
-      <Txt variant="display" weight={600} size={11} uppercase color={colors.onSurface} letterSpacing={1}>
-        {label}
-      </Txt>
-    </Pressable>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.wall },
+  masthead: { flexDirection: "row", alignItems: "flex-start", gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  idCard: {
+    width: 148,
+    backgroundColor: colors.posterCream,
+    padding: 9,
+    transform: [{ rotate: "2deg" }],
+    shadowColor: "#000",
+    shadowOpacity: 0.45,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 5,
+  },
+  bookCard: {
+    flex: 1,
+    backgroundColor: "#E6D7B4",
+    padding: 11,
+    gap: 4,
+    justifyContent: "center",
+    transform: [{ rotate: "1.2deg" }],
+    shadowColor: "#000",
+    shadowOpacity: 0.45,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 5,
+  },
+  smallLinks: { flexDirection: "row", justifyContent: "space-between", paddingTop: spacing.xs },
   titleBlock: { alignItems: "flex-start", marginTop: spacing.sm },
   titleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   subBadge: {

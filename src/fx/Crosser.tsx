@@ -9,7 +9,6 @@
 // glance about and sweat. LOW keeps only a gentle breath. Cosmetic only.
 
 import React, { useEffect } from "react";
-import { View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,

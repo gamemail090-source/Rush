@@ -546,7 +546,10 @@ export default function Results() {
           {(summary.snaps ?? 0) > 0 && <ReceiptLine label="SNAP CALLS" value={`${summary.snaps}`} />}
           {summary.perfectBonus > 0 && <ReceiptLine label="PERFECT BONUS" value={`+${summary.perfectBonus}`} />}
           <DottedRule />
-          <ReceiptLine label={summary.xpBoosted ? "XP EARNED · OVERTIME ×2" : "XP EARNED"} value={`+${summary.xpEarned}`} />
+          <ReceiptLine
+            label={["XP EARNED", summary.xpStreakBonus && "DAY 7 ×2", summary.xpBoosted && "OVERTIME ×2"].filter(Boolean).join(" · ")}
+            value={`+${summary.xpEarned}`}
+          />
           {(summary.contractXp ?? 0) > 0 && <ReceiptLine label="CONTRACTS" value={`+${summary.contractXp}`} />}
           <DottedRule />
           <Txt variant="mono" weight={400} size={9} color={colors.onSurfaceInverse} style={{ opacity: 0.6, textAlign: "center", marginTop: spacing.xs }}>

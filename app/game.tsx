@@ -282,7 +282,7 @@ export default function Game() {
     if (guided) markTrainingDone();
     const awarded = recordRun(summary);
     setLastCases(run.cases, kit);
-    setLastRun({ ...summary, xpEarned: awarded.xp, xpBoosted: awarded.boosted, earned: awarded.earned, contracts: awarded.contracts, contractXp: awarded.contractXp });
+    setLastRun({ ...summary, xpEarned: awarded.xp, xpBoosted: awarded.boosted, xpStreakBonus: awarded.streakBonus, earned: awarded.earned, contracts: awarded.contracts, contractXp: awarded.contractXp });
     router.replace("/results");
   }, [config, mode, today, recordRun, router, isCount, run, guided, markTrainingDone]);
 

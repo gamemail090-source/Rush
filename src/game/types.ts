@@ -219,6 +219,7 @@ export interface RunSummary {
   perfectShift: boolean;
   xpEarned: number;
   xpBoosted?: boolean; // Overtime Pay doubled it
+  xpStreakBonus?: boolean; // 1.0: a streak's 7th Daily doubled it
   dayKey: string | null;
   results: CaseResult[];
   snaps?: number; // Snap Calls this run

@@ -77,6 +77,9 @@ const dark = {
   posterCream: "#EFE3C4",
   posterInk: "#1E1A16",
   posterTeal: "#2F5D5A",
+  posterGreen: "#3F7A4A",
+  posterBlue: "#2B4C7E",
+  wall: "#24322D", // the guardroom wall behind the home screen's posters
 };
 
 export type ThemeColors = typeof dark;

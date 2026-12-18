@@ -16,6 +16,11 @@ import { betterThanPercent, liveStreak, medalFor, nextMedal, nextStreak, prevDay
 import { FORGER_SEED, lookKey, visibleDiff } from "../src/game/faces";
 import { cardsFound, FORGER_CARDS, lastJobOpen, newCards } from "../src/game/forger";
 import { resolveGraphics, GRAPHICS_MODES, graphicsNote } from "../src/game/graphicsLevel";
+import { streakWeek, streakBonusDay } from "../src/game/daily";
+import { dailyStreakBonus } from "../src/state/progress";
+import { wireItems } from "../src/game/wire";
+import { postcardFor, hasPostcards, POSTCARD_AFTER } from "../src/game/postcards";
+import { REGULARS } from "../src/game/regulars";
 import { ambience as ambienceFor, skyAt, weatherFor } from "../src/game/ambience";
 import { holidayCrossers, holidayDaysLeft, holidayKey, isHoliday } from "../src/game/holiday";
 import { BANNERS, decodeTag, DEFAULT_CARD, effectiveCard, effectiveStamp, EMBLEMS, encodeTag, FRAMES, ICONS, PAINTS, paintedBanner, STAMPS, TITLES, unlockedSet, unlockLabel } from "../src/game/locker";
@@ -1092,6 +1097,39 @@ check(ranked.unlock.includes("ranked_obsidian") && !ranked.unlock.includes("on_d
     check(resolveGraphics(m, { ...phone, skia: false }) === "low", `graphics: ${m} without Skia draws LOW`);
     check(graphicsNote(m, resolveGraphics(m, phone), phone).length > 10, `graphics: ${m} has a note`);
   }
+}
+
+// 1.0 home: the week strip and day-7 double XP, the Ministry wire, postcards.
+{
+  check(!streakBonusDay(0) && !streakBonusDay(6) && streakBonusDay(7) && streakBonusDay(14) && !streakBonusDay(15), "streak: every 7th day pays double");
+  const w0 = streakWeek(null, 0, "2027-03-10");
+  check(w0.filled === 0 && !w0.playedToday && !w0.todayIsBonus, "streak week: nothing played");
+  const w6 = streakWeek("2027-03-09", 6, "2027-03-10");
+  check(w6.filled === 6 && w6.todayIsBonus, `streak week: six done, today pays double (${JSON.stringify(w6)})`);
+  const w7 = streakWeek("2027-03-10", 7, "2027-03-10");
+  check(w7.filled === 7 && w7.playedToday && !w7.todayIsBonus, "streak week: day 7 played fills the strip");
+  const w8 = streakWeek("2027-03-10", 8, "2027-03-11");
+  check(w8.filled === 1 && !w8.todayIsBonus, "streak week: a new week starts after day 7");
+  const wBroken = streakWeek("2027-03-05", 6, "2027-03-10");
+  check(wBroken.filled === 0, "streak week: a broken streak empties the strip");
+  const base = { ...DEFAULT_PROGRESS, lastDailyDay: "2027-03-09", dailyStreak: 6 };
+  const daily = { mode: "daily", dayKey: "2027-03-10" } as unknown as RunSummary;
+  check(dailyStreakBonus(base, daily), "streak: the 7th Daily gets double XP");
+  check(!dailyStreakBonus({ ...base, lastDailyDay: "2027-03-10", dailyStreak: 7 }, daily), "streak: a second Daily on day 7 doesn't double again");
+  check(!dailyStreakBonus(base, { mode: "rush", dayKey: "2027-03-10" } as unknown as RunSummary), "streak: only the Daily Rush doubles");
+  check(!dailyStreakBonus({ ...base, lastDailyDay: "2027-03-07" }, daily), "streak: a broken streak restarts at day 1");
+
+  for (const day of ["2026-12-19", "2027-03-10", "2027-06-02"]) {
+    const items = wireItems(DEFAULT_PROGRESS, day);
+    check(items.length >= 5 && items.every((x) => x.length > 8 && !/megacity|undefined|NaN/i.test(x)), `wire: ${day} reads right`);
+  }
+  check(wireItems(DEFAULT_PROGRESS, "2026-12-19").some((x) => x.startsWith("HOLIDAY RUSH")), "wire: Holiday Rush on the wire in December");
+
+  check(postcardFor(undefined, "2027-03-10") === null, "postcards: nobody writes before you've met them");
+  check(postcardFor({ sokol: POSTCARD_AFTER - 1 }, "2027-03-10") === null, "postcards: not before enough right calls");
+  const pc = postcardFor({ sokol: POSTCARD_AFTER }, "2027-03-10");
+  check(!!pc && pc.regular.id === "sokol" && /Mila/.test(pc.text), "postcards: Mila writes after enough right calls");
+  check(REGULARS.every((r) => hasPostcards(r.id)), "postcards: every regular has cards");
 }
 
 // A perfect 90 s Rush at ~2.5 s per crosser should land around 36.

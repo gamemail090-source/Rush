@@ -53,3 +53,19 @@ export function betterThanPercent(rank: number, total: number): number | null {
   if (!(total >= 10) || !(rank >= 1) || rank > total) return null;
   return Math.max(0, Math.min(99, Math.floor(((total - rank) / total) * 100)));
 }
+
+// 1.0: the week strip on the Daily Rush poster. Every 7th day of a streak
+// (7, 14, 21…) the Daily pays double XP. XP only: scores and boards unchanged.
+export const STREAK_BONUS_EVERY = 7;
+
+export function streakBonusDay(streak: number): boolean {
+  return streak > 0 && streak % STREAK_BONUS_EVERY === 0;
+}
+
+/** The poster's 7 boxes: how many are filled, whether today is done, and whether today's Daily would pay double. */
+export function streakWeek(lastDay: string | null, streak: number, today: string): { filled: number; playedToday: boolean; todayIsBonus: boolean } {
+  const live = liveStreak(lastDay, streak, today);
+  const playedToday = lastDay === today;
+  if (playedToday) return { filled: ((live - 1) % STREAK_BONUS_EVERY) + 1, playedToday, todayIsBonus: false };
+  return { filled: live % STREAK_BONUS_EVERY, playedToday, todayIsBonus: streakBonusDay(live + 1) };
+}

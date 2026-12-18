@@ -4,7 +4,7 @@ import { storage } from "@/src/storage";
 import { DEFAULT_SHIFT_RULES, RunSummary, ShiftRules } from "@/src/game/types";
 import { Cosmetics, DEFAULT_COSMETICS } from "@/src/cosmetics";
 import { todayKey } from "@/src/game/rng";
-import { applyRun, DEFAULT_PROGRESS, Progress, withDefaults } from "@/src/state/progress";
+import { applyRun, dailyStreakBonus, DEFAULT_PROGRESS, Progress, withDefaults } from "@/src/state/progress";
 import { newlyEarned } from "@/src/game/commendations";
 import { DEFAULT_REVIEW, ReviewState } from "@/src/game/reviewPolicy";
 import {
@@ -100,7 +100,7 @@ interface PlayerContextValue {
   setCosmetics: (c: Partial<Cosmetics>) => void;
   setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
   /** Records a finished run; returns the XP actually awarded (Overtime doubles it). */
-  recordRun: (summary: RunSummary) => { xp: number; boosted: boolean; earned: string[]; contracts: string[]; contractXp: number };
+  recordRun: (summary: RunSummary) => { xp: number; boosted: boolean; streakBonus: boolean; earned: string[]; contracts: string[]; contractXp: number };
   markTrainingDone: () => void;
   setSupporter: (owned: boolean) => void;
   /** Call after any ad finished showing (resets the 2-5 run gap). */
@@ -292,7 +292,9 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     (summary: RunSummary) => {
       const s = ref.current;
       const p = s.progress;
-      const xpAward = boostedXp(s.boosts, summary.xpEarned);
+      // 1.0: a streak's 7th Daily pays double XP (before any Overtime boost)
+      const streakBonus = dailyStreakBonus(p, summary);
+      const xpAward = boostedXp(s.boosts, streakBonus ? summary.xpEarned * 2 : summary.xpEarned);
       const day = todayKey();
       const next = applyRun(p, summary, xpAward.xp, day);
       persist({
@@ -305,7 +307,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       const before = contractsOn(p.contracts, day).done;
       const contracts = (next.contracts?.done ?? []).filter((id) => !before.includes(id));
       const contractXp = next.xp - p.xp - xpAward.xp;
-      return { xp: xpAward.xp, boosted: xpAward.boosted, earned: newlyEarned(p, next).map((c) => c.id), contracts, contractXp };
+      return { xp: xpAward.xp, boosted: xpAward.boosted, streakBonus, earned: newlyEarned(p, next).map((c) => c.id), contracts, contractXp };
     },
     [persist],
   );
