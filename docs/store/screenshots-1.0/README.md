@@ -17,3 +17,7 @@ Upload in this order: Play shows the first three in search results.
 Play rules checked: no rankings or "free"/"best" claims, no other games named, no player quotes. Play Console → Grow → Store presence → Main store listing → Phone screenshots (replace the current set). Tablet screenshots can reuse the same files.
 
 To remake: export the web build, capture the raw 390×844 @2x screens into a folder with the file names above (booth, forgery, home, career, share, locker, comm), then run `python3 tools/make_store_shots.py <raw folder> docs/store/screenshots-1.0` from the repo root.
+
+## Feature graphic
+
+`../feature-graphic-1.0-1024x500.png`: the Ministry poster beside the booth window at night (made by `tools/make_feature_1_0.py` from the booth capture). Upload at the 1.0 release in Main store listing → Feature graphic.
