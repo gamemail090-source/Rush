@@ -902,6 +902,7 @@ export default function Game() {
             bribe={!heldFace && !!gc.bribe}
             rushHour={rushHour}
             holdNext={!config.fast}
+            photo={!heldFace && gc.hasPhoto ? gc.photoSeed : null}
             date={(() => {
               // The active rule set's date (Ranked's rule changes bring a new one).
               const [d, m, y] = activeBulletin.dateLabel.split(".").map(Number);

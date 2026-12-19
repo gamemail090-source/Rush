@@ -5,7 +5,7 @@
 // Everything here is cosmetic: it never changes scores, so boards stay fair.
 import React, { useEffect } from "react";
 import { useWindowDimensions, View } from "react-native";
-import Animated, { Easing, FadeIn, SlideInRight, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, SlideInDown, SlideInRight, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { Txt } from "./Txt";
 import { Face, Reaction } from "./Face";
@@ -74,6 +74,9 @@ interface Props {
   // 1.0: untimed modes only: after an arrest the next crosser waits until the guards have gone.
   // Timed modes never hide the next face (the clock is running; Ranked can give 3 s a crosser).
   holdNext?: boolean;
+  // 1.0: the photo on their papers, held up to the glass beside the face. Shown for every
+  // crosser whose papers carry a photo, so it never gives an impostor away by appearing.
+  photo?: number | null;
 }
 
 /** The date plate on the window frame: the date to check every expiry against. */
@@ -96,7 +99,7 @@ function DatePlate({ date }: { date: { d: number; m: number; y: number } }) {
   );
 }
 
-export function BoothWindow({ caseId, seed, nervous, departing, queue, supervisor, wanted, ambience, date, regular, compact, bribe, rushHour, holdNext }: Props) {
+export function BoothWindow({ caseId, seed, nervous, departing, queue, supervisor, wanted, ambience, date, regular, compact, bribe, rushHour, holdNext, photo }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const level = useGraphics();
@@ -136,6 +139,19 @@ export function BoothWindow({ caseId, seed, nervous, departing, queue, superviso
         )}
         {departing && (
           <Departing key={departing.id} seed={departing.seed} reaction={departing.reaction} size={size} level={level} arrested={arresting} />
+        )}
+        {photo != null && !departing && !arresting && (
+          <Animated.View
+            key={`photo-${caseId}`}
+            entering={still ? FadeIn.duration(200) : SlideInDown.delay(220).duration(260)}
+            style={[styles.idPhoto, { width: Math.round(h * 0.3) + 8 }]}
+            testID="booth-photo"
+          >
+            <Face seed={photo} size={Math.round(h * 0.3)} />
+            <Txt variant="type" weight={700} size={7} color={colors.posterInk} letterSpacing={1}>
+              PHOTO
+            </Txt>
+          </Animated.View>
         )}
         {bribe && !departing && <BribeEnvelope key={`bribe-${caseId}`} h={h} still={still} />}
         {departing?.moment && w > 0 && <Moment key={`m-${departing.id}`} kind={departing.moment} w={w} h={h} gate={gate} guards={!!holdNext} />}
@@ -213,6 +229,25 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: "flex-end",
   },
   crosser: { alignItems: "center" },
+  // held to the glass at the right, above the date plate
+  idPhoto: {
+    position: "absolute",
+    right: 10,
+    bottom: 40,
+    alignItems: "center",
+    paddingTop: 4,
+    paddingBottom: 2,
+    backgroundColor: colors.posterCream,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: "#8A7A5A",
+    transform: [{ rotate: "4deg" }],
+    shadowColor: "#000",
+    shadowOpacity: 0.35,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
   plateWrap: { position: "absolute", right: 6, bottom: 6, maxWidth: "46%" },
   plate: {
     flexDirection: "row",
