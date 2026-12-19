@@ -16,6 +16,15 @@ Coordination with the other chats lives in the project's `claude/team-log.md`; t
 
 ---
 
+## 2026-12-18: 1.0 polish (branch `rush-1.0`)
+- **Slips:** pause, abandon and the ruling after a call are typed Ministry slips (`src/components/Slip.tsx`: `Slip`, `SlipText`, `SlipButton`), in fixed poster colours so they read on every desk and with High Contrast. Test IDs unchanged.
+- **Share card:** a Form 7-R run report with a red poster band and a round rubber-stamped medal or tier.
+- **Boot screen:** a Ministry poster pinned to the guardroom wall over the brass-edged terminal.
+- **The held-up photo:** every crosser whose papers carry a photo holds it up to the glass beside their face (`photo` prop on `BoothWindow`). It appears for every photo document, so it never gives an impostor away.
+- **Regulars wave** on arrival (FULL graphics, off with reduce motion). **Holiday Rush:** an evergreen garland on the lantern line and a wreath on each gate pillar (`Ambience.holiday`). No holiday hats: hats are part of the impostor face check.
+- **Menu paperwork on the desk:** First Month, nation book, commendations, shift rules, settings, customise and Supporter sit on a sheet clipped to a board (`src/components/Clipboard.tsx`). The locker and ranks screens keep their own layout.
+- **Store art for 1.0:** 7 captioned screenshots in `docs/store/screenshots-1.0/` and `docs/store/feature-graphic-1.0-1024x500.png` (tools: `tools/make_store_shots.py`, `tools/make_feature_1_0.py`). For the 1.0 release, not before.
+
 ## 2026-12-17: 1.0 foundation (branch `rush-1.0`)
 - Plan: "Checkpoint: Rush 1.0 plan" doc; target release Mon 1 Feb 2027.
 - React Native Skia 2.6.2 (the version Expo 57 lists) for painted graphics. Loaded safely (`src/fx/skia.ts`): a build without it draws the LOW look instead of crashing. **Needs `npm ci` and `prebuild --clean`.**
