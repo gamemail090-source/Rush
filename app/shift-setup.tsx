@@ -1,11 +1,12 @@
 import React from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { Txt } from "@/src/components/Txt";
 import { Icon, MdiName } from "@/src/components/Icon";
 import { ScreenHeader } from "@/src/components/ScreenHeader";
+import { ClipboardScroll } from "@/src/components/Clipboard";
 import { Panel } from "@/src/components/Panel";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { usePlayer } from "@/src/state/player";
@@ -43,7 +44,7 @@ export default function ShiftSetup() {
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <ScreenHeader title="SHIFT RULES" subtitle="WRITE YOUR OWN RULE BOOK" />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
+      <ClipboardScroll gap={spacing.lg} bottomInset={insets.bottom}>
         <View style={styles.presetRow}>
           {PRESETS.map((p) => (
             <Pressable key={p.label} testID={`preset-${p.label}`} onPress={() => set(p.rules)} style={styles.preset}>
@@ -81,7 +82,7 @@ export default function ShiftSetup() {
         </Txt>
 
         <PrimaryButton testID="start-shift" label="START SHIFT" icon="stamper" size="lg" onPress={() => router.replace("/game?mode=shift")} />
-      </ScrollView>
+      </ClipboardScroll>
     </View>
   );
 }
@@ -141,7 +142,7 @@ function Toggle({ icon, label, value, onToggle }: { icon: MdiName; label: string
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.wood },
   presetRow: { flexDirection: "row", gap: spacing.sm },
   preset: {
     flex: 1,

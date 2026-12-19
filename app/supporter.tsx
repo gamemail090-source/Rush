@@ -2,12 +2,13 @@
 // in the player's currency). Tied to the Google account, so it comes back on
 // any device signed in to the same account.
 import React, { useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { Txt } from "@/src/components/Txt";
 import { Icon, MdiName } from "@/src/components/Icon";
 import { ScreenHeader } from "@/src/components/ScreenHeader";
+import { ClipboardScroll } from "@/src/components/Clipboard";
 import { Panel } from "@/src/components/Panel";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { usePlayer } from "@/src/state/player";
@@ -69,7 +70,7 @@ export default function Supporter() {
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <ScreenHeader title="SUPPORTER PACK" subtitle="ONE-TIME PURCHASE" />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
+      <ClipboardScroll gap={spacing.lg} bottomInset={insets.bottom}>
         <View style={styles.hero}>
           <Icon name="seal-variant" size={40} color={colors.brand} />
           <Txt variant="display" weight={700} size={22} uppercase color={colors.onSurface} letterSpacing={2}>
@@ -124,13 +125,13 @@ export default function Supporter() {
         <Txt variant="mono" weight={400} size={9} color={colors.onSurfaceTertiary} style={{ textAlign: "center", lineHeight: 14 }}>
           Payment is handled by Google Play. One purchase covers every device on your Google account.
         </Txt>
-      </ScrollView>
+      </ClipboardScroll>
     </View>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.wood },
   hero: {
     alignItems: "center",
     gap: spacing.sm,

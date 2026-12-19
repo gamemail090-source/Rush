@@ -1,11 +1,12 @@
 // Commendations: every one shows its progress and what it unlocks for your card.
 import React from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { Txt } from "@/src/components/Txt";
 import { Icon, MdiName } from "@/src/components/Icon";
 import { ScreenHeader } from "@/src/components/ScreenHeader";
+import { ClipboardScroll } from "@/src/components/Clipboard";
 import { usePlayer } from "@/src/state/player";
 import { COMMENDATIONS, GROUP_ORDER } from "@/src/game/commendations";
 import { isHoliday } from "@/src/game/holiday";
@@ -28,7 +29,7 @@ export default function Commendations() {
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <ScreenHeader title="COMMENDATIONS" subtitle={`${done} / ${COMMENDATIONS.length} EARNED`} />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
+      <ClipboardScroll gap={spacing.lg} bottomInset={insets.bottom}>
         {order.map((g) => (
           <View key={g} style={{ gap: spacing.xs }}>
             <Txt variant="mono" weight={700} size={11} color={colors.onSurfaceTertiary} letterSpacing={2}>
@@ -70,13 +71,13 @@ export default function Commendations() {
               })}
           </View>
         ))}
-      </ScrollView>
+      </ClipboardScroll>
     </View>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.wood },
   row: {
     flexDirection: "row",
     alignItems: "center",

@@ -2,7 +2,7 @@
 // RESIDENT and CITIZEN as you process their papers correctly, plus the
 // Most Wanted page for special crossers caught.
 import React from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { cardsFound, FORGER_CARDS, lastJobOpen } from "@/src/game/forger";
@@ -11,6 +11,7 @@ import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { Txt } from "@/src/components/Txt";
 import { Icon, MdiName } from "@/src/components/Icon";
 import { ScreenHeader } from "@/src/components/ScreenHeader";
+import { ClipboardScroll } from "@/src/components/Clipboard";
 import { Flag } from "@/src/components/Flag";
 import { Face } from "@/src/components/Face";
 import { usePlayer } from "@/src/state/player";
@@ -34,7 +35,7 @@ export default function Book() {
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <ScreenHeader title="NATION BOOK" subtitle={`${citizen} / ${NATIONS.length} CITIZEN STAMPS`} />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.md }}>
+      <ClipboardScroll gap={spacing.md} bottomInset={insets.bottom}>
         <Txt variant="mono" weight={400} size={11} color={colors.onSurfaceTertiary} style={{ lineHeight: 16 }}>
           Every correct call on a nation's passport, visa, diplomatic passport or minor's papers counts toward its page. Stamps at{" "}
           {BOOK_STAMPS.map((b) => `${b.at} (${b.label})`).join(", ")}.
@@ -188,7 +189,7 @@ export default function Book() {
             </View>
           );
         })}
-      </ScrollView>
+      </ClipboardScroll>
     </View>
   );
 }
@@ -211,7 +212,7 @@ function Tally({ icon, label, value }: { icon: MdiName; label: string; value: nu
 const useStyles = makeStyles((colors) => ({
   regularsPage: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceSecondary },
   regularRow: { gap: 4, paddingVertical: spacing.xs, borderTopWidth: 1, borderTopColor: colors.divider },
-  root: { flex: 1, backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.wood },
   wantedPage: {
     gap: spacing.sm,
     padding: spacing.md,

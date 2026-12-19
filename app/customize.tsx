@@ -1,10 +1,11 @@
 import React from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { Txt } from "@/src/components/Txt";
 import { Icon } from "@/src/components/Icon";
 import { ScreenHeader } from "@/src/components/ScreenHeader";
+import { ClipboardScroll } from "@/src/components/Clipboard";
 import { Panel } from "@/src/components/Panel";
 import { TierBadge } from "@/src/components/TierBadge";
 import { usePlayer } from "@/src/state/player";
@@ -39,7 +40,7 @@ export default function Customize() {
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <ScreenHeader title="CUSTOMISE" subtitle="EARNED IN RANKED" />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
+      <ClipboardScroll gap={spacing.lg} bottomInset={insets.bottom}>
         <View style={styles.rankCard}>
           <TierBadge index={tier} size="lg" />
           <Txt variant="mono" weight={400} size={11} color={colors.onSurfaceTertiary} style={{ marginTop: spacing.sm }}>
@@ -109,13 +110,13 @@ export default function Customize() {
             })}
           </View>
         </Panel>
-      </ScrollView>
+      </ClipboardScroll>
     </View>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.wood },
   rankCard: {
     padding: spacing.lg,
     backgroundColor: colors.surfaceSecondary,

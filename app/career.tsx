@@ -1,7 +1,7 @@
 // The First Month: a calendar of 30 shifts. Each day teaches something new;
 // one star opens the next day. Tap a day to read its memo and start.
 import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -9,6 +9,7 @@ import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { Txt } from "@/src/components/Txt";
 import { Icon } from "@/src/components/Icon";
 import { ScreenHeader } from "@/src/components/ScreenHeader";
+import { ClipboardScroll } from "@/src/components/Clipboard";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { usePlayer } from "@/src/state/player";
 import { CAREER_DAYS, careerMonth, careerNext, careerUnlocked, MONTH_LENGTH } from "@/src/game/career";
@@ -48,7 +49,7 @@ export default function Career() {
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <ScreenHeader title={month === 0 ? "THE FIRST MONTH" : "THE SECOND MONTH"} subtitle={`${total} / ${MONTH_LENGTH * 3} STARS`} />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}>
+      <ClipboardScroll gap={spacing.lg} bottomInset={insets.bottom}>
         <View style={styles.monthTabs}>
           {["FIRST MONTH · MARCH", "SECOND MONTH · APRIL"].map((label, m) => (
             <Pressable key={m} testID={`career-month-${m + 1}`} onPress={() => pickMonth(m)} style={[styles.monthTab, month === m && styles.monthTabOn]}>
@@ -150,13 +151,13 @@ export default function Career() {
         <Txt variant="mono" weight={400} size={10} color={colors.onSurfaceTertiary} style={{ textAlign: "center", lineHeight: 15 }}>
           ★ 70% correct · ★★ 85% · ★★★ no mistakes. Every inspector gets the same shifts.
         </Txt>
-      </ScrollView>
+      </ClipboardScroll>
     </View>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.wood },
   monthTabs: { flexDirection: "row", gap: spacing.sm },
   monthTab: { flex: 1, alignItems: "center", paddingVertical: spacing.sm, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceSecondary },
   monthTabOn: { backgroundColor: colors.brand, borderColor: colors.brand },

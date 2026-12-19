@@ -2,7 +2,7 @@ import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import { PRIVACY_URL } from "@/src/config";
 import React from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { boardsConfigured, isSignedIn, signIn } from "@/src/leaderboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,6 +10,7 @@ import { makeStyles, radius, spacing, useTheme } from "@/src/theme";
 import { Txt } from "@/src/components/Txt";
 import { Icon, MdiName } from "@/src/components/Icon";
 import { ScreenHeader } from "@/src/components/ScreenHeader";
+import { ClipboardScroll } from "@/src/components/Clipboard";
 import { Panel } from "@/src/components/Panel";
 import { usePlayer, Settings } from "@/src/state/player";
 import { haptic } from "@/src/haptics";
@@ -77,7 +78,7 @@ export default function SettingsScreen() {
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <ScreenHeader title="SETTINGS" subtitle="DESK CONFIGURATION" />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }} showsVerticalScrollIndicator={false}>
+      <ClipboardScroll gap={spacing.lg} bottomInset={insets.bottom}>
         <Panel title="GOOGLE PLAY GAMES" icon="google-play">
           <Txt variant="mono" weight={400} size={11} color={colors.onSurfaceSecondary} style={{ lineHeight: 17 }}>
             {!online
@@ -293,7 +294,7 @@ export default function SettingsScreen() {
             </Pressable>
           )}
         </View>
-      </ScrollView>
+      </ClipboardScroll>
     </View>
   );
 }
@@ -339,7 +340,7 @@ function Divider() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.wood },
   input: {
     backgroundColor: colors.surfaceTertiary,
     borderWidth: 1,
