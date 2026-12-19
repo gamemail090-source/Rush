@@ -13,6 +13,7 @@ import { Flag } from "@/src/components/Flag";
 import { NATIONS } from "@/src/game/data";
 import { Stamp } from "@/src/components/Stamp";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
+import { Slip, SlipButton, SlipText } from "@/src/components/Slip";
 import { usePlayer } from "@/src/state/player";
 import { generateRun, WEEKEND_EVENTS } from "@/src/game/generator";
 import { CAREER_LENGTH, careerMonth, careerNewTool, careerStars, careerTools } from "@/src/game/career";
@@ -1158,19 +1159,10 @@ export default function Game() {
                 </View>
               )}
 
-              <View style={styles.reasonBox}>
-                <Txt variant="display" weight={600} size={11} uppercase color={colors.brand} letterSpacing={1.5}>
-                  {feedback.hadIssue ? "DISCREPANCY" : "RULING"}
-                </Txt>
-                <Txt variant="mono" weight={400} size={13} color={colors.onSurface} style={{ lineHeight: 20, marginTop: 4 }}>
-                  {feedback.reason}
-                </Txt>
-                {hint !== "" && (
-                  <Txt variant="mono" weight={400} size={11} color={colors.warning} style={{ marginTop: 6 }}>
-                    › {hint}
-                  </Txt>
-                )}
-              </View>
+              <Slip form={feedback.hadIssue ? "DISCREPANCY" : "RULING"} tone={feedback.hadIssue ? "red" : "ink"} testID="ruling-slip">
+                <SlipText>{feedback.reason}</SlipText>
+                {hint !== "" && <SlipText size={11} faint>› {hint}</SlipText>}
+              </Slip>
 
               <PrimaryButton
                 testID="feedback-next"
@@ -1222,47 +1214,35 @@ export default function Game() {
       {/* PAUSED (the app was left mid-run) */}
       {paused && !showQuit && (
         <View style={[styles.overlay, styles.pauseCover]} testID="paused">
-          <View style={[styles.confirmCard, { marginBottom: insets.bottom }]}>
-            <Icon name="pause-circle-outline" size={36} color={colors.brand} />
-            <Txt variant="display" weight={700} size={22} uppercase color={colors.onSurface} letterSpacing={2}>
-              PAUSED
-            </Txt>
-            <Txt variant="mono" weight={400} size={12} color={colors.onSurfaceTertiary} style={{ textAlign: "center", lineHeight: 18 }}>
-              The clock stopped when you left the booth. The papers stay covered until you're back.
-            </Txt>
+          <Slip form="FORM 12-P" title="PAUSED" icon="pause-circle-outline" tone="ink" style={{ marginBottom: insets.bottom, transform: [{ rotate: "-1deg" }] }}>
+            <SlipText>The clock stopped when you left the booth. The papers stay covered until you're back.</SlipText>
             <View style={styles.confirmRow}>
-              <PrimaryButton testID="pause-quit" label="ABANDON" variant="ghost" onPress={() => setShowQuit(true)} style={{ flex: 1 }} />
-              <PrimaryButton testID="pause-resume" label="RESUME" icon="play" onPress={resume} style={{ flex: 1 }} />
+              <SlipButton testID="pause-quit" label="ABANDON" kind="ghost" onPress={() => setShowQuit(true)} style={{ flex: 1 }} />
+              <SlipButton testID="pause-resume" label="RESUME" icon="play" onPress={resume} style={{ flex: 1 }} />
             </View>
-          </View>
+          </Slip>
         </View>
       )}
 
       {/* QUIT CONFIRM (the run is paused behind it) */}
       {showQuit && (
         <Animated.View entering={FadeIn.duration(150)} style={[styles.overlay, styles.pauseCover]}>
-          <View style={[styles.confirmCard, { marginBottom: insets.bottom }]}>
-            <Icon name="exit-run" size={32} color={colors.error} />
-            <Txt variant="display" weight={700} size={20} uppercase color={colors.onSurface} letterSpacing={1}>
-              {runClock > 0 ? "ABANDON RUSH?" : "ABANDON SHIFT?"}
-            </Txt>
-            <Txt variant="mono" weight={400} size={12} color={colors.onSurfaceTertiary} style={{ textAlign: "center" }}>
-              Progress on this run will be lost.
-            </Txt>
+          <Slip form="FORM 9-Q" title={runClock > 0 ? "ABANDON RUSH?" : "ABANDON SHIFT?"} icon="exit-run" style={{ marginBottom: insets.bottom, transform: [{ rotate: "1deg" }] }}>
+            <SlipText>Leaving the booth now voids this run. Nothing from it is kept.</SlipText>
             <View style={styles.confirmRow}>
-              <PrimaryButton
+              <SlipButton
                 testID="quit-cancel"
                 label="STAY"
-                variant="ghost"
+                kind="ghost"
                 onPress={() => {
                   setShowQuit(false);
                   if (!paused) resume();
                 }}
                 style={{ flex: 1 }}
               />
-              <PrimaryButton testID="quit-confirm" label="ABANDON" variant="danger" onPress={leaveRun} style={{ flex: 1 }} />
+              <SlipButton testID="quit-confirm" label="ABANDON" kind="danger" onPress={leaveRun} style={{ flex: 1 }} />
             </View>
-          </View>
+          </Slip>
         </Animated.View>
       )}
     </View>
@@ -1761,7 +1741,7 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: "flex-end",
   },
   // Opaque: nothing on the desk shows through while the run is paused.
-  pauseCover: { backgroundColor: colors.surface, justifyContent: "center", paddingHorizontal: spacing.lg, zIndex: 50 },
+  pauseCover: { backgroundColor: colors.woodDark, justifyContent: "center", paddingHorizontal: spacing.lg, zIndex: 50 },
   feedbackCard: {
     backgroundColor: colors.surface,
     borderTopWidth: 2,
@@ -1783,15 +1763,6 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
   },
-  reasonBox: {
-    backgroundColor: colors.surfaceSecondary,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderLeftWidth: 3,
-    borderLeftColor: colors.brand,
-    borderRadius: 4,
-    padding: spacing.md,
-  },
   sheet: {
     backgroundColor: colors.surface,
     borderTopWidth: 2,
@@ -1806,16 +1777,6 @@ const useStyles = makeStyles((colors) => ({
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-  },
-  confirmCard: {
-    backgroundColor: colors.surfaceSecondary,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    borderRadius: 4,
-    padding: spacing.xl,
-    margin: spacing.lg,
-    gap: spacing.md,
-    alignItems: "center",
   },
   confirmRow: { flexDirection: "row", gap: spacing.md, alignSelf: "stretch", marginTop: spacing.sm },
 }));

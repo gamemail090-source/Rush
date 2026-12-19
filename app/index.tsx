@@ -81,27 +81,34 @@ export default function Boot() {
   return (
     <Pressable testID="boot-screen" accessibilityLabel="Tap to begin duty" style={styles.root} onPress={onPress}>
       <View style={[styles.body, { paddingTop: insets.top + spacing.lg }]}>
-        <Animated.View entering={FadeIn.duration(500)} style={styles.artWrap}>
+        {/* 1.0: a Ministry poster pinned to the guardroom wall */}
+        <Animated.View entering={FadeIn.duration(500)} style={styles.poster}>
+          <View style={styles.posterBand}>
+            <Txt variant="poster" weight={600} size={11} color={colors.posterCream} letterSpacing={2.5}>
+              MINISTRY OF ADMISSION · KESTRIAN BORDER
+            </Txt>
+          </View>
           <Image
             source={require("../assets/images/title-art.png")}
             style={styles.art}
             resizeMode="contain"
             accessibilityIgnoresInvertColors
           />
-        </Animated.View>
-
-        <Animated.View entering={FadeIn.delay(200).duration(500)} style={styles.titleBlock}>
-          <Txt variant="mono" weight={700} size={10} color={colors.onSurfaceTertiary} letterSpacing={2}>
-            MINISTRY OF ADMISSION · KESTRIAN BORDER
-          </Txt>
-          <Txt variant="display" weight={700} size={52} uppercase color={colors.onSurface} letterSpacing={3} style={{ lineHeight: 56 }}>
-            CHECKPOINT
-          </Txt>
-          <View style={styles.badge}>
-            <Txt variant="display" weight={700} size={24} uppercase color={colors.onBrand} letterSpacing={9}>
-              RUSH
+          <View style={styles.titleBlock}>
+            <Txt variant="poster" weight={700} size={54} uppercase color={colors.posterInk} letterSpacing={4} style={{ lineHeight: 62 }}>
+              CHECKPOINT
+            </Txt>
+            <View style={styles.badge}>
+              <Txt variant="poster" weight={700} size={26} uppercase color={colors.posterCream} letterSpacing={10}>
+                RUSH
+              </Txt>
+            </View>
+            <Txt variant="type" weight={700} size={11} color={colors.posterInk} style={{ marginTop: 6, opacity: 0.75 }}>
+              EVERY PAPER CHECKED. EVERY GATE KEPT.
             </Txt>
           </View>
+          <View style={[styles.pin, { left: 10 }]} />
+          <View style={[styles.pin, { right: 10 }]} />
         </Animated.View>
 
         <View style={styles.crt} testID="boot-log">
@@ -134,7 +141,7 @@ export default function Boot() {
       </View>
 
       <Animated.View style={[styles.footer, { paddingBottom: insets.bottom + spacing.xl }, done ? blinkStyle : { opacity: 0.35 }]}>
-        <Txt variant="mono" weight={700} size={13} color={colors.brand} letterSpacing={3}>
+        <Txt variant="poster" weight={700} size={16} color={colors.posterCream} letterSpacing={3}>
           {done ? "▸ TAP TO BEGIN DUTY" : "BOOTING…"}
         </Txt>
       </Animated.View>
@@ -143,20 +150,35 @@ export default function Boot() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  root: { flex: 1, backgroundColor: colors.surface },
+  root: { flex: 1, backgroundColor: colors.wall },
   body: { flex: 1, paddingHorizontal: spacing.lg, justifyContent: "center", gap: spacing.lg },
-  artWrap: { alignItems: "center" },
-  art: { width: "100%", aspectRatio: 2, maxWidth: 520 },
+  poster: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 420,
+    backgroundColor: colors.posterCream,
+    borderRadius: 2,
+    paddingBottom: spacing.md,
+    transform: [{ rotate: "-1.2deg" }],
+    shadowColor: "#000",
+    shadowOpacity: 0.45,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 12,
+  },
+  posterBand: { backgroundColor: colors.posterRed, paddingVertical: 6, alignItems: "center", marginBottom: spacing.sm },
+  art: { width: "100%", aspectRatio: 2, maxHeight: 190 },
   titleBlock: { alignItems: "center", gap: 2 },
-  badge: { backgroundColor: colors.brand, paddingHorizontal: spacing.md, paddingVertical: 2, borderRadius: radius.sm, marginTop: 2 },
+  badge: { backgroundColor: colors.posterRed, paddingHorizontal: spacing.md, paddingVertical: 1, borderRadius: 2, marginTop: 2 },
+  pin: { position: "absolute", top: 4, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.brass, borderWidth: 1, borderColor: colors.brassDark },
   crt: {
     alignSelf: "center",
     width: "100%",
     maxWidth: 420,
-    minHeight: 132,
+    minHeight: 120,
     backgroundColor: colors.screen,
     borderWidth: 3,
-    borderColor: colors.screenEdge,
+    borderColor: colors.brass,
     borderRadius: radius.md,
     padding: spacing.md,
     gap: 3,
