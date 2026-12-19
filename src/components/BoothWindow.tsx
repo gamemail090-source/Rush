@@ -134,7 +134,7 @@ export function BoothWindow({ caseId, seed, nervous, departing, queue, superviso
         {/* after an arrest the next crosser waits until the guards have gone, then slides in */}
         {!arresting && (
           <Animated.View key={caseId} entering={SlideInRight.duration(240)} style={styles.crosser}>
-            <Crosser seed={seed} nervous={nervous} size={size} level={level} still={still} />
+            <Crosser seed={seed} nervous={nervous} size={size} level={level} still={still} wave={!!regular} />
           </Animated.View>
         )}
         {departing && (

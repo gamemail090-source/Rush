@@ -12,6 +12,7 @@ export interface Ambience {
   sky: Sky;
   weather: Weather;
   lanterns: boolean;
+  holiday?: boolean; // 1.0: Holiday Rush: wreaths on the gate, a garland on the lantern line
 }
 
 export function skyAt(hour: number): Sky {
@@ -33,7 +34,7 @@ export function weatherFor(dayKey: string): Weather {
 
 export function ambience(now: Date, dayKey: string, event?: WeekendEventId | null): Ambience {
   // Holiday Rush: snow and string lights every day.
-  if (isHoliday(dayKey)) return { sky: skyAt(now.getHours()), weather: "snow", lanterns: true };
+  if (isHoliday(dayKey)) return { sky: skyAt(now.getHours()), weather: "snow", lanterns: true, holiday: true };
   return { sky: skyAt(now.getHours()), weather: weatherFor(dayKey), lanterns: event === "festival" };
 }
 

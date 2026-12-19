@@ -166,6 +166,21 @@ function PaintedScene({ width: w, height: h, ambience: amb, queue, restless, sti
       />
       <S.Circle cx={g.gx + g.gw / 2} cy={g.top + 20} r={4} style="stroke" strokeWidth={1.4} color="#EFE7D3" />
 
+      {/* Holiday Rush: a wreath on each pillar */}
+      {amb.holiday &&
+        [g.gx + g.pw / 2, g.gx + g.gw - g.pw / 2].map((cx, i) => {
+          const cy = g.top + (h - g.top) * 0.32;
+          const r = Math.max(5, g.pw * 0.62);
+          return (
+            <S.Group key={`wreath-${i}`}>
+              <S.Circle cx={cx} cy={cy} r={r} style="stroke" strokeWidth={r * 0.55} color="#2F5E36" />
+              <S.Circle cx={cx - r * 0.5} cy={cy - r * 0.55} r={1.4} color="#E0592A" />
+              <S.Circle cx={cx + r * 0.6} cy={cy + r * 0.2} r={1.4} color="#F2C14E" />
+              <S.Path path={`M${cx - 4} ${cy + r - 1} l4 3 l4 -3 l-2 6 l-2 -3 l-2 3 Z`} color={BANNER} />
+            </S.Group>
+          );
+        })}
+
       {/* the street lamp */}
       <S.Rect x={lampX - 2} y={lampTop} width={4} height={h - lampTop} color="#22202A" />
       <S.Rect x={lampX - 8} y={lampTop - 5} width={16} height={6} color="#22202A" />
@@ -192,7 +207,13 @@ function PaintedScene({ width: w, height: h, ambience: amb, queue, restless, sti
       {/* festival lanterns */}
       {amb.lanterns && (
         <>
-          <S.Path path={`M0 ${h * 0.06} Q${w / 2} ${h * 0.2} ${w} ${h * 0.06}`} style="stroke" strokeWidth={1} color="#5B4A2E" />
+          <S.Path
+            path={`M0 ${h * 0.06} Q${w / 2} ${h * 0.2} ${w} ${h * 0.06}`}
+            style="stroke"
+            strokeWidth={amb.holiday ? 5 : 1}
+            strokeCap="round"
+            color={amb.holiday ? "#2F5E36" : "#5B4A2E"}
+          />
           {Array.from({ length: 7 }, (_, i) => {
             const fx = (i + 0.5) / 7;
             const y = h * 0.06 + Math.sin(fx * Math.PI) * h * 0.07 + 4;
@@ -258,6 +279,16 @@ function FlatScene({ width: w, height: h, ambience: amb, queue }: Props) {
       <View style={{ position: "absolute", left: g.gx + g.gw - g.pw, top: g.top, width: g.pw, bottom: 0, backgroundColor: STONE }} />
       <View style={{ position: "absolute", left: g.gx - 4, top: g.top - 4, width: g.gw + 8, height: 10, backgroundColor: STONE }} />
       <View style={{ position: "absolute", left: g.gx + g.gw / 2 - 9, top: g.top + 8, width: 18, height: 24, backgroundColor: BANNER }} />
+      {amb.holiday &&
+        [g.gx + g.pw / 2, g.gx + g.gw - g.pw / 2].map((cx, i) => {
+          const r = Math.max(5, g.pw * 0.62);
+          return (
+            <View
+              key={`wreath-${i}`}
+              style={{ position: "absolute", left: cx - r - r * 0.28, top: g.top + (h - g.top) * 0.32 - r - r * 0.28, width: (r + r * 0.28) * 2, height: (r + r * 0.28) * 2, borderRadius: r * 2, borderWidth: r * 0.55, borderColor: "#2F5E36" }}
+            />
+          );
+        })}
       <View style={{ position: "absolute", left: w * 0.14 - 2, top: h * 0.2, width: 4, bottom: 0, backgroundColor: "#22202A" }} />
       <View style={{ position: "absolute", left: w * 0.14 - 4, top: h * 0.2, width: 8, height: 6, borderRadius: 3, backgroundColor: "#FFD488" }} />
       {queue !== null &&

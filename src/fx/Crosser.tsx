@@ -33,6 +33,7 @@ interface Props {
   nervous?: boolean;
   reaction?: Reaction | null;
   still?: boolean; // no idle animation (reduce motion, a photo)
+  wave?: boolean; // 1.0: a regular waves hello as they reach the window (FULL only)
 }
 
 export function Crosser(props: Props) {
@@ -63,7 +64,7 @@ function LowCrosser({ seed, size, nervous, reaction, still }: Props) {
 const INK = "#1E1B18";
 const LIP = "#7A3A30";
 
-function PaintedCrosser({ seed, size, nervous, reaction, still }: Props) {
+function PaintedCrosser({ seed, size, nervous, reaction, still, wave }: Props) {
   const S = skia()!;
   const l = look(seed);
   const k = size / 100;
@@ -122,6 +123,24 @@ function PaintedCrosser({ seed, size, nervous, reaction, still }: Props) {
     }
     return () => cancelAnimation(dart);
   }, [nervous, reaction, still, dart]);
+
+  // a regular's wave: the arm rises, the hand waves three times, then drops away
+  const waving = !!wave && !still && !reaction;
+  const armA = useSharedValue(0);
+  const armDrop = useSharedValue(50);
+  useEffect(() => {
+    if (!waving) return;
+    armDrop.value = withSequence(withTiming(0, { duration: 260, easing: Easing.out(Easing.quad) }), withDelay(1500, withTiming(50, { duration: 380, easing: Easing.in(Easing.quad) })));
+    armA.value = withDelay(
+      200,
+      withRepeat(withSequence(withTiming(-0.32, { duration: 190 }), withTiming(0.05, { duration: 190 })), 3, false),
+    );
+    return () => {
+      cancelAnimation(armA);
+      cancelAnimation(armDrop);
+    };
+  }, [waving, armA, armDrop]);
+  const armT = useDerivedValue(() => [{ translateY: armDrop.value }, { rotate: armA.value }]);
 
   const tilting = nervous ? 3 : 1.6;
   const bodyT = useDerivedValue(() => [{ scale: k }, { translateY: -breath.value * 0.7 }]);
@@ -250,6 +269,17 @@ function PaintedCrosser({ seed, size, nervous, reaction, still }: Props) {
           {/* sweat */}
           {nervous && !reaction && <S.Path path="M67 33 Q69.5 37 68 39 Q66 40 65.2 38 Q65.5 36 67 33 Z" color="#8FD3F2" />}
         </S.Group>
+        {waving && (
+          <S.Group transform={armT} origin={S.vec(84, 100)}>
+            <S.RoundedRect x={75} y={60} width={14} height={44} r={6} color={shade(l.coat, -0.08)} />
+            <S.RoundedRect x={75} y={60} width={14} height={6} r={3} color={shade(l.coat, -0.3)} />
+            <S.Circle cx={82} cy={54} r={7} color={l.skin} />
+            <S.RoundedRect x={77.5} y={42} width={3.2} height={9} r={1.6} color={l.skin} />
+            <S.RoundedRect x={81} y={40.5} width={3.2} height={10} r={1.6} color={l.skin} />
+            <S.RoundedRect x={84.5} y={42} width={3.2} height={9} r={1.6} color={l.skin} />
+            <S.RoundedRect x={88} y={50} width={3.2} height={7} r={1.6} color={skinDark} />
+          </S.Group>
+        )}
       </S.Group>
     </S.Canvas>
   );
