@@ -21,3 +21,7 @@ To remake: export the web build, capture the raw 390×844 @2x screens into a fol
 ## Feature graphic
 
 `../feature-graphic-1.0-1024x500.png`: the Ministry poster beside the booth window at night (made by `tools/make_feature_1_0.py` from the booth capture). Upload at the 1.0 release in Main store listing → Feature graphic.
+
+## Promotional content card (launch)
+
+`../promo-1.0-launch-1920x1080.png`: "GREYGATE REOPENS" notice over the booth window at night, for a Play Console **Promotional content** (LiveOps) card announcing 1.0. Made by `tools/make_promo_1_0.py` from a 4× booth capture; pass a different headline as the third argument for later events (e.g. a season or weekend event).
