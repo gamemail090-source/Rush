@@ -4,8 +4,8 @@
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 import { MUSIC_TRACKS } from "./musicTracks";
 
-export type Scene = "menu" | "run" | "ranked" | "silent";
-type Kind = "menu" | "run" | "ranked";
+export type Kind = "menu" | "run" | "ranked";
+export type Scene = Kind | "silent";
 
 const players: Partial<Record<Kind, AudioPlayer>> = {};
 let current: Kind | null = null;

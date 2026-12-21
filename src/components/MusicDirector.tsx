@@ -11,7 +11,9 @@ export function MusicDirector() {
   const path = usePathname();
   const { ready, settings } = usePlayer();
   const { mode } = useGlobalSearchParams<{ mode?: string }>();
-  const scene = path.startsWith("/game") ? (mode === "ranked" ? "ranked" : "run") : "menu";
+  // menus play the home radio's station (1.0); unknown values fall back to the menu track
+  const station = settings.radio === "run" || settings.radio === "ranked" ? settings.radio : "menu";
+  const scene = path.startsWith("/game") ? (mode === "ranked" ? "ranked" : "run") : station;
 
   useEffect(() => {
     if (!ready || !hasMusic()) return;

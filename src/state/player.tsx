@@ -48,7 +48,10 @@ export interface Settings {
   highContrast: boolean; // 1.0: stronger text and lines
   autoLow?: boolean; // 1.0: AUTO saw dropped frames on this phone and chose LOW
   seenLocker?: number; // 1.0: locker items unlocked when the player last opened the locker (for the NEW tag)
+  radio?: RadioStation; // 1.0: the home radio's station, played on menus (device only; unset = the menu track)
 }
+
+export type RadioStation = "menu" | "run" | "ranked";
 
 interface PlayerState {
   salt: number; // random per install: gives Rush its own daily rules on this device

@@ -137,3 +137,87 @@ export function EventPoster({ info, onPress }: { info: { kicker: string; title: 
     </Pressable>
   );
 }
+
+// 1.0: the guardroom radio. Picks the station played on the menus (runs keep
+// their own tracks) and switches the music off and on. Same setting as
+// Settings › MUSIC.
+const STATIONS: { id: "menu" | "run" | "ranked"; name: string; freq: string; at: number }[] = [
+  { id: "menu", name: "MINISTRY HOUR", freq: "KSR 1 · 88.4", at: 0.18 },
+  { id: "run", name: "BORDER BEAT", freq: "KSR 2 · 96.1", at: 0.5 },
+  { id: "ranked", name: "GREYGATE NIGHTS", freq: "KSR 3 · 104.7", at: 0.82 },
+];
+
+export function RadioSet({
+  station,
+  on,
+  onStation,
+  onPower,
+}: {
+  station: "menu" | "run" | "ranked" | undefined;
+  on: boolean;
+  onStation: (s: "menu" | "run" | "ranked") => void;
+  onPower: () => void;
+}) {
+  const { colors } = useTheme();
+  const i = Math.max(0, STATIONS.findIndex((s) => s.id === (station ?? "menu")));
+  const st = STATIONS[i];
+  const step = (d: number) => onStation(STATIONS[(i + d + STATIONS.length) % STATIONS.length].id);
+  const knob = (label: string, icon: MdiName, onPress: () => void, testID: string) => (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={6}
+      style={({ pressed }) => ({
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: colors.brass,
+        borderWidth: 2,
+        borderColor: colors.brassDark,
+        alignItems: "center",
+        justifyContent: "center",
+        transform: [{ scale: pressed ? 0.93 : 1 }],
+      })}
+    >
+      <Icon name={icon} size={20} color={colors.posterInk} />
+    </Pressable>
+  );
+  return (
+    <View testID="radio" style={[{ marginHorizontal: 6, backgroundColor: colors.woodDark, borderRadius: 10, padding: 10, gap: 8, borderWidth: 2, borderColor: colors.brassDark }, shadow]}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        {/* speaker grille */}
+        <View style={{ width: 54, height: 54, borderRadius: 6, backgroundColor: "#3A2614", padding: 6, gap: 4, justifyContent: "center" }}>
+          {[0, 1, 2, 3, 4].map((k) => (
+            <View key={k} style={{ height: 3, borderRadius: 2, backgroundColor: colors.brassDark, opacity: 0.9 }} />
+          ))}
+        </View>
+        {/* the dial */}
+        <View style={{ flex: 1, gap: 4 }}>
+          <Txt variant="poster" weight={600} size={10} color={colors.brass} letterSpacing={2}>
+            KESTRIAN STATE RADIO
+          </Txt>
+          <View style={{ height: 38, borderRadius: 4, backgroundColor: on ? "#E9C873" : "#4A3B22", justifyContent: "flex-end", paddingBottom: 5, overflow: "hidden" }}>
+            {[0.1, 0.3, 0.5, 0.7, 0.9].map((x) => (
+              <View key={x} style={{ position: "absolute", left: `${x * 100}%`, top: 0, width: 1, height: 6, backgroundColor: on ? "#7A5A20" : "#2E2414" }} />
+            ))}
+            <View style={{ position: "absolute", left: `${st.at * 100}%`, top: 0, height: 14, width: 3, marginLeft: -1, backgroundColor: on ? colors.posterRed : "#2E2414" }} />
+            <Txt variant="type" weight={700} size={11} color={on ? colors.posterInk : "#8C7A55"} style={{ textAlign: "center" }} numberOfLines={1}>
+              {on ? `${st.name} · ${st.freq}` : "OFF AIR"}
+            </Txt>
+          </View>
+        </View>
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        {knob("Previous station", "chevron-left", () => step(-1), "radio-prev")}
+        <Txt variant="type" weight={400} size={10} color={colors.posterCream} style={{ opacity: 0.75, flex: 1, textAlign: "center" }}>
+          {on ? "Plays on the menus. Runs keep their own music." : "Tap the switch to put the radio on."}
+        </Txt>
+        {knob("Next station", "chevron-right", () => step(1), "radio-next")}
+        <View style={{ width: 8 }} />
+        {knob(on ? "Radio off" : "Radio on", "power", onPower, "radio-power")}
+      </View>
+    </View>
+  );
+}

@@ -33,7 +33,8 @@ import { ledgerPagesFound } from "@/src/game/ferryman";
 import { FORGER_SEED } from "@/src/game/faces";
 import { MinistryWire } from "@/src/components/home/MinistryWire";
 import { DailyPoster } from "@/src/components/home/DailyPoster";
-import { BrassNav, CareerCard, EventPoster, ModePoster, PostcardCard, RankedLadder } from "@/src/components/home/HomeCards";
+import { BrassNav, CareerCard, EventPoster, ModePoster, PostcardCard, RadioSet, RankedLadder } from "@/src/components/home/HomeCards";
+import { hasMusic } from "@/src/musicTracks";
 import { eventPoster } from "@/src/game/eventPoster";
 import { nextSeasonReward, unlockedSet } from "@/src/game/locker";
 
@@ -249,6 +250,19 @@ export default function Home() {
           </View>
 
           {postcard && <PostcardCard card={postcard} />}
+
+          {/* 1.0: the radio (menu station + music on/off) */}
+          {hasMusic() && (
+            <RadioSet
+              station={settings.radio}
+              on={settings.music}
+              onStation={(st) => {
+                setSetting("radio", st);
+                if (!settings.music) setSetting("music", true);
+              }}
+              onPower={() => setSetting("music", !settings.music)}
+            />
+          )}
 
           {/* 0.5: today's contracts */}
           <DailyContracts state={progress.contracts} day={today} />
