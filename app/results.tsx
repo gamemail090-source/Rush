@@ -216,7 +216,8 @@ export default function Results() {
 
         {summary.mode === "ranked" &&
           (() => {
-            const tier = rankedTier(summary.score);
+            // 0 processed = unranked, the same line the Ranks screen draws (tierIndex)
+            const tier = summary.score > 0 ? rankedTier(summary.score) : { name: "UNRANKED", color: colors.muted, icon: "shield-off-outline" };
             return (
               <View style={[styles.tierBanner, { borderColor: tier.color }]} testID="ranked-tier">
                 <Icon name={tier.icon as any} size={26} color={tier.color} />
@@ -439,8 +440,8 @@ export default function Results() {
 
         {summary.event && (
           <View style={styles.eventLine} testID="results-event">
-            <Icon name={WEEKEND_EVENTS[summary.event].icon as any} size={16} color={colors.warning} />
-            <Txt variant="display" weight={700} size={12} uppercase color={colors.warning} letterSpacing={1}>
+            <Icon name={WEEKEND_EVENTS[summary.event].icon as any} size={16} color={colors.posterRed} />
+            <Txt variant="display" weight={700} size={12} uppercase color={colors.posterInk} letterSpacing={1}>
               WEEKEND EVENT · {WEEKEND_EVENTS[summary.event].name}
             </Txt>
           </View>
@@ -448,12 +449,13 @@ export default function Results() {
 
         {summary.mode === "ranked" && (
           <View style={styles.eventLine} testID="season-best">
-            <Icon name="calendar-star" size={16} color={colors.brand} />
-            <Txt variant="display" weight={700} size={12} uppercase color={colors.onSurfaceSecondary} letterSpacing={1}>
+            <Icon name="calendar-star" size={16} color={colors.posterRed} />
+            <Txt variant="display" weight={700} size={12} uppercase color={colors.posterInk} letterSpacing={1}>
               {(() => {
                 const k = seasonKey(todayKey());
                 const best = progress.seasons[k] ?? summary.score;
-                return summary.score >= best ? `NEW SEASON BEST · ${seasonName(k)}` : `SEASON BEST ${best} · ${seasonName(k)}`;
+                if (summary.score > 0 && summary.score >= best) return `NEW SEASON BEST · ${seasonName(k)}`;
+                return best > 0 ? `SEASON BEST ${best} · ${seasonName(k)}` : `NO SEASON SCORE YET · ${seasonName(k)}`;
               })()}
             </Txt>
           </View>
@@ -680,8 +682,8 @@ export default function Results() {
           </View>
         ) : (
           <View style={styles.practiceNote}>
-            <Icon name="school-outline" size={16} color={colors.onSurfaceTertiary} />
-            <Txt variant="mono" weight={400} size={11} color={colors.onSurfaceTertiary}>
+            <Icon name="school-outline" size={16} color={colors.posterInk} />
+            <Txt variant="mono" weight={400} size={11} color={colors.posterInk} style={{ flexShrink: 1 }}>
               {summary.mode === "practice"
                 ? "Practice runs stay off the boards."
                 : summary.mode === "career"
@@ -826,7 +828,18 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: 2,
     transform: [{ rotate: "-1deg" }],
   },
-  eventLine: { flexDirection: "row", alignItems: "center", gap: spacing.sm, justifyContent: "center" },
+  // on the wooden desk: a cream chip, so the line reads on every finish
+  eventLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    justifyContent: "center",
+    alignSelf: "center",
+    backgroundColor: colors.posterCream,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: 3,
+  },
   promo: {
     flexDirection: "row",
     alignItems: "center",
@@ -926,12 +939,12 @@ const useStyles = makeStyles((colors) => ({
     gap: spacing.sm,
     justifyContent: "center",
     paddingVertical: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    paddingHorizontal: spacing.md,
+    backgroundColor: colors.posterCream,
     borderRadius: radius.md,
   },
   actions: { flexDirection: "row", gap: spacing.md },
-  reminderCard: { gap: spacing.sm, padding: spacing.md, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.md },
+  reminderCard: { gap: spacing.sm, padding: spacing.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.md },
   shareBackdrop: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.lg, padding: spacing.lg, backgroundColor: "rgba(10,10,12,0.9)" },
   overlay: {
     ...({ position: "absolute" } as const),
