@@ -1,18 +1,20 @@
-// Background music: a calm menu loop and a faster run loop, crossfaded when
+// Background music: a calm menu loop, a run loop and a Ranked loop, crossfaded when
 // the scene changes, paused when the app goes to the background.
 // Driven by <MusicDirector /> in app/_layout.tsx.
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 import { MUSIC_TRACKS } from "./musicTracks";
 
-export type Scene = "menu" | "run" | "silent";
+export type Scene = "menu" | "run" | "ranked" | "silent";
+type Kind = "menu" | "run" | "ranked";
 
-const players: Partial<Record<"menu" | "run", AudioPlayer>> = {};
-let current: "menu" | "run" | null = null;
+const players: Partial<Record<Kind, AudioPlayer>> = {};
+let current: Kind | null = null;
 let target = 0.6;
 let fadeTimer: ReturnType<typeof setInterval> | null = null;
 
-function player(kind: "menu" | "run"): AudioPlayer | null {
-  const src = MUSIC_TRACKS[kind];
+function player(kind: Kind): AudioPlayer | null {
+  // Ranked falls back to the run loop if it has no track of its own
+  const src = MUSIC_TRACKS[kind] ?? (kind === "ranked" ? MUSIC_TRACKS.run : null);
   if (src === null) return null;
   try {
     if (!players[kind]) {
