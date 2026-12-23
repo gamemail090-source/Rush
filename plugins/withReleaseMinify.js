@@ -4,7 +4,8 @@
 // - gradle.properties: android.enableMinifyInReleaseBuilds=true, which Expo's
 //   android/app/build.gradle reads (minifyEnabled). Resource shrinking stays off:
 //   React Native looks up bundled images by name, which the shrinker can't see.
-// - android/app/proguard-rules.pro: keep-rules for our own native modules. The
+// - android/app/proguard-rules.pro: keep-rules for our own native modules and
+//   React Native Skia (no rules of its own; 1.0). The
 //   libraries (React Native, Expo, Play services, Billing, AdMob, UMP, Review)
 //   ship their own rules inside their packages.
 //
@@ -22,6 +23,9 @@ ${MARK}
 # Expo modules API: Kotlin metadata and generic signatures are used for argument conversion.
 -keep class kotlin.Metadata { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
+# 1.0: React Native Skia (the painted booth). It ships no consumer rules, and its
+# C++ side calls these Java classes by name through JNI.
+-keep class com.shopify.reactnative.skia.** { *; }
 # Readable crash reports in Play Console (with the mapping file in the .aab).
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
